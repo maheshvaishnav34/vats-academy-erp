@@ -28,6 +28,8 @@ const fileTransport = (filename: string, level: string): DailyRotateFile =>
     format: combine(timestamp(), errors({ stack: true }), json()),
   });
 
+const isServerless = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
+
 export const logger = winston.createLogger({
   level: env.LOG_LEVEL,
   defaultMeta: { service: env.APP_NAME },
@@ -42,10 +44,14 @@ export const logger = winston.createLogger({
       ),
       silent: env.NODE_ENV === 'test',
     }),
-    /* Rotating file — all levels */
-    fileTransport('combined', 'http'),
-    /* Rotating file — errors only */
-    fileTransport('error', 'error'),
+    ...(!isServerless
+      ? [
+          /* Rotating file — all levels */
+          fileTransport('combined', 'http'),
+          /* Rotating file — errors only */
+          fileTransport('error', 'error'),
+        ]
+      : []),
   ],
 });
 

@@ -20,7 +20,9 @@ const ensureDir = (dir: string): void => {
 /* ─── Disk storage engine ─────────────────────────────── */
 const storage = multer.diskStorage({
   destination: (_req, _file, cb) => {
-    const dest = path.resolve(APP_CONFIG.UPLOAD.DIR);
+    const dest = process.env.VERCEL
+      ? path.join('/tmp', APP_CONFIG.UPLOAD.DIR)
+      : path.resolve(APP_CONFIG.UPLOAD.DIR);
     ensureDir(dest);
     cb(null, dest);
   },
