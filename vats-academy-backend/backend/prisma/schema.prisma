@@ -1,0 +1,1500 @@
+// ============================================================
+//  prisma/schema.prisma
+//  Vats Academy — MySQL 8 database schema (skeleton).
+//  Run: npx prisma migrate dev --name init
+// ============================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// ════════════════════════════════════════════════════════════
+//  RBAC — Roles & Permissions
+// ════════════════════════════════════════════════════════════
+
+model Role {
+  id          String   @id @default(cuid())
+  name        String   @db.VarChar(100)
+  slug        String   @unique @db.VarChar(100)
+  description String?  @db.Text
+  isSystem    Boolean  @default(false)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  users       User[]
+  userRoles   UserRole[]
+  permissions RolePermission[]
+
+  @@map("roles")
+}
+
+model Permission {
+  id          String   @id @default(cuid())
+  name        String   @db.VarChar(150)
+  slug        String   @unique @db.VarChar(150)
+  module      String   @db.VarChar(100)
+  action      String   @default("view") @db.VarChar(50)
+  description String?  @db.Text
+  createdAt   DateTime @default(now())
+
+  roles           RolePermission[]
+  userPermissions UserPermission[]
+
+  @@index([module])
+  @@index([action])
+  @@map("permissions")
+}
+
+model RolePermission {
+  roleId       String
+  permissionId String
+  assignedAt   DateTime @default(now())
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+  @@map("role_permissions")
+}
+
+model UserRole {
+  id         String   @id @default(cuid())
+  userId     String
+  roleId     String
+  branchId   String?
+  assignedAt DateTime @default(now())
+
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role   Role    @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  branch Branch? @relation(fields: [branchId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, roleId, branchId])
+  @@index([userId])
+  @@index([roleId])
+  @@index([branchId])
+  @@map("user_roles")
+}
+
+model UserBranch {
+  id         String   @id @default(cuid())
+  userId     String
+  branchId   String
+  isPrimary  Boolean  @default(false)
+  assignedAt DateTime @default(now())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  branch Branch @relation(fields: [branchId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, branchId])
+  @@index([userId])
+  @@index([branchId])
+  @@map("user_branches")
+}
+
+model UserPermission {
+  id           String   @id @default(cuid())
+  userId       String
+  permissionId String
+  isGranted    Boolean  @default(true)
+  assignedAt   DateTime @default(now())
+
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, permissionId])
+  @@index([userId])
+  @@index([permissionId])
+  @@map("user_permissions")
+}
+
+// ════════════════════════════════════════════════════════════
+//  BRANCHES
+// ════════════════════════════════════════════════════════════
+
+model Branch {
+  id        String    @id @default(cuid())
+  name      String    @db.VarChar(200)
+  code      String    @unique @db.VarChar(20)
+  address   String?   @db.Text
+  city      String?   @db.VarChar(100)
+  state     String?   @db.VarChar(100)
+  country   String?   @default("India") @db.VarChar(100)
+  pincode   String?   @db.VarChar(20)
+  phone     String?   @db.VarChar(20)
+  email     String?   @db.VarChar(150)
+  managerId String?   @db.VarChar(100)
+  latitude  Float?
+  longitude Float?
+  mapUrl    String?   @db.VarChar(500)
+  isActive  Boolean   @default(true)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  manager                    User?                       @relation("BranchManager", fields: [managerId], references: [id], onDelete: SetNull)
+  users                      User[]                      @relation("BranchMembers")
+  userRoles                  UserRole[]
+  userBranches               UserBranch[]
+  students                   Student[]                   @relation("BranchStudents")
+  admissionStudents          Student[]                   @relation("StudentAdmissionBranch")
+  outgoingTransfers          StudentBranchTransfer[]     @relation("TransferFromBranch")
+  incomingTransfers          StudentBranchTransfer[]     @relation("TransferToBranch")
+  leads                      Lead[]
+  studentCodeSequences       StudentCodeSequence[]
+  leadCodeSequences          LeadCodeSequence[]
+  applicationCodeSequences   ApplicationCodeSequence[]
+  admissions                 Admission[]
+  feeStructures              FeeStructure[]
+  feeAllocations             StudentFeeAllocation[]
+  invoices                   Invoice[]
+  payments                   Payment[]
+  receipts                   Receipt[]
+  refunds                    Refund[]
+  feeAllocationCodeSequences FeeAllocationCodeSequence[]
+  invoiceCodeSequences       InvoiceCodeSequence[]
+  receiptCodeSequences       ReceiptCodeSequence[]
+  refundCodeSequences        RefundCodeSequence[]
+  paymentCodeSequences       PaymentCodeSequence[]
+  notifications              Notification[]
+  notificationTemplates      NotificationTemplate[]
+  dispatchLogs               NotificationDispatchLog[]
+  reportExports              ReportExport[]
+
+  @@index([managerId])
+  @@index([city])
+  @@index([state])
+  @@index([isActive])
+  @@map("branches")
+}
+
+// ════════════════════════════════════════════════════════════
+//  USERS
+// ════════════════════════════════════════════════════════════
+
+model User {
+  id              String    @id @default(cuid())
+  firstName       String    @db.VarChar(100)
+  lastName        String    @db.VarChar(100)
+  email           String    @unique @db.VarChar(150)
+  phone           String?   @unique @db.VarChar(20)
+  passwordHash    String    @db.VarChar(255)
+  roleId          String?
+  branchId        String?
+  isActive        Boolean   @default(true)
+  isEmailVerified Boolean   @default(false)
+  lastLoginAt     DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  deletedAt       DateTime?
+
+  role                    Role?                   @relation(fields: [roleId], references: [id])
+  branch                  Branch?                 @relation("BranchMembers", fields: [branchId], references: [id])
+  managedBranches         Branch[]                @relation("BranchManager")
+  userRoles               UserRole[]
+  userBranches            UserBranch[]
+  userPermissions         UserPermission[]
+  refreshTokens           RefreshToken[]
+  passwordResetTokens     PasswordResetToken[]
+  auditLogs               AuditLog[]
+  student                 Student?
+  verifiedDocuments       Document[]              @relation("DocumentVerifier")
+  authoredNotes           StudentNote[]           @relation("StudentNoteAuthor")
+  transfersProcessed      StudentBranchTransfer[] @relation("StudentTransferOfficer")
+  assignedLeads           Lead[]                  @relation("AssignedCounsellor")
+  leadAssignmentsTo       LeadAssignment[]        @relation("LeadAssignmentTo")
+  leadAssignmentsFrom     LeadAssignment[]        @relation("LeadAssignmentFrom")
+  leadAssignmentsCreated  LeadAssignment[]        @relation("LeadAssignmentAuthor")
+  leadFollowUps           LeadFollowUp[]          @relation("FollowUpCounsellor")
+  counsellingSessions     CounsellingSession[]    @relation("CounsellingStaff")
+  approvedAdmissions      Admission[]             @relation("AdmissionApprover")
+  verifiedApplicationDocs ApplicationDocument[]   @relation("ApplicationDocVerifier")
+  collectedPayments       Payment[]               @relation("PaymentCollector")
+  verifiedPayments        Payment[]               @relation("PaymentVerifier")
+  issuedReceipts          Receipt[]               @relation("ReceiptIssuer")
+  requestedRefunds        Refund[]                @relation("RefundRequester")
+  approvedRefunds         Refund[]                @relation("RefundApprover")
+  processedRefunds        Refund[]                @relation("RefundProcessor")
+  notifications           Notification[]
+  notificationPreference  NotificationPreference?
+  reportExports           ReportExport[]
+
+  @@map("users")
+}
+
+model RefreshToken {
+  id                  String   @id @default(cuid())
+  tokenHash           String   @unique @db.VarChar(255)
+  userId              String
+  userAgent           String?  @db.VarChar(500)
+  ipAddress           String?  @db.VarChar(50)
+  isRevoked           Boolean  @default(false)
+  replacedByTokenHash String?  @db.VarChar(255)
+  expiresAt           DateTime
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("refresh_tokens")
+}
+
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique @db.VarChar(255)
+  userId    String
+  expiresAt DateTime
+  isUsed    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("password_reset_tokens")
+}
+
+// ════════════════════════════════════════════════════════════
+//  STUDENTS
+// ════════════════════════════════════════════════════════════
+
+model Student {
+  id                String    @id @default(cuid())
+  studentCode       String    @unique @db.VarChar(50)
+  firstName         String    @db.VarChar(100)
+  lastName          String    @db.VarChar(100)
+  email             String?   @db.VarChar(150)
+  phone             String    @db.VarChar(20)
+  alternatePhone    String?   @db.VarChar(20)
+  dateOfBirth       DateTime? @db.Date
+  gender            String?   @db.VarChar(20)
+  bloodGroup        String?   @db.VarChar(10)
+  category          String?   @db.VarChar(50)
+  address           String?   @db.Text
+  city              String?   @db.VarChar(100)
+  state             String?   @db.VarChar(100)
+  photoUrl          String?   @db.VarChar(500)
+  registrationDate  DateTime  @default(now()) @db.Date
+  admissionDate     DateTime? @db.Date
+  status            String    @default("registered") @db.VarChar(50)
+  branchId          String    @db.VarChar(100)
+  admissionBranchId String?   @db.VarChar(100)
+  universityId      String?   @db.VarChar(100)
+  collegeId         String?   @db.VarChar(100)
+  courseId          String?   @db.VarChar(100)
+  academicSessionId String?   @db.VarChar(100)
+  intakeId          String?   @db.VarChar(100)
+  userId            String?   @unique @db.VarChar(100)
+  isActive          Boolean   @default(true)
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  deletedAt         DateTime?
+
+  branch          Branch                   @relation("BranchStudents", fields: [branchId], references: [id])
+  admissionBranch Branch?                  @relation("StudentAdmissionBranch", fields: [admissionBranchId], references: [id])
+  university      University?              @relation(fields: [universityId], references: [id], onDelete: SetNull)
+  college         College?                 @relation(fields: [collegeId], references: [id], onDelete: SetNull)
+  course          Course?                  @relation(fields: [courseId], references: [id], onDelete: SetNull)
+  academicSession AcademicSession?         @relation(fields: [academicSessionId], references: [id], onDelete: SetNull)
+  intake          Intake?                  @relation(fields: [intakeId], references: [id], onDelete: SetNull)
+  user            User?                    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  admissions      Admission[]
+  documents       Document[]
+  addresses       StudentAddress[]
+  guardians       StudentGuardian[]
+  academicHistory StudentAcademicHistory[]
+  notes           StudentNote[]
+  branchTransfers StudentBranchTransfer[]
+  feeAllocations  StudentFeeAllocation[]
+  invoices        Invoice[]
+  payments        Payment[]
+  receipts        Receipt[]
+  refunds         Refund[]
+
+  @@index([branchId])
+  @@index([admissionBranchId])
+  @@index([status])
+  @@index([phone])
+  @@index([email])
+  @@index([universityId])
+  @@index([courseId])
+  @@index([academicSessionId])
+  @@index([isActive])
+  @@index([deletedAt])
+  @@map("students")
+}
+
+model StudentCodeSequence {
+  id           String   @id @default(cuid())
+  branchId     String   @db.VarChar(100)
+  year         Int
+  lastSequence Int      @default(0)
+  updatedAt    DateTime @updatedAt
+
+  branch Branch @relation(fields: [branchId], references: [id], onDelete: Cascade)
+
+  @@unique([branchId, year])
+  @@index([branchId])
+  @@map("student_code_sequences")
+}
+
+model StudentAddress {
+  id           String   @id @default(cuid())
+  studentId    String   @db.VarChar(100)
+  type         String   @db.VarChar(50)
+  addressLine1 String   @db.VarChar(255)
+  addressLine2 String?  @db.VarChar(255)
+  city         String   @db.VarChar(100)
+  state        String   @db.VarChar(100)
+  country      String   @default("India") @db.VarChar(100)
+  pincode      String   @db.VarChar(20)
+  isPrimary    Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@index([studentId])
+  @@index([studentId, type, isPrimary])
+  @@map("student_addresses")
+}
+
+model StudentGuardian {
+  id                 String   @id @default(cuid())
+  studentId          String   @db.VarChar(100)
+  name               String   @db.VarChar(150)
+  relationship       String   @db.VarChar(50)
+  phone              String   @db.VarChar(20)
+  alternatePhone     String?  @db.VarChar(20)
+  email              String?  @db.VarChar(150)
+  occupation         String?  @db.VarChar(100)
+  annualIncome       String?  @db.VarChar(50)
+  address            String?  @db.Text
+  isPrimary          Boolean  @default(false)
+  isEmergencyContact Boolean  @default(false)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@index([studentId])
+  @@index([studentId, relationship])
+  @@index([studentId, isPrimary])
+  @@map("student_guardians")
+}
+
+model StudentAcademicHistory {
+  id                String   @id @default(cuid())
+  studentId         String   @db.VarChar(100)
+  level             String   @db.VarChar(50)
+  institution       String   @db.VarChar(200)
+  boardOrUniversity String   @db.VarChar(150)
+  streamOrMajor     String?  @db.VarChar(100)
+  subjects          String?  @db.Text
+  yearOfPassing     Int
+  percentageOrCgpa  String   @db.VarChar(20)
+  rollNumber        String?  @db.VarChar(50)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@index([studentId])
+  @@index([studentId, level])
+  @@map("student_academic_histories")
+}
+
+model StudentBranchTransfer {
+  id              String   @id @default(cuid())
+  studentId       String   @db.VarChar(100)
+  fromBranchId    String   @db.VarChar(100)
+  toBranchId      String   @db.VarChar(100)
+  reason          String   @db.Text
+  status          String   @default("completed") @db.VarChar(50)
+  transferredById String   @db.VarChar(100)
+  transferredAt   DateTime @default(now())
+
+  student       Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  fromBranch    Branch  @relation("TransferFromBranch", fields: [fromBranchId], references: [id])
+  toBranch      Branch  @relation("TransferToBranch", fields: [toBranchId], references: [id])
+  transferredBy User    @relation("StudentTransferOfficer", fields: [transferredById], references: [id])
+
+  @@index([studentId])
+  @@index([fromBranchId])
+  @@index([toBranchId])
+  @@index([transferredAt])
+  @@map("student_branch_transfers")
+}
+
+model StudentNote {
+  id        String   @id @default(cuid())
+  studentId String   @db.VarChar(100)
+  authorId  String   @db.VarChar(100)
+  title     String?  @db.VarChar(150)
+  content   String   @db.Text
+  category  String   @default("general") @db.VarChar(50)
+  isPrivate Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  author  User    @relation("StudentNoteAuthor", fields: [authorId], references: [id], onDelete: Restrict)
+
+  @@index([studentId])
+  @@index([authorId])
+  @@map("student_notes")
+}
+
+// ════════════════════════════════════════════════════════════
+//  LEADS & CRM
+// ════════════════════════════════════════════════════════════
+
+model Lead {
+  id                String    @id @default(cuid())
+  leadNo            String    @unique @db.VarChar(50)
+  firstName         String    @db.VarChar(100)
+  lastName          String    @db.VarChar(100)
+  email             String?   @db.VarChar(150)
+  phone             String    @db.VarChar(20)
+  alternatePhone    String?   @db.VarChar(20)
+  dateOfBirth       DateTime? @db.Date
+  gender            String?   @db.VarChar(20)
+  address           String?   @db.Text
+  city              String?   @db.VarChar(100)
+  state             String?   @db.VarChar(100)
+  pincode           String?   @db.VarChar(20)
+  source            String    @default("other") @db.VarChar(50)
+  status            String    @default("new") @db.VarChar(50)
+  priority          String    @default("medium") @db.VarChar(20)
+  branchId          String    @db.VarChar(100)
+  assignedToId      String?   @db.VarChar(100)
+  assignedAt        DateTime?
+  universityId      String?   @db.VarChar(100)
+  collegeId         String?   @db.VarChar(100)
+  courseId          String?   @db.VarChar(100)
+  academicSessionId String?   @db.VarChar(100)
+  intakeId          String?   @db.VarChar(100)
+  nextFollowUpDate  DateTime?
+  lastContactedAt   DateTime?
+  lostReason        String?   @db.VarChar(255)
+  notes             String?   @db.Text
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  deletedAt         DateTime?
+
+  branch              Branch               @relation(fields: [branchId], references: [id])
+  assignedTo          User?                @relation("AssignedCounsellor", fields: [assignedToId], references: [id], onDelete: SetNull)
+  university          University?          @relation(fields: [universityId], references: [id], onDelete: SetNull)
+  college             College?             @relation(fields: [collegeId], references: [id], onDelete: SetNull)
+  course              Course?              @relation(fields: [courseId], references: [id], onDelete: SetNull)
+  academicSession     AcademicSession?     @relation(fields: [academicSessionId], references: [id], onDelete: SetNull)
+  intake              Intake?              @relation(fields: [intakeId], references: [id], onDelete: SetNull)
+  assignments         LeadAssignment[]
+  followUps           LeadFollowUp[]
+  counsellingSessions CounsellingSession[]
+  admissions          Admission[]
+
+  @@index([branchId])
+  @@index([assignedToId])
+  @@index([status])
+  @@index([phone])
+  @@index([email])
+  @@index([nextFollowUpDate])
+  @@index([deletedAt])
+  @@map("leads")
+}
+
+model LeadCodeSequence {
+  id           String   @id @default(cuid())
+  branchId     String   @db.VarChar(100)
+  year         Int
+  lastSequence Int      @default(0)
+  updatedAt    DateTime @updatedAt
+
+  branch Branch @relation(fields: [branchId], references: [id], onDelete: Cascade)
+
+  @@unique([branchId, year])
+  @@index([branchId])
+  @@map("lead_code_sequences")
+}
+
+model LeadAssignment {
+  id             String   @id @default(cuid())
+  leadId         String   @db.VarChar(100)
+  assignedFromId String?  @db.VarChar(100)
+  assignedToId   String   @db.VarChar(100)
+  assignedById   String   @db.VarChar(100)
+  reason         String?  @db.VarChar(255)
+  createdAt      DateTime @default(now())
+
+  lead         Lead  @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  assignedFrom User? @relation("LeadAssignmentFrom", fields: [assignedFromId], references: [id], onDelete: SetNull)
+  assignedTo   User  @relation("LeadAssignmentTo", fields: [assignedToId], references: [id], onDelete: Restrict)
+  assignedBy   User  @relation("LeadAssignmentAuthor", fields: [assignedById], references: [id], onDelete: Restrict)
+
+  @@index([leadId])
+  @@index([assignedToId])
+  @@map("lead_assignments")
+}
+
+model LeadFollowUp {
+  id               String    @id @default(cuid())
+  leadId           String    @db.VarChar(100)
+  counsellorId     String    @db.VarChar(100)
+  type             String    @default("phone_call") @db.VarChar(50)
+  scheduledAt      DateTime
+  completedAt      DateTime?
+  status           String    @default("scheduled") @db.VarChar(50)
+  outcome          String?   @db.VarChar(100)
+  remarks          String    @db.Text
+  nextFollowUpDate DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  lead       Lead @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  counsellor User @relation("FollowUpCounsellor", fields: [counsellorId], references: [id], onDelete: Restrict)
+
+  @@index([leadId])
+  @@index([counsellorId])
+  @@index([scheduledAt, status])
+  @@map("lead_followups")
+}
+
+model CounsellingSession {
+  id                 String   @id @default(cuid())
+  leadId             String   @db.VarChar(100)
+  counsellorId       String   @db.VarChar(100)
+  sessionDate        DateTime @default(now())
+  mode               String   @default("in_person") @db.VarChar(50)
+  studentBackground  String?  @db.Text
+  careerAspirations  String?  @db.Text
+  recommendedCourses String?  @db.Text
+  outcome            String   @default("neutral") @db.VarChar(100)
+  nextAction         String   @db.VarChar(255)
+  remarks            String   @db.Text
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  lead       Lead @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  counsellor User @relation("CounsellingStaff", fields: [counsellorId], references: [id], onDelete: Restrict)
+
+  @@index([leadId])
+  @@index([counsellorId])
+  @@map("counselling_sessions")
+}
+
+// ════════════════════════════════════════════════════════════
+//  ACADEMICS
+// ════════════════════════════════════════════════════════════
+
+model University {
+  id                 String    @id @default(cuid())
+  name               String    @db.VarChar(255)
+  code               String    @unique @db.VarChar(50)
+  type               String    @default("private") @db.VarChar(50)
+  email              String?   @db.VarChar(150)
+  phone              String?   @db.VarChar(50)
+  website            String?   @db.VarChar(255)
+  logo               String?   @db.Text
+  image              String?   @db.Text
+  address            String?   @db.Text
+  city               String?   @db.VarChar(100)
+  state              String?   @db.VarChar(100)
+  country            String    @default("India") @db.VarChar(100)
+  pincode            String?   @db.VarChar(20)
+  latitude           Float?
+  longitude          Float?
+  accreditation      Json?
+  affiliationDetails String?   @db.Text
+  about              String?   @db.Text
+  isActive           Boolean   @default(true)
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+  deletedAt          DateTime?
+
+  colleges          College[]
+  universityCourses UniversityCourse[]
+  students          Student[]
+  leads             Lead[]
+  admissions        Admission[]
+
+  @@index([code])
+  @@index([type])
+  @@index([isActive])
+  @@index([deletedAt])
+  @@map("universities")
+}
+
+model College {
+  id           String    @id @default(cuid())
+  name         String    @db.VarChar(255)
+  code         String    @unique @db.VarChar(50)
+  universityId String    @db.VarChar(100)
+  collegeType  String    @default("affiliated") @db.VarChar(50)
+  email        String?   @db.VarChar(150)
+  phone        String?   @db.VarChar(20)
+  website      String?   @db.VarChar(255)
+  address      String?   @db.Text
+  city         String?   @db.VarChar(100)
+  state        String?   @db.VarChar(100)
+  country      String    @default("India") @db.VarChar(100)
+  pincode      String?   @db.VarChar(20)
+  isActive     Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  deletedAt    DateTime?
+
+  university     University      @relation(fields: [universityId], references: [id])
+  courses        Course[]
+  collegeCourses CollegeCourse[]
+  students       Student[]
+  leads          Lead[]
+  admissions     Admission[]
+
+  @@index([universityId])
+  @@index([code])
+  @@index([isActive])
+  @@index([deletedAt])
+  @@map("colleges")
+}
+
+model Course {
+  id                  String    @id @default(cuid())
+  name                String    @db.VarChar(255)
+  code                String    @unique @db.VarChar(50)
+  level               String    @default("undergraduate") @db.VarChar(50)
+  category            String?   @db.VarChar(100)
+  collegeId           String?   @db.VarChar(100)
+  duration            Int?      @default(3)
+  durationUnit        String?   @default("years") @db.VarChar(20)
+  totalSemesters      Int?
+  eligibilityCriteria String?   @db.Text
+  description         String?   @db.Text
+  fees                Decimal?  @db.Decimal(10, 2)
+  isActive            Boolean   @default(true)
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+  deletedAt           DateTime?
+
+  college           College?           @relation(fields: [collegeId], references: [id], onDelete: SetNull)
+  admissions        Admission[]
+  universityCourses UniversityCourse[]
+  collegeCourses    CollegeCourse[]
+  intakes           Intake[]
+  students          Student[]
+  leads             Lead[]
+  feeStructures     FeeStructure[]
+
+  @@index([code])
+  @@index([level])
+  @@index([category])
+  @@index([isActive])
+  @@index([deletedAt])
+  @@map("courses")
+}
+
+model UniversityCourse {
+  id                  String    @id @default(cuid())
+  universityId        String    @db.VarChar(100)
+  courseId            String    @db.VarChar(100)
+  fees                Decimal   @db.Decimal(10, 2)
+  duration            Int?
+  durationUnit        String?   @db.VarChar(20)
+  eligibilityCriteria String?   @db.Text
+  isActive            Boolean   @default(true)
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+  deletedAt           DateTime?
+
+  university University @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  course     Course     @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  intakes    Intake[]
+
+  @@unique([universityId, courseId])
+  @@index([universityId])
+  @@index([courseId])
+  @@index([isActive])
+  @@map("university_courses")
+}
+
+model CollegeCourse {
+  id                  String    @id @default(cuid())
+  collegeId           String    @db.VarChar(100)
+  courseId            String    @db.VarChar(100)
+  fees                Decimal   @db.Decimal(10, 2)
+  duration            Int?
+  durationUnit        String?   @db.VarChar(20)
+  eligibilityCriteria String?   @db.Text
+  isActive            Boolean   @default(true)
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+  deletedAt           DateTime?
+
+  college College  @relation(fields: [collegeId], references: [id], onDelete: Cascade)
+  course  Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  intakes Intake[]
+
+  @@unique([collegeId, courseId])
+  @@index([collegeId])
+  @@index([courseId])
+  @@index([isActive])
+  @@map("college_courses")
+}
+
+model AcademicSession {
+  id        String    @id @default(cuid())
+  name      String    @db.VarChar(100)
+  code      String    @unique @db.VarChar(50)
+  year      Int
+  startDate DateTime  @db.Date
+  endDate   DateTime  @db.Date
+  isActive  Boolean   @default(true)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  intakes        Intake[]
+  students       Student[]
+  leads          Lead[]
+  admissions     Admission[]
+  feeStructures  FeeStructure[]
+  feeAllocations StudentFeeAllocation[]
+
+  @@index([code])
+  @@index([year])
+  @@index([isActive])
+  @@index([deletedAt])
+  @@map("academic_sessions")
+}
+
+model Intake {
+  id                 String    @id @default(cuid())
+  name               String    @db.VarChar(100)
+  code               String?   @db.VarChar(50)
+  academicSessionId  String    @db.VarChar(100)
+  courseId           String?   @db.VarChar(100)
+  universityCourseId String?   @db.VarChar(100)
+  collegeCourseId    String?   @db.VarChar(100)
+  startDate          DateTime  @db.Date
+  admissionStartDate DateTime? @db.Date
+  admissionEndDate   DateTime? @db.Date
+  capacity           Int?
+  status             String    @default("upcoming") @db.VarChar(50)
+  isActive           Boolean   @default(true)
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+  deletedAt          DateTime?
+
+  academicSession  AcademicSession   @relation(fields: [academicSessionId], references: [id], onDelete: Cascade)
+  course           Course?           @relation(fields: [courseId], references: [id], onDelete: SetNull)
+  universityCourse UniversityCourse? @relation(fields: [universityCourseId], references: [id], onDelete: SetNull)
+  collegeCourse    CollegeCourse?    @relation(fields: [collegeCourseId], references: [id], onDelete: SetNull)
+  students         Student[]
+  leads            Lead[]
+  admissions       Admission[]
+
+  @@index([academicSessionId])
+  @@index([courseId])
+  @@index([status])
+  @@index([isActive])
+  @@index([deletedAt])
+  @@map("intakes")
+}
+
+// ════════════════════════════════════════════════════════════
+//  ADMISSIONS
+// ════════════════════════════════════════════════════════════
+
+model Admission {
+  id                String    @id @default(cuid())
+  applicationNo     String    @unique @db.VarChar(50)
+  admissionNo       String?   @unique @db.VarChar(50)
+  leadId            String?   @db.VarChar(100)
+  branchId          String    @db.VarChar(100)
+  universityId      String?   @db.VarChar(100)
+  collegeId         String?   @db.VarChar(100)
+  courseId          String    @db.VarChar(100)
+  academicSessionId String?   @db.VarChar(100)
+  intakeId          String?   @db.VarChar(100)
+  studentId         String?   @db.VarChar(100)
+  firstName         String    @db.VarChar(100)
+  lastName          String    @db.VarChar(100)
+  email             String?   @db.VarChar(150)
+  phone             String    @db.VarChar(20)
+  dateOfBirth       DateTime? @db.Date
+  gender            String?   @db.VarChar(20)
+  status            String    @default("draft") @db.VarChar(50)
+  rejectionReason   String?   @db.Text
+  approvedById      String?   @db.VarChar(100)
+  approvedAt        DateTime?
+  confirmedAt       DateTime?
+  convertedAt       DateTime?
+  notes             String?   @db.Text
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  deletedAt         DateTime?
+
+  lead                 Lead?                  @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  branch               Branch                 @relation(fields: [branchId], references: [id])
+  university           University?            @relation(fields: [universityId], references: [id], onDelete: SetNull)
+  college              College?               @relation(fields: [collegeId], references: [id], onDelete: SetNull)
+  course               Course                 @relation(fields: [courseId], references: [id])
+  academicSession      AcademicSession?       @relation(fields: [academicSessionId], references: [id], onDelete: SetNull)
+  intake               Intake?                @relation(fields: [intakeId], references: [id], onDelete: SetNull)
+  student              Student?               @relation(fields: [studentId], references: [id], onDelete: SetNull)
+  approvedBy           User?                  @relation("AdmissionApprover", fields: [approvedById], references: [id], onDelete: SetNull)
+  payments             Payment[]
+  applicationDocuments ApplicationDocument[]
+  feeAllocations       StudentFeeAllocation[]
+
+  @@index([branchId])
+  @@index([leadId])
+  @@index([studentId])
+  @@index([status])
+  @@index([phone])
+  @@index([email])
+  @@index([deletedAt])
+  @@map("admissions")
+}
+
+model ApplicationCodeSequence {
+  id           String   @id @default(cuid())
+  branchId     String   @db.VarChar(100)
+  year         Int
+  lastSequence Int      @default(0)
+  updatedAt    DateTime @updatedAt
+
+  branch Branch @relation(fields: [branchId], references: [id], onDelete: Cascade)
+
+  @@unique([branchId, year])
+  @@index([branchId])
+  @@map("application_code_sequences")
+}
+
+model ApplicationDocument {
+  id              String    @id @default(cuid())
+  admissionId     String    @db.VarChar(100)
+  name            String    @db.VarChar(200)
+  type            String    @db.VarChar(100)
+  filePath        String    @db.VarChar(500)
+  mimeType        String    @db.VarChar(100)
+  size            Int
+  status          String    @default("pending") @db.VarChar(50)
+  verifiedById    String?   @db.VarChar(100)
+  verifiedAt      DateTime?
+  rejectionReason String?   @db.Text
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  admission  Admission @relation(fields: [admissionId], references: [id], onDelete: Cascade)
+  verifiedBy User?     @relation("ApplicationDocVerifier", fields: [verifiedById], references: [id], onDelete: SetNull)
+
+  @@index([admissionId])
+  @@index([status])
+  @@map("application_documents")
+}
+
+// ════════════════════════════════════════════════════════════
+//  FEES & PAYMENTS
+// ════════════════════════════════════════════════════════════
+
+model FeeCategory {
+  id          String   @id @default(cuid())
+  name        String   @db.VarChar(150)
+  code        String   @unique @db.VarChar(50)
+  description String?  @db.Text
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  feeStructureItems FeeStructureItem[]
+
+  @@index([isActive])
+  @@map("fee_categories")
+}
+
+model FeeStructure {
+  id                String    @id @default(cuid())
+  code              String    @unique @db.VarChar(50)
+  name              String    @db.VarChar(200)
+  description       String?   @db.Text
+  courseId          String?   @db.VarChar(100)
+  academicSessionId String?   @db.VarChar(100)
+  branchId          String?   @db.VarChar(100)
+  currency          String    @default("INR") @db.VarChar(10)
+  totalAmount       Decimal   @db.Decimal(12, 2)
+  version           Int       @default(1)
+  isActive          Boolean   @default(true)
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  deletedAt         DateTime?
+
+  course          Course?                @relation(fields: [courseId], references: [id], onDelete: SetNull)
+  academicSession AcademicSession?       @relation(fields: [academicSessionId], references: [id], onDelete: SetNull)
+  branch          Branch?                @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  items           FeeStructureItem[]
+  allocations     StudentFeeAllocation[]
+
+  @@index([courseId])
+  @@index([academicSessionId])
+  @@index([branchId])
+  @@index([isActive])
+  @@index([deletedAt])
+  @@map("fee_structures")
+}
+
+model FeeStructureItem {
+  id             String   @id @default(cuid())
+  feeStructureId String   @db.VarChar(100)
+  feeCategoryId  String   @db.VarChar(100)
+  label          String   @db.VarChar(200)
+  amount         Decimal  @db.Decimal(12, 2)
+  isMandatory    Boolean  @default(true)
+  sortOrder      Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  feeStructure FeeStructure @relation(fields: [feeStructureId], references: [id], onDelete: Cascade)
+  feeCategory  FeeCategory  @relation(fields: [feeCategoryId], references: [id])
+
+  @@index([feeStructureId])
+  @@index([feeCategoryId])
+  @@map("fee_structure_items")
+}
+
+model Scholarship {
+  id          String    @id @default(cuid())
+  code        String    @unique @db.VarChar(50)
+  name        String    @db.VarChar(200)
+  type        String    @default("percentage") @db.VarChar(20)
+  discountPct Decimal?  @db.Decimal(5, 2)
+  discountAmt Decimal?  @db.Decimal(12, 2)
+  maxDiscount Decimal?  @db.Decimal(12, 2)
+  criteria    String?   @db.Text
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  deletedAt   DateTime?
+
+  allocations StudentFeeAllocation[]
+
+  @@index([isActive])
+  @@index([deletedAt])
+  @@map("scholarships")
+}
+
+model StudentFeeAllocation {
+  id                String   @id @default(cuid())
+  allocationCode    String   @unique @db.VarChar(50)
+  studentId         String   @db.VarChar(100)
+  admissionId       String?  @db.VarChar(100)
+  feeStructureId    String   @db.VarChar(100)
+  scholarshipId     String?  @db.VarChar(100)
+  branchId          String   @db.VarChar(100)
+  academicSessionId String?  @db.VarChar(100)
+  currency          String   @default("INR") @db.VarChar(10)
+  grossAmount       Decimal  @db.Decimal(12, 2)
+  discountAmount    Decimal  @default(0) @db.Decimal(12, 2)
+  netAmount         Decimal  @db.Decimal(12, 2)
+  paidAmount        Decimal  @default(0) @db.Decimal(12, 2)
+  outstandingAmount Decimal  @db.Decimal(12, 2)
+  waiverAmount      Decimal  @default(0) @db.Decimal(12, 2)
+  waiverReason      String?  @db.Text
+  status            String   @default("active") @db.VarChar(50)
+  notes             String?  @db.Text
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  student         Student                    @relation(fields: [studentId], references: [id])
+  admission       Admission?                 @relation(fields: [admissionId], references: [id], onDelete: SetNull)
+  feeStructure    FeeStructure               @relation(fields: [feeStructureId], references: [id])
+  scholarship     Scholarship?               @relation(fields: [scholarshipId], references: [id], onDelete: SetNull)
+  branch          Branch                     @relation(fields: [branchId], references: [id])
+  academicSession AcademicSession?           @relation(fields: [academicSessionId], references: [id], onDelete: SetNull)
+  items           StudentFeeAllocationItem[]
+  installments    FeeInstallment[]
+  invoices        Invoice[]
+
+  @@index([studentId])
+  @@index([branchId])
+  @@index([status])
+  @@map("student_fee_allocations")
+}
+
+model StudentFeeAllocationItem {
+  id             String   @id @default(cuid())
+  allocationId   String   @db.VarChar(100)
+  feeCategoryId  String?  @db.VarChar(100)
+  label          String   @db.VarChar(200)
+  originalAmount Decimal  @db.Decimal(12, 2)
+  discountAmount Decimal  @default(0) @db.Decimal(12, 2)
+  netAmount      Decimal  @db.Decimal(12, 2)
+  isMandatory    Boolean  @default(true)
+  createdAt      DateTime @default(now())
+
+  allocation StudentFeeAllocation @relation(fields: [allocationId], references: [id], onDelete: Cascade)
+
+  @@index([allocationId])
+  @@map("student_fee_allocation_items")
+}
+
+model FeeInstallment {
+  id                String    @id @default(cuid())
+  allocationId      String    @db.VarChar(100)
+  installmentNo     Int
+  dueDate           DateTime  @db.Date
+  amount            Decimal   @db.Decimal(12, 2)
+  paidAmount        Decimal   @default(0) @db.Decimal(12, 2)
+  outstandingAmount Decimal   @db.Decimal(12, 2)
+  lateFee           Decimal   @default(0) @db.Decimal(12, 2)
+  status            String    @default("pending") @db.VarChar(50)
+  paidAt            DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  allocation         StudentFeeAllocation @relation(fields: [allocationId], references: [id], onDelete: Cascade)
+  invoiceItems       InvoiceItem[]
+  paymentAllocations PaymentAllocation[]
+
+  @@index([allocationId])
+  @@index([status])
+  @@index([dueDate])
+  @@map("fee_installments")
+}
+
+model Invoice {
+  id              String    @id @default(cuid())
+  invoiceNo       String    @unique @db.VarChar(50)
+  studentId       String    @db.VarChar(100)
+  allocationId    String    @db.VarChar(100)
+  branchId        String    @db.VarChar(100)
+  currency        String    @default("INR") @db.VarChar(10)
+  subtotal        Decimal   @db.Decimal(12, 2)
+  totalAmount     Decimal   @db.Decimal(12, 2)
+  paidAmount      Decimal   @default(0) @db.Decimal(12, 2)
+  dueAmount       Decimal   @db.Decimal(12, 2)
+  status          String    @default("draft") @db.VarChar(50)
+  dueDate         DateTime  @db.Date
+  issuedAt        DateTime?
+  cancelledAt     DateTime?
+  cancelledReason String?   @db.Text
+  notes           String?   @db.Text
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  student    Student              @relation(fields: [studentId], references: [id])
+  allocation StudentFeeAllocation @relation(fields: [allocationId], references: [id])
+  branch     Branch               @relation(fields: [branchId], references: [id])
+  items      InvoiceItem[]
+  payments   PaymentAllocation[]
+
+  @@index([studentId])
+  @@index([branchId])
+  @@index([status])
+  @@index([dueDate])
+  @@map("invoices")
+}
+
+model InvoiceItem {
+  id            String   @id @default(cuid())
+  invoiceId     String   @db.VarChar(100)
+  installmentId String?  @db.VarChar(100)
+  description   String   @db.VarChar(255)
+  amount        Decimal  @db.Decimal(12, 2)
+  createdAt     DateTime @default(now())
+
+  invoice     Invoice         @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  installment FeeInstallment? @relation(fields: [installmentId], references: [id], onDelete: SetNull)
+
+  @@index([invoiceId])
+  @@map("invoice_items")
+}
+
+model Payment {
+  id               String    @id @default(cuid())
+  paymentNo        String    @unique @db.VarChar(50)
+  studentId        String    @db.VarChar(100)
+  admissionId      String?   @db.VarChar(100)
+  branchId         String    @db.VarChar(100)
+  currency         String    @default("INR") @db.VarChar(10)
+  amount           Decimal   @db.Decimal(12, 2)
+  method           String    @default("cash") @db.VarChar(50)
+  status           String    @default("initiated") @db.VarChar(50)
+  paymentDate      DateTime  @default(now()) @db.Date
+  transactionRef   String?   @db.VarChar(255)
+  bankName         String?   @db.VarChar(150)
+  chequeDate       DateTime? @db.Date
+  clearedAt        DateTime?
+  gatewayOrderId   String?   @db.VarChar(255)
+  gatewayPaymentId String?   @db.VarChar(255)
+  gatewaySignature String?   @db.VarChar(500)
+  idempotencyKey   String?   @unique @db.VarChar(255)
+  collectedById    String?   @db.VarChar(100)
+  verifiedById     String?   @db.VarChar(100)
+  verifiedAt       DateTime?
+  notes            String?   @db.Text
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  student     Student             @relation(fields: [studentId], references: [id])
+  admission   Admission?          @relation(fields: [admissionId], references: [id], onDelete: SetNull)
+  branch      Branch              @relation(fields: [branchId], references: [id])
+  collectedBy User?               @relation("PaymentCollector", fields: [collectedById], references: [id], onDelete: SetNull)
+  verifiedBy  User?               @relation("PaymentVerifier", fields: [verifiedById], references: [id], onDelete: SetNull)
+  allocations PaymentAllocation[]
+  receipt     Receipt?
+  refunds     Refund[]
+
+  @@index([studentId])
+  @@index([branchId])
+  @@index([status])
+  @@index([paymentDate])
+  @@map("payments")
+}
+
+model PaymentAllocation {
+  id            String   @id @default(cuid())
+  paymentId     String   @db.VarChar(100)
+  invoiceId     String?  @db.VarChar(100)
+  installmentId String?  @db.VarChar(100)
+  amount        Decimal  @db.Decimal(12, 2)
+  createdAt     DateTime @default(now())
+
+  payment     Payment         @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+  invoice     Invoice?        @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
+  installment FeeInstallment? @relation(fields: [installmentId], references: [id], onDelete: SetNull)
+
+  @@index([paymentId])
+  @@index([invoiceId])
+  @@map("payment_allocations")
+}
+
+model Receipt {
+  id              String    @id @default(cuid())
+  receiptNo       String    @unique @db.VarChar(50)
+  paymentId       String    @unique @db.VarChar(100)
+  studentId       String    @db.VarChar(100)
+  branchId        String    @db.VarChar(100)
+  amount          Decimal   @db.Decimal(12, 2)
+  method          String?   @db.VarChar(50)
+  receiptDate     DateTime  @default(now()) @db.Date
+  paidAt          DateTime  @default(now())
+  issuedById      String?   @db.VarChar(100)
+  cancelledAt     DateTime?
+  cancelledReason String?   @db.Text
+  notes           String?   @db.Text
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  payment  Payment @relation(fields: [paymentId], references: [id])
+  student  Student @relation(fields: [studentId], references: [id])
+  branch   Branch  @relation(fields: [branchId], references: [id])
+  issuedBy User?   @relation("ReceiptIssuer", fields: [issuedById], references: [id], onDelete: SetNull)
+
+  @@index([studentId])
+  @@index([branchId])
+  @@index([receiptDate])
+  @@map("receipts")
+}
+
+model Refund {
+  id              String    @id @default(cuid())
+  refundNo        String    @unique @db.VarChar(50)
+  paymentId       String    @db.VarChar(100)
+  studentId       String    @db.VarChar(100)
+  branchId        String    @db.VarChar(100)
+  amount          Decimal   @db.Decimal(12, 2)
+  reason          String?   @db.Text
+  status          String    @default("requested") @db.VarChar(50)
+  rejectionReason String?   @db.Text
+  refundMethod    String?   @db.VarChar(50)
+  transactionRef  String?   @db.VarChar(255)
+  notes           String?   @db.Text
+  requestedById   String?   @db.VarChar(100)
+  approvedById    String?   @db.VarChar(100)
+  approvedAt      DateTime?
+  processedById   String?   @db.VarChar(100)
+  processedAt     DateTime?
+  refundedAt      DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  payment     Payment @relation(fields: [paymentId], references: [id])
+  student     Student @relation(fields: [studentId], references: [id])
+  branch      Branch  @relation(fields: [branchId], references: [id])
+  requestedBy User?   @relation("RefundRequester", fields: [requestedById], references: [id], onDelete: SetNull)
+  approvedBy  User?   @relation("RefundApprover", fields: [approvedById], references: [id], onDelete: SetNull)
+  processedBy User?   @relation("RefundProcessor", fields: [processedById], references: [id], onDelete: SetNull)
+
+  @@index([paymentId])
+  @@index([studentId])
+  @@index([branchId])
+  @@index([status])
+  @@map("refunds")
+}
+
+// Atomic sequence counters for financial codes
+model FeeAllocationCodeSequence {
+  id           String   @id @default(cuid())
+  branchId     String   @db.VarChar(100)
+  year         Int
+  lastSequence Int      @default(0)
+  updatedAt    DateTime @updatedAt
+
+  branch Branch @relation(fields: [branchId], references: [id], onDelete: Cascade)
+
+  @@unique([branchId, year])
+  @@map("fee_allocation_code_sequences")
+}
+
+model InvoiceCodeSequence {
+  id           String   @id @default(cuid())
+  branchId     String   @db.VarChar(100)
+  year         Int
+  lastSequence Int      @default(0)
+  updatedAt    DateTime @updatedAt
+
+  branch Branch @relation(fields: [branchId], references: [id], onDelete: Cascade)
+
+  @@unique([branchId, year])
+  @@map("invoice_code_sequences")
+}
+
+model ReceiptCodeSequence {
+  id           String   @id @default(cuid())
+  branchId     String   @db.VarChar(100)
+  year         Int
+  lastSequence Int      @default(0)
+  updatedAt    DateTime @updatedAt
+
+  branch Branch @relation(fields: [branchId], references: [id], onDelete: Cascade)
+
+  @@unique([branchId, year])
+  @@map("receipt_code_sequences")
+}
+
+model RefundCodeSequence {
+  id           String   @id @default(cuid())
+  branchId     String   @db.VarChar(100)
+  year         Int
+  lastSequence Int      @default(0)
+  updatedAt    DateTime @updatedAt
+
+  branch Branch @relation(fields: [branchId], references: [id], onDelete: Cascade)
+
+  @@unique([branchId, year])
+  @@map("refund_code_sequences")
+}
+
+model PaymentCodeSequence {
+  id           String   @id @default(cuid())
+  branchId     String   @db.VarChar(100)
+  year         Int
+  lastSequence Int      @default(0)
+  updatedAt    DateTime @updatedAt
+
+  branch Branch @relation(fields: [branchId], references: [id], onDelete: Cascade)
+
+  @@unique([branchId, year])
+  @@map("payment_code_sequences")
+}
+
+// ════════════════════════════════════════════════════════════
+//  DOCUMENTS
+// ════════════════════════════════════════════════════════════
+
+model Document {
+  id              String    @id @default(cuid())
+  studentId       String    @db.VarChar(100)
+  name            String    @db.VarChar(200)
+  type            String    @db.VarChar(100)
+  filePath        String    @db.VarChar(500)
+  mimeType        String    @db.VarChar(100)
+  size            Int
+  status          String    @default("uploaded") @db.VarChar(50)
+  verifiedById    String?   @db.VarChar(100)
+  verifiedAt      DateTime?
+  rejectionReason String?   @db.Text
+  uploadedAt      DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  student    Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  verifiedBy User?   @relation("DocumentVerifier", fields: [verifiedById], references: [id], onDelete: SetNull)
+
+  @@index([studentId])
+  @@index([status])
+  @@map("documents")
+}
+
+// ════════════════════════════════════════════════════════════
+//  NOTIFICATIONS & REPORTS (STAGE 9)
+// ════════════════════════════════════════════════════════════
+
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String    @db.VarChar(100)
+  branchId  String?   @db.VarChar(100)
+  title     String    @db.VarChar(255)
+  body      String    @db.Text
+  channel   String    @default("in_app") @db.VarChar(50)
+  category  String    @default("transactional") @db.VarChar(50)
+  data      Json?
+  isRead    Boolean   @default(false)
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  branch Branch? @relation(fields: [branchId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([userId, isRead])
+  @@index([branchId])
+  @@index([createdAt])
+  @@map("notifications")
+}
+
+model NotificationTemplate {
+  id        String   @id @default(cuid())
+  code      String   @db.VarChar(100)
+  name      String   @db.VarChar(200)
+  channel   String   @db.VarChar(50)
+  subject   String?  @db.VarChar(255)
+  body      String   @db.Text
+  htmlBody  String?  @db.LongText
+  branchId  String?  @db.VarChar(100)
+  isActive  Boolean  @default(true)
+  version   Int      @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  branch Branch? @relation(fields: [branchId], references: [id], onDelete: Cascade)
+
+  @@unique([code, branchId])
+  @@index([channel])
+  @@index([isActive])
+  @@map("notification_templates")
+}
+
+model NotificationDispatchLog {
+  id             String    @id @default(cuid())
+  idempotencyKey String?   @unique @db.VarChar(255)
+  recipientId    String?   @db.VarChar(100)
+  recipientEmail String?   @db.VarChar(150)
+  recipientPhone String?   @db.VarChar(20)
+  channel        String    @db.VarChar(50)
+  event          String    @db.VarChar(100)
+  status         String    @default("sent") @db.VarChar(50)
+  errorReason    String?   @db.Text
+  retryCount     Int       @default(0)
+  deliveredAt    DateTime?
+  branchId       String?   @db.VarChar(100)
+  messageId      String?   @db.VarChar(255)
+  metadata       Json?
+  createdAt      DateTime  @default(now())
+
+  branch Branch? @relation(fields: [branchId], references: [id], onDelete: SetNull)
+
+  @@index([recipientId])
+  @@index([channel])
+  @@index([event])
+  @@index([status])
+  @@index([branchId])
+  @@map("notification_dispatch_logs")
+}
+
+model NotificationPreference {
+  id              String   @id @default(cuid())
+  userId          String   @unique @db.VarChar(100)
+  emailEnabled    Boolean  @default(true)
+  smsEnabled      Boolean  @default(true)
+  whatsappEnabled Boolean  @default(true)
+  inAppEnabled    Boolean  @default(true)
+  updatedAt       DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("notification_preferences")
+}
+
+model ReportExport {
+  id            String    @id @default(cuid())
+  reportType    String    @db.VarChar(100)
+  format        String    @default("csv") @db.VarChar(20)
+  status        String    @default("pending") @db.VarChar(50)
+  filePath      String?   @db.VarChar(500)
+  fileName      String    @db.VarChar(255)
+  fileSize      Int?
+  rowCount      Int       @default(0)
+  errorReason   String?   @db.Text
+  requestedById String    @db.VarChar(100)
+  branchId      String?   @db.VarChar(100)
+  expiresAt     DateTime
+  completedAt   DateTime?
+  createdAt     DateTime  @default(now())
+
+  requestedBy User    @relation(fields: [requestedById], references: [id], onDelete: Cascade)
+  branch      Branch? @relation(fields: [branchId], references: [id], onDelete: SetNull)
+
+  @@index([requestedById])
+  @@index([status])
+  @@index([createdAt])
+  @@map("report_exports")
+}
+
+// ════════════════════════════════════════════════════════════
+//  CMS — Blogs & FAQs
+// ════════════════════════════════════════════════════════════
+
+model Blog {
+  id          String    @id @default(cuid())
+  title       String    @db.VarChar(300)
+  slug        String    @unique @db.VarChar(300)
+  content     String    @db.LongText
+  excerpt     String?   @db.Text
+  coverImage  String?   @db.VarChar(500)
+  isPublished Boolean   @default(false)
+  publishedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@map("blogs")
+}
+
+model Faq {
+  id        String   @id @default(cuid())
+  question  String   @db.Text
+  answer    String   @db.LongText
+  category  String?  @db.VarChar(100)
+  sortOrder Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("faqs")
+}
+
+// ════════════════════════════════════════════════════════════
+//  AUDIT LOGS
+// ════════════════════════════════════════════════════════════
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  action    String   @db.VarChar(50)
+  module    String   @db.VarChar(100)
+  targetId  String?  @db.VarChar(100)
+  oldData   Json?
+  newData   Json?
+  ipAddress String?  @db.VarChar(50)
+  userAgent String?  @db.VarChar(500)
+  createdAt DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@map("audit_logs")
+}

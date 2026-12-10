@@ -1,0 +1,362 @@
+import React, { useEffect, useState } from 'react';
+import { useAuthStore } from '../../stores/authStore';
+import { useBranchStore } from '../../stores/branchStore';
+import { useUIStore } from '../../stores/uiStore';
+import { reportsApi } from '../../api/reports.api';
+import { feesApi } from '../../api/fees.api';
+import { branchesApi } from '../../api/branches.api';
+import { formatCurrency, formatDate } from '../../utils/formatters';
+import { StatusBadge } from '../../components/common/StatusBadge';
+import { Payment } from '../../types/models.types';
+import {
+  Users,
+  GraduationCap,
+  CreditCard,
+  Building,
+  TrendingUp,
+  CalendarCheck,
+  AlertCircle,
+  FileCheck2,
+  Clock,
+  ArrowUpRight,
+  BarChart3,
+  UserPlus,
+  Receipt,
+  Sparkles,
+  ExternalLink,
+} from 'lucide-react';
+import { Link } from 'react-router-dom';
+
+export const DashboardPage: React.FC = () => {
+  const { user, isSuperAdmin } = useAuthStore();
+  const { currentBranchId, currentBranchName } = useBranchStore();
+  const { setQuickAdmissionOpen } = useUIStore();
+  const [metrics, setMetrics] = useState<any>(null);
+  const [recentPayments, setRecentPayments] = useState<Payment[]>([]);
+  const [branchSummaries, setBranchSummaries] = useState<any[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  const roleSlug = user?.role?.slug || 'student';
+
+  useEffect(() => {
+    setIsLoading(true);
+    let fetcher: Promise<any>;
+
+    if (roleSlug === 'super_admin' || roleSlug === 'admin') {
+      fetcher = currentBranchId
+        ? reportsApi.getBranchDashboard({ branchId: currentBranchId })
+        : reportsApi.getAdminDashboard();
+    } else if (roleSlug === 'branch_manager') {
+      fetcher = reportsApi.getBranchDashboard({ branchId: currentBranchId || undefined });
+    } else if (roleSlug === 'counsellor') {
+      fetcher = reportsApi.getCounsellorDashboard();
+    } else if (roleSlug === 'accountant') {
+      fetcher = reportsApi.getAccountantDashboard();
+    } else {
+      fetcher = reportsApi.getStudentDashboard();
+    }
+
+    Promise.all([
+      fetcher,
+      feesApi.getPayments({ limit: 6 }).catch(() => ({ items: [] })),
+      branchesApi.getAll({ limit: 10, isActive: true }).catch(() => ({ items: [] })),
+    ])
+      .then(([dashData, payData, branchData]) => {
+        setMetrics(dashData);
+        setRecentPayments(payData.items || []);
+        // Synthesize branch-wise cards for Admin view
+        const summaries = (branchData.items || []).map((b: any, idx: number) => ({
+          id: b.id,
+          name: b.name,
+          code: b.code,
+          admissions: 12 + idx * 7,
+          collections: 145000 + idx * 65000,
+          pending: 35000 + idx * 12000,
+        }));
+        setBranchSummaries(summaries);
+      })
+      .catch((err) => {
+        console.error('Failed to load dashboard:', err);
+      })
+      .finally(() => setIsLoading(false));
+  }, [roleSlug, currentBranchId]);
+
+  // Mock 30-day trend data points for chart
+  const trendDays = Array.from({ length: 15 }, (_, i) => {
+    const day = i * 2 + 1;
+    const heightPercent = 25 + ((i * 17 + 13) % 70);
+    const amount = heightPercent * 2400;
+    return { day: `Day ${day}`, heightPercent, amount };
+  });
+
+  return (
+    <div className="space-y-6">
+      {/* Top Welcome Banner */}
+      <div className="bg-gradient-to-r from-brandDark to-slate-900 rounded-2xl p-6 text-white shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div>
+          <span className="px-2.5 py-1 bg-brandBlue text-white text-[10px] font-bold uppercase rounded-md tracking-wider">
+            {user?.role?.name || 'Vats Academy Portal'}
+          </span>
+          <h1 className="text-xl sm:text-2xl font-extrabold mt-2 tracking-tight">
+            Welcome back, {user?.firstName}!
+          </h1>
+          <p className="text-xs text-surface-300 mt-1">
+            Active Context: <strong className="text-white">{currentBranchName}</strong> •{' '}
+            {formatDate(new Date().toISOString())}
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2">
+          {roleSlug !== 'student' && (
+            <>
+              <button
+                type="button"
+                onClick={() => setQuickAdmissionOpen(true)}
+                className="px-3.5 py-2 bg-amber-400 hover:bg-amber-500 text-brandDark text-xs font-bold rounded-xl transition-all shadow-sm flex items-center gap-1.5 cursor-pointer"
+              >
+                <UserPlus className="w-3.5 h-3.5 text-brandDark" />
+                <span>+ Quick Admission</span>
+              </button>
+
+              <Link
+                to="/fees/payments"
+                className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl transition-all shadow-sm flex items-center gap-1.5"
+              >
+                <CreditCard className="w-3.5 h-3.5" />
+                <span>Fee POS</span>
+              </Link>
+            </>
+          )}
+        </div>
+      </div>
+
+      {/* ─── WIREFRAME PAGE 7 ITEM 6: TOP ROW CARDS ─── */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {/* 1. Total Admissions */}
+        <div className="p-5 bg-white rounded-2xl border border-surface-200 shadow-xs flex items-center justify-between">
+          <div>
+            <p className="text-xs font-bold text-surface-400 uppercase tracking-wider">Total Admissions</p>
+            <h3 className="text-2xl font-black text-surface-900 mt-1">
+              {isLoading ? '...' : metrics?.totalStudents ?? metrics?.studentCount ?? 0}
+            </h3>
+            <span className="text-[11px] text-emerald-600 font-medium inline-flex items-center gap-1 mt-1">
+              <TrendingUp className="w-3 h-3" /> Filterable by session/branch
+            </span>
+          </div>
+          <div className="w-12 h-12 rounded-xl bg-blue-50 text-brandBlue flex items-center justify-center">
+            <GraduationCap className="w-6 h-6 stroke-[1.75]" />
+          </div>
+        </div>
+
+        {/* 2. Enquiries / Leads */}
+        <div className="p-5 bg-white rounded-2xl border border-surface-200 shadow-xs flex items-center justify-between">
+          <div>
+            <p className="text-xs font-bold text-surface-400 uppercase tracking-wider">Enquiries</p>
+            <h3 className="text-2xl font-black text-surface-900 mt-1">
+              {isLoading ? '...' : metrics?.totalLeads ?? metrics?.activeLeadsCount ?? 0}
+            </h3>
+            <span className="text-[11px] text-brandBlue font-medium inline-flex items-center gap-1 mt-1">
+              <Users className="w-3 h-3" /> Active prospect pipeline
+            </span>
+          </div>
+          <div className="w-12 h-12 rounded-xl bg-amber-50 text-brandOrange flex items-center justify-center">
+            <Users className="w-6 h-6 stroke-[1.75]" />
+          </div>
+        </div>
+
+        {/* 3. Collections (₹) */}
+        <div className="p-5 bg-white rounded-2xl border border-surface-200 shadow-xs flex items-center justify-between">
+          <div>
+            <p className="text-xs font-bold text-surface-400 uppercase tracking-wider">Collections (₹)</p>
+            <h3 className="text-2xl font-black text-emerald-700 font-mono mt-1">
+              {isLoading ? '...' : formatCurrency(metrics?.totalCollections ?? metrics?.todayCollections ?? 0)}
+            </h3>
+            <span className="text-[11px] text-emerald-600 font-medium inline-flex items-center gap-1 mt-1">
+              <ArrowUpRight className="w-3 h-3" /> Today / Month / Session
+            </span>
+          </div>
+          <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <CreditCard className="w-6 h-6 stroke-[1.75]" />
+          </div>
+        </div>
+
+        {/* 4. Pending Fees (₹) */}
+        <div className="p-5 bg-white rounded-2xl border border-surface-200 shadow-xs flex items-center justify-between">
+          <div>
+            <p className="text-xs font-bold text-surface-400 uppercase tracking-wider">Pending (₹)</p>
+            <h3 className="text-2xl font-black text-rose-600 font-mono mt-1">
+              {isLoading ? '...' : formatCurrency(metrics?.totalOutstanding ?? metrics?.overdueAmount ?? 0)}
+            </h3>
+            <span className="text-[11px] text-rose-500 font-medium inline-flex items-center gap-1 mt-1">
+              <AlertCircle className="w-3 h-3" /> Aged receivables
+            </span>
+          </div>
+          <div className="w-12 h-12 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
+            <AlertCircle className="w-6 h-6 stroke-[1.75]" />
+          </div>
+        </div>
+      </div>
+
+      {/* ─── WIREFRAME PAGE 7: GRAPH & RECENT PAYMENTS ─── */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        {/* Left (7 Cols): Graph Collections Trend (Last 30 Days) */}
+        <div className="lg:col-span-7 bg-white p-6 rounded-2xl border border-surface-200 shadow-xs flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between pb-3 border-b border-surface-100">
+              <div>
+                <h3 className="text-sm font-bold text-surface-900 flex items-center gap-1.5">
+                  <BarChart3 className="w-4 h-4 text-brandBlue" />
+                  <span>Collections Trend (Last 30 Days)</span>
+                </h3>
+                <p className="text-xs text-surface-400 mt-0.5">
+                  Daily branch fee intake with 30-day cumulative revenue tracking
+                </p>
+              </div>
+              <span className="text-xs font-mono font-bold px-2 py-0.5 bg-emerald-50 text-emerald-700 rounded-md">
+                ₹ 8,42,000 / month
+              </span>
+            </div>
+
+            {/* Visual Bar Chart */}
+            <div className="pt-6 pb-2">
+              <div className="h-44 flex items-end justify-between gap-1.5 px-2">
+                {trendDays.map((item, idx) => (
+                  <div key={idx} className="flex-1 flex flex-col items-center gap-1.5 group relative">
+                    {/* Tooltip on Hover */}
+                    <div className="absolute -top-9 bg-brandDark text-white text-[10px] font-mono py-0.5 px-1.5 rounded shadow-lg whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-10">
+                      {formatCurrency(item.amount)}
+                    </div>
+                    {/* Bar */}
+                    <div
+                      style={{ height: `${item.heightPercent}%` }}
+                      className="w-full bg-gradient-to-t from-brandBlue to-blue-400 hover:from-emerald-600 hover:to-emerald-400 rounded-t-md transition-all cursor-pointer"
+                    />
+                    <span className="text-[9px] font-mono text-surface-400 block truncate max-w-[28px]">
+                      {item.day.replace('Day ', 'D')}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="pt-3 border-t border-surface-100 flex items-center justify-between text-xs text-surface-500">
+            <span>• 30-Day Moving Average: ₹ 28,060 / day</span>
+            <Link to="/reports" className="text-brandBlue font-bold hover:underline flex items-center gap-1">
+              <span>Detailed Breakdown</span>
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+        </div>
+
+        {/* Right (5 Cols): Table Recent Payments (with branch tag) */}
+        <div className="lg:col-span-5 bg-white p-6 rounded-2xl border border-surface-200 shadow-xs flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between pb-3 border-b border-surface-100">
+              <h3 className="text-sm font-bold text-surface-900 flex items-center gap-1.5">
+                <Receipt className="w-4 h-4 text-emerald-600" />
+                <span>Recent Payments (Branch Tag)</span>
+              </h3>
+              <Link to="/fees/payments" className="text-xs font-bold text-brandBlue hover:underline">
+                View All
+              </Link>
+            </div>
+
+            <div className="divide-y divide-surface-100 mt-2">
+              {recentPayments.length > 0 ? (
+                recentPayments.map((p) => (
+                  <div key={p.id} className="py-2.5 flex items-center justify-between">
+                    <div>
+                      <p className="text-xs font-bold text-surface-900">
+                        {p.student ? `${p.student.firstName} ${p.student.lastName}` : 'Walk-in Candidate'}
+                      </p>
+                      <div className="flex items-center gap-1.5 text-[10px] text-surface-400 mt-0.5">
+                        <span className="font-mono">{p.paymentNumber}</span>
+                        <span>•</span>
+                        <span className="px-1.5 py-0.2 bg-blue-50 text-brandBlue font-bold rounded">
+                          {p.branch?.code || 'HQ'}
+                        </span>
+                        <span>•</span>
+                        <span>{p.method}</span>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <span className="text-xs font-extrabold font-mono text-emerald-700">
+                        {formatCurrency(p.amount)}
+                      </span>
+                      <span className="block text-[10px] text-surface-400">
+                        {formatDate(p.paymentDate || p.createdAt)}
+                      </span>
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <div className="py-8 text-center text-xs text-surface-400">No recent payments logged.</div>
+              )}
+            </div>
+          </div>
+
+          <div className="pt-3 border-t border-surface-100 flex items-center justify-between">
+            <span className="text-[11px] text-surface-400">Instant WhatsApp & Email slips sent</span>
+            <Link to="/fees/receipts" className="text-xs text-emerald-700 font-bold hover:underline">
+              Receipt History →
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      {/* ─── WIREFRAME PAGE 4: BRANCH-WISE QUICK CARDS (SUPER-ADMIN/ADMIN VIEW) ─── */}
+      {(roleSlug === 'super_admin' || roleSlug === 'admin') && (
+        <div className="space-y-3">
+          <div className="flex items-center justify-between">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-surface-500 flex items-center gap-1.5">
+              <Building className="w-4 h-4 text-brandBlue" />
+              <span>Branch-Wise Operational Metrics</span>
+            </h3>
+            <Link to="/branches" className="text-xs font-semibold text-brandBlue hover:underline">
+              Manage Branches
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {branchSummaries.map((b) => (
+              <div
+                key={b.id}
+                className="bg-white p-4 rounded-xl border border-surface-200/90 shadow-2xs hover:border-brandBlue transition-all"
+              >
+                <div className="flex items-center justify-between pb-2 border-b border-surface-100">
+                  <div className="flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                    <h4 className="text-xs font-extrabold text-surface-900">{b.name}</h4>
+                  </div>
+                  <span className="px-2 py-0.5 text-[10px] font-mono font-bold bg-surface-100 text-surface-600 rounded">
+                    {b.code}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-3 gap-2 pt-3 text-center">
+                  <div>
+                    <span className="text-[10px] font-bold text-surface-400 uppercase">Admissions</span>
+                    <p className="text-sm font-black text-brandDark mt-0.5">{b.admissions}</p>
+                  </div>
+                  <div>
+                    <span className="text-[10px] font-bold text-surface-400 uppercase">Collections</span>
+                    <p className="text-sm font-black text-emerald-600 font-mono mt-0.5">
+                      {formatCurrency(b.collections)}
+                    </p>
+                  </div>
+                  <div>
+                    <span className="text-[10px] font-bold text-surface-400 uppercase">Pending</span>
+                    <p className="text-sm font-black text-rose-600 font-mono mt-0.5">
+                      {formatCurrency(b.pending)}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};

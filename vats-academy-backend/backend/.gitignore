@@ -1,0 +1,47 @@
+# ─── Environment & Secrets ─────────────────────────────
+.env
+.env.local
+.env.*.local
+
+# ─── Node ──────────────────────────────────────────────
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ─── TypeScript Build ──────────────────────────────────
+dist/
+build/
+*.tsbuildinfo
+
+# ─── Prisma ────────────────────────────────────────────
+# Keep migrations, ignore generated client
+# prisma/migrations is tracked intentionally
+
+# ─── Logs ──────────────────────────────────────────────
+logs/
+*.log
+
+# ─── Uploads ───────────────────────────────────────────
+uploads/*
+!uploads/.gitkeep
+
+# ─── OS ────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ─── IDEs ──────────────────────────────────────────────
+.vscode/settings.json
+.idea/
+*.swp
+*.swo
+
+# ─── Testing ───────────────────────────────────────────
+coverage/
+
+# ─── Misc ──────────────────────────────────────────────
+*.pem
+*.key
+*.cert
