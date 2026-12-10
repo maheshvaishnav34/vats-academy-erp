@@ -122,8 +122,12 @@ export async function unwrap<T>(apiPromise: Promise<{ data: ApiResponse<T> }>): 
 
 export function extractApiError(error: unknown): string {
   const err = error as AxiosError<ApiErrorResponse>;
-  if (err?.response?.data?.message) {
-    return err.response.data.message;
+  const data = err?.response?.data as any;
+  if (Array.isArray(data?.errors) && data.errors.length > 0 && data.errors[0]?.message) {
+    return data.errors[0].message;
+  }
+  if (data?.message) {
+    return data.message;
   }
   if (err?.message) {
     return err.message;

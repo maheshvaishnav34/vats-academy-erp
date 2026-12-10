@@ -121,20 +121,40 @@ export const FeeStructuresPage: React.FC = () => {
   };
 
   const onStructureSubmit = async (data: any) => {
+    if (!data.name?.trim() || data.name.trim().length < 2) {
+      toast.error('Fee Structure Title must be at least 2 characters');
+      return;
+    }
+    if (!data.items || data.items.length === 0) {
+      toast.error('Please add at least one Fee Head / Line Item');
+      return;
+    }
     try {
+      let defaultCatId = categories[0]?.id;
+      if (!defaultCatId) {
+        const createdCat = await feesApi.createCategory({
+          name: data.items[0]?.name?.trim() || 'Tuition Fee',
+          code: 'TUITION_FEE',
+          description: 'Default Academic Tuition Fee Category',
+          isActive: true,
+        });
+        defaultCatId = createdCat.id;
+        setCategories((prev) => [createdCat, ...prev]);
+      }
+
       const formattedItems = (data.items || []).map((item: any, idx: number) => ({
-        categoryId: item.categoryId || categories[0]?.id,
-        feeCategoryId: item.categoryId || categories[0]?.id,
-        label: item.name || `Fee Head ${idx + 1}`,
-        name: item.name || `Fee Head ${idx + 1}`,
-        amount: Number(item.amount),
+        categoryId: item.categoryId || defaultCatId,
+        feeCategoryId: item.categoryId || defaultCatId,
+        label: item.name?.trim() || `Fee Head ${idx + 1}`,
+        name: item.name?.trim() || `Fee Head ${idx + 1}`,
+        amount: Math.max(1, Number(item.amount) || 0),
         isMandatory: true,
         sortOrder: idx + 1,
         periodicity: item.periodicity || 'ANNUAL',
       }));
 
       await feesApi.createStructure({
-        name: data.name,
+        name: data.name.trim(),
         code: data.code?.trim() || `${data.name.replace(/[^a-zA-Z0-9]/g, '_').toUpperCase().slice(0, 20)}_${Date.now().toString().slice(-4)}`,
         courseId: data.courseId || courses[0]?.id,
         academicSessionId: data.academicSessionId || sessions[0]?.id,
@@ -380,11 +400,15 @@ export const FeeStructuresPage: React.FC = () => {
                       {...regStruct(`items.${index}.categoryId` as const)}
                       className="w-full px-2 py-1.5 text-xs bg-white border border-surface-200 rounded-lg focus:outline-none"
                     >
-                      {categories.map((cat) => (
-                        <option key={cat.id} value={cat.id}>
-                          {cat.name}
-                        </option>
-                      ))}
+                      {categories.length === 0 ? (
+                        <option value="">Tuition Fee (Default)</option>
+                      ) : (
+                        categories.map((cat) => (
+                          <option key={cat.id} value={cat.id}>
+                            {cat.name}
+                          </option>
+                        ))
+                      )}
                     </select>
                   </div>
                   <div className="col-span-4">
