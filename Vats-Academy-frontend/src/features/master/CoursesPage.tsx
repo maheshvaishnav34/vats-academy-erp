@@ -10,8 +10,10 @@ import { Plus, Edit2, Trash2, BookOpen } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { toast } from '../../stores/toastStore';
 import { extractApiError } from '../../api/axiosInstance';
+import { usePermission } from '../../hooks/usePermission';
 
 export const CoursesPage: React.FC = () => {
+  const { can } = usePermission();
   const [courses, setCourses] = useState<Course[]>([]);
   const [pagination, setPagination] = useState<PaginationMeta>({
     page: 1,
@@ -166,13 +168,15 @@ export const CoursesPage: React.FC = () => {
           <p className="text-xs text-surface-500 mt-0.5">Manage degree programs, specializations and durations</p>
         </div>
 
-        <button
-          onClick={handleOpenAdd}
-          className="inline-flex items-center gap-2 px-4 py-2 bg-brandBlue hover:bg-brandBlueHover text-white text-xs font-semibold rounded-xl shadow-sm transition-all"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Add Course</span>
-        </button>
+        {can('courses:create') && (
+          <button
+            onClick={handleOpenAdd}
+            className="inline-flex items-center gap-2 px-4 py-2 bg-brandBlue hover:bg-brandBlueHover text-white text-xs font-semibold rounded-xl shadow-sm transition-all"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Add Course</span>
+          </button>
+        )}
       </div>
 
       <DataTable

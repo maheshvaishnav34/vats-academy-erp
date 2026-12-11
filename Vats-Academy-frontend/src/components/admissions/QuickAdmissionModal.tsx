@@ -246,12 +246,6 @@ export const QuickAdmissionModal: React.FC = () => {
               </div>
               <p className="text-xs text-surface-300">Fast 30-second student enrollment & intake linking</p>
             </div>
-            {courseError && (
-              <div className="mt-2.5 p-2.5 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 text-xs font-medium flex items-center gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0" />
-                <span>{courseError}</span>
-              </div>
-            )}
           </div>
           <button
             onClick={() => setQuickAdmissionOpen(false)}
@@ -366,12 +360,6 @@ export const QuickAdmissionModal: React.FC = () => {
                 />
               </div>
             </div>
-            {courseError && (
-              <div className="mt-2.5 p-2.5 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 text-xs font-medium flex items-center gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0" />
-                <span>{courseError}</span>
-              </div>
-            )}
           </div>
 
           {/* Section 2: Academic Hierarchy Selection */}

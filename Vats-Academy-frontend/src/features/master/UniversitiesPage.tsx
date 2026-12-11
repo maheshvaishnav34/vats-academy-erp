@@ -11,8 +11,10 @@ import { Plus, Edit2, Trash2, RotateCcw, ExternalLink, Mail, MapPin, Image as Im
 import { useForm } from 'react-hook-form';
 import { toast } from '../../stores/toastStore';
 import { extractApiError } from '../../api/axiosInstance';
+import { usePermission } from '../../hooks/usePermission';
 
 export const UniversitiesPage: React.FC = () => {
+  const { can } = usePermission();
   const [universities, setUniversities] = useState<University[]>([]);
   const [pagination, setPagination] = useState<PaginationMeta>({
     page: 1,
@@ -288,13 +290,15 @@ export const UniversitiesPage: React.FC = () => {
           </p>
         </div>
 
-        <button
-          onClick={handleOpenAdd}
-          className="inline-flex items-center gap-2 px-4 py-2 bg-brandBlue hover:bg-brandBlueHover text-white text-xs font-semibold rounded-xl shadow-sm transition-all"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Add University</span>
-        </button>
+        {can('universities:create') && (
+          <button
+            onClick={handleOpenAdd}
+            className="inline-flex items-center gap-2 px-4 py-2 bg-brandBlue hover:bg-brandBlueHover text-white text-xs font-semibold rounded-xl shadow-sm transition-all"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Add University</span>
+          </button>
+        )}
       </div>
 
       {/* Data Table */}

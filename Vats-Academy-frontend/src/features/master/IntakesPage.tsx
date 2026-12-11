@@ -11,8 +11,10 @@ import { Plus, Edit2, Trash2, Calendar, Layers, BookOpen, AlertCircle } from 'lu
 import { useForm } from 'react-hook-form';
 import { toast } from '../../stores/toastStore';
 import { extractApiError } from '../../api/axiosInstance';
+import { usePermission } from '../../hooks/usePermission';
 
 export const IntakesPage: React.FC = () => {
+  const { can } = usePermission();
   const [intakes, setIntakes] = useState<Intake[]>([]);
   const [sessions, setSessions] = useState<AcademicSession[]>([]);
   const [courses, setCourses] = useState<Course[]>([]);
@@ -261,13 +263,15 @@ export const IntakesPage: React.FC = () => {
             ))}
           </select>
 
-          <button
-            onClick={handleOpenAdd}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-brandBlue hover:bg-brandBlueHover text-white text-xs font-semibold rounded-xl shadow-sm transition-all"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Create Intake</span>
-          </button>
+          {can('intakes:create') && (
+            <button
+              onClick={handleOpenAdd}
+              className="inline-flex items-center gap-2 px-4 py-2 bg-brandBlue hover:bg-brandBlueHover text-white text-xs font-semibold rounded-xl shadow-sm transition-all"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Create Intake</span>
+            </button>
+          )}
         </div>
       </div>
 

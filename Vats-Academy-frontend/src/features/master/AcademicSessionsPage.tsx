@@ -11,8 +11,10 @@ import { Plus, Calendar, CheckCircle2, Layers } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { toast } from '../../stores/toastStore';
 import { extractApiError } from '../../api/axiosInstance';
+import { usePermission } from '../../hooks/usePermission';
 
 export const AcademicSessionsPage: React.FC = () => {
+  const { can } = usePermission();
   const [sessions, setSessions] = useState<AcademicSession[]>([]);
   const [intakes, setIntakes] = useState<Intake[]>([]);
   const [activeTab, setActiveTab] = useState<'sessions' | 'intakes'>('sessions');
@@ -229,23 +231,25 @@ export const AcademicSessionsPage: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2">
-          {activeTab === 'sessions' ? (
-            <button
-              onClick={() => setIsSessionModalOpen(true)}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-brandBlue hover:bg-brandBlueHover text-white text-xs font-semibold rounded-xl shadow-sm transition-all"
-            >
-              <Plus className="w-4 h-4" />
-              <span>Add Session</span>
-            </button>
-          ) : (
-            <button
-              onClick={() => setIsIntakeModalOpen(true)}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-brandOrange hover:bg-brandOrangeDark text-white text-xs font-semibold rounded-xl shadow-sm transition-all"
-            >
-              <Plus className="w-4 h-4" />
-              <span>Add Intake Batch</span>
-            </button>
-          )}
+          {activeTab === 'sessions'
+            ? can('academic-sessions:create') && (
+                <button
+                  onClick={() => setIsSessionModalOpen(true)}
+                  className="inline-flex items-center gap-2 px-4 py-2 bg-brandBlue hover:bg-brandBlueHover text-white text-xs font-semibold rounded-xl shadow-sm transition-all"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>Add Session</span>
+                </button>
+              )
+            : can('intakes:create') && (
+                <button
+                  onClick={() => setIsIntakeModalOpen(true)}
+                  className="inline-flex items-center gap-2 px-4 py-2 bg-brandOrange hover:bg-brandOrangeDark text-white text-xs font-semibold rounded-xl shadow-sm transition-all"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>Add Intake Batch</span>
+                </button>
+              )}
         </div>
       </div>
 

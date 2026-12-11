@@ -4,6 +4,7 @@ import { Sidebar } from './Sidebar';
 import { Header } from './Header';
 import { NotificationsDrawer } from './NotificationsDrawer';
 import { QuickAdmissionModal } from '../components/admissions/QuickAdmissionModal';
+import { CommandPalette } from '../components/common/CommandPalette';
 import { ErrorBoundary } from '../components/common/ErrorBoundary';
 import { ToastContainer } from '../components/common/ToastContainer';
 import { useUIStore } from '../stores/uiStore';
@@ -72,6 +73,9 @@ export const AppShell: React.FC = () => {
 
       {/* Global Centered Quick Admission Modal */}
       <QuickAdmissionModal />
+
+      {/* Global Quick Search Command Palette */}
+      <CommandPalette />
     </div>
   );
 };
