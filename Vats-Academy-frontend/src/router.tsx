@@ -46,6 +46,7 @@ import { ReportsHubPage } from './features/reports/ReportsHubPage';
 import { ProfileSettingsPage } from './features/settings/ProfileSettingsPage';
 import { SecuritySettingsPage } from './features/settings/SecuritySettingsPage';
 import { RolesMatrixPage } from './features/settings/RolesMatrixPage';
+import { StaffUsersPage } from './features/settings/StaffUsersPage';
 import { NotificationPreferencesPage } from './features/settings/NotificationPreferencesPage';
 import { NotificationLogsPage } from './features/settings/NotificationLogsPage';
 import { AuditLogsPage } from './features/settings/AuditLogsPage';
@@ -260,6 +261,10 @@ export const router = createBrowserRouter([
           {
             path: '/settings/security',
             element: <SecuritySettingsPage />,
+          },
+          {
+            path: '/settings/users',
+            element: <StaffUsersPage />,
           },
           {
             path: '/settings/roles',

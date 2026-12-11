@@ -10,6 +10,9 @@ import { requirePermission } from '../../middlewares/rbac.middleware';
 import { validate } from '../../middlewares/validate.middleware';
 import {
   userIdSchema,
+  createStaffUserSchema,
+  updateUserStatusSchema,
+  usersFilterSchema,
   assignUserRolesSchema,
   assignUserBranchesSchema,
   assignUserPermissionsSchema,
@@ -18,6 +21,28 @@ import {
 export const usersRouter = Router();
 
 usersRouter.use(requireAuth);
+
+// List & Create Staff / Counsellors
+usersRouter
+  .route('/')
+  .get(
+    requirePermission('users', 'view'),
+    validate({ query: usersFilterSchema }),
+    usersController.listUsers,
+  )
+  .post(
+    requirePermission('users', 'create'),
+    validate({ body: createStaffUserSchema }),
+    usersController.createUser,
+  );
+
+usersRouter
+  .route('/:id/status')
+  .patch(
+    requirePermission('users', 'edit'),
+    validate({ params: userIdSchema, body: updateUserStatusSchema }),
+    usersController.updateUserStatus,
+  );
 
 // User Roles
 usersRouter

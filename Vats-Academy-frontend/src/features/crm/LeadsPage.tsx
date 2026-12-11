@@ -965,11 +965,17 @@ export const LeadsPage: React.FC = () => {
                 className="w-full px-3 py-2 text-sm bg-surface-50 border border-surface-200 rounded-xl focus:ring-2 focus:ring-brandBlue focus:outline-none"
               >
                 <option value="">Leave Unassigned (Queue)</option>
-                {branchStaff.map((u) => (
-                  <option key={u.id} value={u.id}>
-                    {u.firstName} {u.lastName} ({u.email})
-                  </option>
-                ))}
+                {(Array.isArray(branchStaff) ? branchStaff : []).map((s: any) => {
+                  const u = s.user || s;
+                  const uid = s.userId || u.id;
+                  const fullName = `${u.firstName || ''} ${u.lastName || ''}`.trim() || u.email || 'Staff';
+                  const roleLabel = u.role?.name ? ` [${u.role.name}]` : '';
+                  return (
+                    <option key={uid} value={uid}>
+                      {fullName}{roleLabel} ({u.email || 'no-email'})
+                    </option>
+                  );
+                })}
               </select>
             </div>
             <div>

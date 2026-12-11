@@ -224,6 +224,12 @@ export const Sidebar: React.FC = () => {
       title: 'User Management',
       items: [
         {
+          name: 'Staff & Counsellors',
+          path: '/settings/users',
+          icon: Users,
+          permission: 'users:view',
+        },
+        {
           name: 'Roles & RBAC',
           path: '/settings/roles',
           icon: ShieldCheck,

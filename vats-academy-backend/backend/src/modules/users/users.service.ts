@@ -3,6 +3,7 @@
 //  Business logic and security enforcement for User Roles & Permissions.
 // ============================================================
 
+import bcrypt from 'bcryptjs';
 import { usersRepository } from './users.repository';
 import {
   AssignUserRolesDto,
@@ -239,6 +240,197 @@ export class UsersService {
         assignedAt: ub.assignedAt,
       })),
     };
+  }
+
+  /**
+   * List staff users with role and branch details.
+   */
+  async listUsers(filters: {
+    search?: string;
+    roleId?: string;
+    branchId?: string;
+    isActive?: boolean;
+    page?: number;
+    limit?: number;
+  }) {
+    const page = Math.max(1, Number(filters.page) || 1);
+    const limit = Math.min(100, Math.max(1, Number(filters.limit) || 20));
+    const skip = (page - 1) * limit;
+
+    const where: any = {
+      deletedAt: null,
+      ...(filters.roleId ? { roleId: filters.roleId } : {}),
+      ...(filters.branchId
+        ? {
+            OR: [
+              { branchId: filters.branchId },
+              { userBranches: { some: { branchId: filters.branchId } } },
+            ],
+          }
+        : {}),
+      ...(filters.isActive !== undefined ? { isActive: filters.isActive } : {}),
+      ...(filters.search
+        ? {
+            OR: [
+              { firstName: { contains: filters.search } },
+              { lastName: { contains: filters.search } },
+              { email: { contains: filters.search } },
+              { phone: { contains: filters.search } },
+            ],
+          }
+        : {}),
+    };
+
+    const [total, users] = await Promise.all([
+      prisma.user.count({ where }),
+      prisma.user.findMany({
+        where,
+        skip,
+        take: limit,
+        orderBy: { createdAt: 'desc' },
+        select: {
+          id: true,
+          firstName: true,
+          lastName: true,
+          email: true,
+          phone: true,
+          isActive: true,
+          roleId: true,
+          branchId: true,
+          createdAt: true,
+          role: { select: { id: true, name: true, slug: true } },
+          branch: { select: { id: true, name: true, code: true } },
+          userBranches: {
+            include: { branch: { select: { id: true, name: true, code: true } } },
+          },
+        },
+      }),
+    ]);
+
+    return {
+      items: users,
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPages: Math.ceil(total / limit) || 1,
+        hasNextPage: page * limit < total,
+        hasPrevPage: page > 1,
+      },
+    };
+  }
+
+  /**
+   * Create a new Staff / Counsellor / Manager user and assign role + branch.
+   */
+  async createStaffUser(
+    dto: {
+      firstName: string;
+      lastName: string;
+      email: string;
+      phone?: string | null;
+      password: string;
+      roleId: string;
+      branchId: string;
+      isActive?: boolean;
+    },
+    actorUserId: string,
+  ) {
+    const emailNormalized = dto.email.trim().toLowerCase();
+    const existingEmail = await prisma.user.findUnique({ where: { email: emailNormalized } });
+    if (existingEmail) {
+      throw ApiError.conflict('A user with this email already exists.');
+    }
+
+    const cleanPhone = dto.phone?.trim() || null;
+    if (cleanPhone) {
+      const existingPhone = await prisma.user.findUnique({ where: { phone: cleanPhone } });
+      if (existingPhone) {
+        throw ApiError.conflict('A user with this mobile number already exists.');
+      }
+    }
+
+    const [role, branch, actor] = await Promise.all([
+      prisma.role.findUnique({ where: { id: dto.roleId } }),
+      prisma.branch.findFirst({ where: { id: dto.branchId, deletedAt: null } }),
+      usersRepository.findUserWithRoles(actorUserId),
+    ]);
+
+    if (!role) throw ApiError.badRequest('Selected role does not exist.');
+    if (!branch) throw ApiError.badRequest('Selected branch does not exist.');
+    if (role.slug === DEFAULT_ROLES.SUPER_ADMIN && actor?.role?.slug !== DEFAULT_ROLES.SUPER_ADMIN) {
+      throw ApiError.forbidden('Only Super Admin can create a Super Admin user.');
+    }
+
+    const passwordHash = await bcrypt.hash(dto.password, 12);
+
+    const created = await prisma.$transaction(async (tx) => {
+      const user = await tx.user.create({
+        data: {
+          firstName: dto.firstName.trim(),
+          lastName: dto.lastName.trim(),
+          email: emailNormalized,
+          phone: cleanPhone,
+          passwordHash,
+          roleId: role.id,
+          branchId: branch.id,
+          isActive: dto.isActive ?? true,
+          isEmailVerified: true,
+        },
+        select: {
+          id: true,
+          firstName: true,
+          lastName: true,
+          email: true,
+          phone: true,
+          isActive: true,
+          roleId: true,
+          branchId: true,
+          createdAt: true,
+          role: { select: { id: true, name: true, slug: true } },
+          branch: { select: { id: true, name: true, code: true } },
+        },
+      });
+
+      await tx.userRole.create({
+        data: { userId: user.id, roleId: role.id, branchId: branch.id },
+      });
+
+      await tx.userBranch.create({
+        data: { userId: user.id, branchId: branch.id, isPrimary: true },
+      });
+
+      return user;
+    });
+
+    return created;
+  }
+
+  /**
+   * Toggle user active status.
+   */
+  async updateUserStatus(userId: string, isActive: boolean, actorUserId: string) {
+    if (userId === actorUserId && !isActive) {
+      throw ApiError.badRequest('You cannot deactivate your own account.');
+    }
+    const user = await usersRepository.findUserWithRoles(userId);
+    if (!user || user.deletedAt) {
+      throw ApiError.notFound('User not found.');
+    }
+    if (user.role?.slug === DEFAULT_ROLES.SUPER_ADMIN && !isActive) {
+      throw ApiError.forbidden('Super Admin account cannot be deactivated.');
+    }
+    return prisma.user.update({
+      where: { id: userId },
+      data: { isActive },
+      select: {
+        id: true,
+        firstName: true,
+        lastName: true,
+        email: true,
+        isActive: true,
+      },
+    });
   }
 }
 
