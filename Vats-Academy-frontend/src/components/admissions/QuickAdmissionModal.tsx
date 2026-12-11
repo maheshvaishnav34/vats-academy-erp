@@ -95,17 +95,23 @@ export const QuickAdmissionModal: React.FC = () => {
     }
   }, [quickAdmissionOpen]);
 
-  // Load Courses when University changes
+  // Load Courses when University changes (with fallback to all active courses if none mapped)
   useEffect(() => {
     if (formData.universityId) {
       academicsApi
         .getUniversityCourses(formData.universityId)
-        .then((items) => setCourses(items))
+        .then((items) => {
+          if (Array.isArray(items) && items.length > 0) {
+            setCourses(items);
+          } else {
+            academicsApi.getCourses({ isActive: true, limit: 100 }).then((res) => setCourses(res.items || []));
+          }
+        })
         .catch(() => {
-          academicsApi.getCourses({ isActive: true, limit: 100 }).then((res) => setCourses(res.items));
+          academicsApi.getCourses({ isActive: true, limit: 100 }).then((res) => setCourses(res.items || []));
         });
     } else {
-      academicsApi.getCourses({ isActive: true, limit: 100 }).then((res) => setCourses(res.items));
+      academicsApi.getCourses({ isActive: true, limit: 100 }).then((res) => setCourses(res.items || []));
     }
   }, [formData.universityId]);
 
