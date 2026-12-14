@@ -330,8 +330,8 @@ export const DashboardPage: React.FC = () => {
             </div>
 
             {/* Visual Bar Chart */}
-            <div className="pt-6 pb-2">
-              <div className="h-44 flex items-end justify-between gap-1.5 px-2">
+            <div className="pt-4 pb-1">
+              <div className="h-36 flex items-end justify-between gap-1.5 px-2">
                 {trendDays.map((item, idx) => (
                   <div key={idx} className="flex-1 h-full flex flex-col justify-end items-center gap-1.5 group relative">
                     {/* Tooltip on Hover */}
