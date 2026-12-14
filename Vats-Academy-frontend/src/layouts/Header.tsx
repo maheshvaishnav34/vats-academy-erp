@@ -24,8 +24,12 @@ export const Header: React.FC = () => {
     };
 
     fetchUnread();
-    const interval = setInterval(fetchUnread, 45000); // 45s poll
-    return () => clearInterval(interval);
+    const interval = setInterval(fetchUnread, 15000); // 15s poll
+    window.addEventListener('focus', fetchUnread);
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener('focus', fetchUnread);
+    };
   }, []);
 
   const handleLogout = async () => {

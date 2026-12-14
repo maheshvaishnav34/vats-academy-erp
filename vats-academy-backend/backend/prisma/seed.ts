@@ -142,7 +142,7 @@ async function main() {
   const counsellorRoleId = roleMap.get('counsellor')!;
   const counsellorPerms = createdPermissions.filter((p) =>
     ['leads', 'counselling'].includes(p.module) ||
-    (p.module === 'admissions' && ['view', 'create', 'edit'].includes(p.action)) ||
+    (p.module === 'admissions' && ['view', 'create', 'edit', 'approve'].includes(p.action)) ||
     (p.module === 'students' && ['view', 'create', 'edit'].includes(p.action)) ||
     (['universities', 'colleges', 'courses', 'academic-sessions', 'intakes'].includes(p.module) && p.action === 'view'),
   );

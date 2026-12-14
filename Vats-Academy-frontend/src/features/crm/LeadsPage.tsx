@@ -119,7 +119,14 @@ export const LeadsPage: React.FC = () => {
 
   // Load Reference Data
   useEffect(() => {
-    branchesApi.getAll({ limit: 100, isActive: true }).then((res) => setBranches(res.items)).catch(console.error);
+    branchesApi.getAll({ limit: 100, isActive: true }).then((res) => {
+      const items = res.items || [];
+      setBranches(items);
+      if (!currentBranchId && items.length > 0) {
+        setValue('branchId', items[0].id);
+        branchesApi.getBranchUsers(items[0].id).then((uRes) => setBranchStaff(uRes.items || [])).catch(() => setBranchStaff([]));
+      }
+    }).catch(console.error);
     academicsApi.getCourses({ limit: 100, isActive: true }).then((res) => setCourses(res.items)).catch(console.error);
     academicsApi.getSessions({ limit: 50 }).then((res) => setSessions(res.items)).catch(console.error);
     academicsApi.getUniversities({ limit: 100, isActive: true }).then((res) => setUniversities(res.items)).catch(console.error);

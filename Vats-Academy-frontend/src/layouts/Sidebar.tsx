@@ -294,13 +294,13 @@ export const Sidebar: React.FC = () => {
       >
         {/* Brand Header */}
         <div className="h-16 flex items-center justify-between px-4 border-b border-surface-800/80 bg-slate-900/40">
-          <NavLink to="/dashboard" className="flex items-center -translate-y-1 transition-transform">
+          <NavLink to="/dashboard" className="flex items-center transition-transform">
             {sidebarCollapsed ? (
               <div className="w-10 h-10 flex items-center justify-center flex-shrink-0">
                 <img
                   src="/vats-icon-white.png"
                   alt="Vats Academy"
-                  className="w-9 h-9 object-contain"
+                  className="w-8 h-8 object-contain"
                 />
               </div>
             ) : (
@@ -308,7 +308,7 @@ export const Sidebar: React.FC = () => {
                 <img
                   src="/vats-logo-white.png"
                   alt="Vats Academy - Empowering The Students"
-                  className="h-8.5 w-auto object-contain max-w-[195px] filter drop-shadow-sm"
+                  className="h-9 w-auto object-contain max-w-[165px] filter drop-shadow-sm"
                 />
               </div>
             )}
@@ -316,7 +316,7 @@ export const Sidebar: React.FC = () => {
 
           <button
             onClick={toggleSidebarCollapsed}
-            className="hidden lg:flex p-1.5 rounded-lg text-surface-400 hover:text-white hover:bg-surface-800/80 transition-colors ml-auto -translate-y-1"
+            className="hidden lg:flex p-1.5 rounded-lg text-surface-400 hover:text-white hover:bg-surface-800/80 transition-colors ml-auto"
             title={sidebarCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar'}
           >
             {sidebarCollapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}

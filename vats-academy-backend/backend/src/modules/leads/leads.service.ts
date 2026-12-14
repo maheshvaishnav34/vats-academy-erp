@@ -165,6 +165,16 @@ export class LeadsService {
           },
           tx,
         );
+        await tx.notification.create({
+          data: {
+            userId: dto.assignedToId,
+            branchId: dto.branchId || null,
+            title: 'New Lead Assigned',
+            body: `You have been assigned a new enquiry: ${dto.firstName} ${dto.lastName || ''} (${created.leadNo})`.trim(),
+            channel: 'in_app',
+            category: 'alert',
+          },
+        });
       }
 
       await recordAuditLogInTx(tx, {
@@ -333,6 +343,17 @@ export class LeadsService {
         },
         tx,
       );
+
+      await tx.notification.create({
+        data: {
+          userId: dto.assignedToId,
+          branchId: currentLead.branchId || null,
+          title: 'New Lead Assigned',
+          body: `You have been assigned enquiry ${currentLead.leadNo} (${currentLead.phone})`,
+          channel: 'in_app',
+          category: 'alert',
+        },
+      });
 
       await recordAuditLogInTx(tx, {
         userId,
