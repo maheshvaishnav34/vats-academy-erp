@@ -47,6 +47,10 @@ export const usersApi = {
     return unwrap(apiClient.post('/users', data));
   },
 
+  update: async (id: string, data: Partial<StaffUser> & { roleId?: string; branchId?: string }): Promise<StaffUser> => {
+    return unwrap(apiClient.put(`/users/${id}`, data));
+  },
+
   updateStatus: async (id: string, isActive: boolean): Promise<StaffUser> => {
     return unwrap(apiClient.patch(`/users/${id}/status`, { isActive }));
   },
