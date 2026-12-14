@@ -10,7 +10,7 @@ import { StatusBadge } from '../../components/common/StatusBadge';
 import { Modal } from '../../components/common/Modal';
 import { OfficialFeeReceiptModal } from '../../components/fees/OfficialFeeReceiptModal';
 import { formatCurrency, formatDate } from '../../utils/formatters';
-import { Receipt as ReceiptIcon, Printer, CheckCircle, Ban, Search, RefreshCw } from 'lucide-react';
+import { Receipt as ReceiptIcon, Printer, Download, CheckCircle, Ban, Search, RefreshCw } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 
 export const ReceiptsPage: React.FC = () => {
@@ -119,6 +119,17 @@ export const ReceiptsPage: React.FC = () => {
             >
               <Printer className="w-3.5 h-3.5 text-brandBlue" />
               <span>Print Slip</span>
+            </button>
+            <button
+              onClick={() => {
+                setPrintTarget(row);
+                setTimeout(() => window.print(), 450);
+              }}
+              className="px-2.5 py-1 bg-brandBlue/10 hover:bg-brandBlue/20 text-brandBlue text-xs font-semibold rounded-lg flex items-center gap-1.5 transition-colors"
+              title="Download Receipt as PDF"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span>Download PDF</span>
             </button>
             {!isCancelled && (
               <button

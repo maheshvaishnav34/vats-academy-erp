@@ -505,6 +505,61 @@ export const BranchesPage: React.FC = () => {
             </div>
           </div>
 
+          <div className="p-3 bg-surface-50 rounded-xl border border-surface-200 space-y-3">
+            <span className="font-bold text-surface-800 text-xs block">WhatsApp, Receipt &amp; Tax Settings</span>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-[11px] font-semibold text-surface-600 mb-0.5">Student-Facing WhatsApp</label>
+                <input
+                  type="tel"
+                  inputMode="numeric"
+                  maxLength={10}
+                  {...register('whatsappNumber' as any, {
+                    onChange: (e) => {
+                      e.target.value = e.target.value.replace(/\D/g, '').slice(0, 10);
+                    },
+                  })}
+                  placeholder="10-digit WhatsApp"
+                  className="w-full px-2.5 py-1.5 bg-white border border-surface-200 rounded-lg text-xs"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-semibold text-surface-600 mb-0.5">Admin-Forward WhatsApp</label>
+                <input
+                  type="tel"
+                  inputMode="numeric"
+                  maxLength={10}
+                  {...register('adminWhatsappNumber' as any, {
+                    onChange: (e) => {
+                      e.target.value = e.target.value.replace(/\D/g, '').slice(0, 10);
+                    },
+                  })}
+                  placeholder="10-digit fallback"
+                  className="w-full px-2.5 py-1.5 bg-white border border-surface-200 rounded-lg text-xs"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-semibold text-surface-600 mb-0.5">Auto-Receipt Prefix</label>
+                <input
+                  type="text"
+                  {...register('receiptPrefix' as any)}
+                  placeholder="e.g. VATS-HQ-"
+                  className="w-full px-2.5 py-1.5 bg-white border border-surface-200 rounded-lg text-xs font-mono uppercase"
+                />
+              </div>
+              <div className="flex items-center pt-4">
+                <label className="inline-flex items-center gap-2 cursor-pointer text-xs font-semibold text-surface-700">
+                  <input
+                    type="checkbox"
+                    {...register('gstEnabled' as any)}
+                    className="w-4 h-4 rounded border-surface-300 text-brandBlue focus:ring-brandBlue"
+                  />
+                  <span>Enable Local Tax / GST</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
           <div className="p-3 bg-surface-50 rounded-xl border border-surface-200 space-y-2">
             <span className="font-bold text-surface-800 text-xs block">Google Maps Coordinates</span>
             <div className="grid grid-cols-2 gap-3">

@@ -183,9 +183,10 @@ export const PaymentsPage: React.FC = () => {
       setPosSuccessReceipt(receiptData);
       toast.success('Payment recorded and official receipt generated!');
 
-      // Refresh ledger
+      // Refresh ledger and payments list immediately
       const updatedLedger = await feesApi.getStudentLedger(selectedStudent.id);
       setStudentLedger(updatedLedger);
+      fetchPayments(1, search);
 
       // Clear transaction inputs
       setCollectAmount('');
@@ -207,6 +208,9 @@ export const PaymentsPage: React.FC = () => {
       toast.success(`Payment verified as ${data.status}`);
       setVerifyTarget(null);
       fetchPayments(pagination.page);
+      if (selectedStudent && selectedStudent.id === verifyTarget.studentId) {
+        feesApi.getStudentLedger(selectedStudent.id).then(setStudentLedger).catch(() => {});
+      }
     } catch (err) {
       toast.error(extractApiError(err));
       console.error(err);

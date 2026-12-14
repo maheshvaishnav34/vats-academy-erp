@@ -15,6 +15,8 @@ import { useForm } from 'react-hook-form';
 export const RefundsPage: React.FC = () => {
   const [refunds, setRefunds] = useState<Refund[]>([]);
   const [students, setStudents] = useState<Student[]>([]);
+  const [studentPayments, setStudentPayments] = useState<any[]>([]);
+  const [loadingPayments, setLoadingPayments] = useState(false);
   const [pagination, setPagination] = useState<PaginationMeta>({
     page: 1,
     limit: 10,
@@ -30,7 +32,7 @@ export const RefundsPage: React.FC = () => {
   const [reviewTarget, setReviewTarget] = useState<Refund | null>(null);
   const [processTarget, setProcessTarget] = useState<Refund | null>(null);
 
-  const { register: regReq, handleSubmit: handleReqSubmit, reset: resetReq } = useForm<{
+  const { register: regReq, handleSubmit: handleReqSubmit, watch: watchReq, reset: resetReq } = useForm<{
     studentId: string;
     paymentId: string;
     amount: number;
@@ -62,6 +64,25 @@ export const RefundsPage: React.FC = () => {
   });
 
   const selectedDecision = watchRev('action');
+  const selectedStudentId = watchReq('studentId');
+
+  useEffect(() => {
+    if (!selectedStudentId) {
+      setStudentPayments([]);
+      return;
+    }
+    setLoadingPayments(true);
+    feesApi
+      .getPayments({ studentId: selectedStudentId, limit: 50 })
+      .then((res) => {
+        const items = (res.items || []).filter(
+          (p: any) => p.status === 'successful' || p.status === 'SUCCESS' || p.status === 'verified'
+        );
+        setStudentPayments(items);
+      })
+      .catch(() => setStudentPayments([]))
+      .finally(() => setLoadingPayments(false));
+  }, [selectedStudentId]);
 
   const fetchRefunds = async (page = 1) => {
     setIsLoading(true);
@@ -86,7 +107,7 @@ export const RefundsPage: React.FC = () => {
       await feesApi.requestRefund({
         ...data,
         amount: Number(data.amount),
-        paymentId: data.paymentId || 'manual',
+        paymentId: data.paymentId,
       });
       toast.success('Refund request submitted successfully');
       setIsRequestOpen(false);
@@ -241,6 +262,30 @@ export const RefundsPage: React.FC = () => {
               {students.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.firstName} {s.lastName} ({s.studentCode})
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-surface-700 mb-1">Select Verified Payment *</label>
+            <select
+              {...regReq('paymentId', { required: true })}
+              disabled={!selectedStudentId || loadingPayments}
+              className="w-full px-3 py-2 text-sm bg-surface-50 border border-surface-200 rounded-xl focus:ring-2 focus:ring-brandBlue focus:outline-none disabled:opacity-60"
+            >
+              <option value="">
+                {!selectedStudentId
+                  ? 'Select a student first...'
+                  : loadingPayments
+                  ? 'Loading payments...'
+                  : studentPayments.length === 0
+                  ? 'No verified payments found for this student'
+                  : 'Select payment to refund...'}
+              </option>
+              {studentPayments.map((p: any) => (
+                <option key={p.id} value={p.id}>
+                  {formatCurrency(p.amount)} — {p.paymentMode || p.method || 'Payment'} ({formatDate(p.paidAt || p.createdAt)})
                 </option>
               ))}
             </select>
