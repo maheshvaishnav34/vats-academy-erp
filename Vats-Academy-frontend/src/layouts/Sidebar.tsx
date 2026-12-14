@@ -180,6 +180,7 @@ export const Sidebar: React.FC = () => {
           path: '/fees/payments',
           icon: CreditCard,
           permission: 'payments:view',
+          roles: ['super_admin', 'admin', 'accountant', 'branch_manager'],
         },
         {
           name: 'Receipts',
