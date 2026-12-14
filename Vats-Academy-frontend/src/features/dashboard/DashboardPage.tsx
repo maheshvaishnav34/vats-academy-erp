@@ -312,7 +312,7 @@ export const DashboardPage: React.FC = () => {
       {/* ─── WIREFRAME PAGE 7: GRAPH & RECENT PAYMENTS ─── */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left (7 Cols): Graph Collections Trend (Last 30 Days) */}
-        <div className="lg:col-span-7 bg-white p-6 rounded-2xl border border-surface-200 shadow-xs flex flex-col justify-between">
+        <div className="lg:col-span-7 bg-white p-6 rounded-2xl border border-surface-200 shadow-xs self-start">
           <div>
             <div className="flex items-center justify-between pb-3 border-b border-surface-100">
               <div>
