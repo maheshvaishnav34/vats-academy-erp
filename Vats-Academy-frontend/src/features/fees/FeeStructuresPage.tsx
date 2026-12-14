@@ -260,7 +260,7 @@ export const FeeStructuresPage: React.FC = () => {
               });
             }}
             className="p-1.5 rounded hover:bg-surface-100 text-surface-600 hover:text-brandBlue"
-            title="Clone Structure"
+            title="Copy from Previous Session/Version"
           >
             <Copy className="w-4 h-4" />
           </button>

@@ -5,6 +5,8 @@ import { useUIStore } from '../../stores/uiStore';
 import { reportsApi } from '../../api/reports.api';
 import { feesApi } from '../../api/fees.api';
 import { branchesApi } from '../../api/branches.api';
+import { academicsApi } from '../../api/academics.api';
+import { toast } from '../../stores/toastStore';
 import { formatCurrency, formatDate } from '../../utils/formatters';
 import { StatusBadge } from '../../components/common/StatusBadge';
 import { Payment } from '../../types/models.types';
@@ -24,6 +26,8 @@ import {
   Receipt,
   Sparkles,
   ExternalLink,
+  Download,
+  Filter,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
@@ -35,19 +39,34 @@ export const DashboardPage: React.FC = () => {
   const [recentPayments, setRecentPayments] = useState<Payment[]>([]);
   const [branchSummaries, setBranchSummaries] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [sessions, setSessions] = useState<any[]>([]);
+  const [selectedSessionId, setSelectedSessionId] = useState<string>('');
+  const [fromDate, setFromDate] = useState<string>('');
+  const [toDate, setToDate] = useState<string>('');
+  const [isExporting, setIsExporting] = useState(false);
 
   const roleSlug = user?.role?.slug || 'student';
 
   useEffect(() => {
+    academicsApi.getSessions({ limit: 50 }).then((res) => setSessions(res.items || [])).catch(() => {});
+  }, []);
+
+  useEffect(() => {
     setIsLoading(true);
+    const filterParams: any = {
+      branchId: currentBranchId || undefined,
+      sessionId: selectedSessionId || undefined,
+      fromDate: fromDate || undefined,
+      toDate: toDate || undefined,
+    };
     let fetcher: Promise<any>;
 
     if (roleSlug === 'super_admin' || roleSlug === 'admin') {
       fetcher = currentBranchId
-        ? reportsApi.getBranchDashboard({ branchId: currentBranchId })
+        ? reportsApi.getBranchDashboard(filterParams)
         : reportsApi.getAdminDashboard();
     } else if (roleSlug === 'branch_manager') {
-      fetcher = reportsApi.getBranchDashboard({ branchId: currentBranchId || undefined });
+      fetcher = reportsApi.getBranchDashboard(filterParams);
     } else if (roleSlug === 'counsellor') {
       fetcher = reportsApi.getCounsellorDashboard();
     } else if (roleSlug === 'accountant') {
@@ -79,7 +98,29 @@ export const DashboardPage: React.FC = () => {
         console.error('Failed to load dashboard:', err);
       })
       .finally(() => setIsLoading(false));
-  }, [roleSlug, currentBranchId]);
+  }, [roleSlug, currentBranchId, selectedSessionId, fromDate, toDate]);
+
+  const handleExportCsv = async () => {
+    setIsExporting(true);
+    try {
+      const blob = await reportsApi.exportFinancesCsv({
+        branchId: currentBranchId || undefined,
+        fromDate: fromDate || undefined,
+        toDate: toDate || undefined,
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `dashboard-report-${Date.now()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast.success('Dashboard CSV report downloaded!');
+    } catch {
+      toast.error('Could not export CSV report');
+    } finally {
+      setIsExporting(false);
+    }
+  };
 
   // Mock 30-day trend data points for chart
   const trendDays = Array.from({ length: 15 }, (_, i) => {
@@ -129,6 +170,77 @@ export const DashboardPage: React.FC = () => {
           )}
         </div>
       </div>
+
+      {/* Real-Time Filter & Export Bar */}
+      {roleSlug !== 'student' && (
+        <div className="bg-white p-3.5 rounded-2xl border border-surface-200 shadow-2xs flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-surface-700 mr-1">
+              <Filter className="w-3.5 h-3.5 text-brandBlue" />
+              <span>Filters:</span>
+            </span>
+            <select
+              value={selectedSessionId}
+              onChange={(e) => setSelectedSessionId(e.target.value)}
+              className="px-3 py-1.5 text-xs bg-surface-50 border border-surface-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brandBlue"
+            >
+              <option value="">All Academic Sessions</option>
+              {sessions.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name}
+                </option>
+              ))}
+            </select>
+            <input
+              type="date"
+              value={fromDate}
+              onChange={(e) => setFromDate(e.target.value)}
+              title="From Date"
+              className="px-2.5 py-1.5 text-xs bg-surface-50 border border-surface-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brandBlue"
+            />
+            <input
+              type="date"
+              value={toDate}
+              onChange={(e) => setToDate(e.target.value)}
+              title="To Date"
+              className="px-2.5 py-1.5 text-xs bg-surface-50 border border-surface-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brandBlue"
+            />
+            {(selectedSessionId || fromDate || toDate) && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedSessionId('');
+                  setFromDate('');
+                  setToDate('');
+                }}
+                className="text-xs font-semibold text-rose-600 hover:underline px-1.5"
+              >
+                Reset
+              </button>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleExportCsv}
+              disabled={isExporting}
+              className="px-3 py-1.5 bg-surface-50 hover:bg-surface-100 border border-surface-200 text-surface-700 text-xs font-semibold rounded-xl flex items-center gap-1.5 transition-colors disabled:opacity-50"
+            >
+              <Download className="w-3.5 h-3.5 text-brandBlue" />
+              <span>{isExporting ? 'Exporting...' : 'Export CSV'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="px-3 py-1.5 bg-surface-50 hover:bg-surface-100 border border-surface-200 text-surface-700 text-xs font-semibold rounded-xl flex items-center gap-1.5 transition-colors"
+            >
+              <Download className="w-3.5 h-3.5 text-rose-600" />
+              <span>Export PDF</span>
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* ─── WIREFRAME PAGE 7 ITEM 6: TOP ROW CARDS ─── */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
