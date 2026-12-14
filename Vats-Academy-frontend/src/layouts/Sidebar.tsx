@@ -37,6 +37,7 @@ interface NavItem {
   path: string;
   icon: React.ComponentType<{ className?: string }>;
   permission?: string;
+  roles?: string[];
   badge?: string;
 }
 
