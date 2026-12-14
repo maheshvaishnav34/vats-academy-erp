@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useUIStore } from '../stores/uiStore';
 import { notificationsApi } from '../api/notifications.api';
 import { Notification } from '../types/models.types';
@@ -6,6 +7,7 @@ import { formatDateTime } from '../utils/formatters';
 import { X, CheckCheck, Trash2, Bell } from 'lucide-react';
 
 export const NotificationsDrawer: React.FC = () => {
+  const navigate = useNavigate();
   const { notificationDrawerOpen, setNotificationDrawerOpen } = useUIStore();
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -106,7 +108,22 @@ export const NotificationsDrawer: React.FC = () => {
                     n.isRead ? 'bg-white hover:bg-surface-50' : 'bg-blue-50/40 hover:bg-blue-50/70 border-l-4 border-brandBlue'
                   }`}
                 >
-                  <div className="flex-1 min-w-0" onClick={() => !n.isRead && handleMarkRead(n.id)}>
+                  <div
+                    className="flex-1 min-w-0 cursor-pointer"
+                    onClick={() => {
+                      if (!n.isRead) handleMarkRead(n.id);
+                      setNotificationDrawerOpen(false);
+                      const meta = (n as any).metadata || {};
+                      const text = `${n.title || ''} ${n.message || ''}`.toLowerCase();
+                      if (meta.leadId) {
+                        navigate(`/crm/leads/${meta.leadId}`);
+                      } else if (text.includes('lead') || text.includes('enquiry') || text.includes('assigned')) {
+                        navigate('/crm/leads');
+                      } else if (text.includes('payment') || text.includes('fee') || text.includes('receipt')) {
+                        navigate('/fees/payments');
+                      }
+                    }}
+                  >
                     <div className="flex items-center justify-between">
                       <h4 className={`text-xs font-semibold truncate ${n.isRead ? 'text-surface-800' : 'text-brandDark'}`}>
                         {n.title}
