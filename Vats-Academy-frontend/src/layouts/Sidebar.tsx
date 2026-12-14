@@ -137,6 +137,7 @@ export const Sidebar: React.FC = () => {
           path: '/crm/leads',
           icon: Users,
           permission: 'leads:view',
+          roles: ['counsellor'],
         },
         {
           name: 'Follow-Ups',
