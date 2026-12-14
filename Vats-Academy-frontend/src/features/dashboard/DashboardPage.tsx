@@ -333,7 +333,7 @@ export const DashboardPage: React.FC = () => {
             <div className="pt-6 pb-2">
               <div className="h-44 flex items-end justify-between gap-1.5 px-2">
                 {trendDays.map((item, idx) => (
-                  <div key={idx} className="flex-1 flex flex-col items-center gap-1.5 group relative">
+                  <div key={idx} className="flex-1 h-full flex flex-col justify-end items-center gap-1.5 group relative">
                     {/* Tooltip on Hover */}
                     <div className="absolute -top-9 bg-brandDark text-white text-[10px] font-mono py-0.5 px-1.5 rounded shadow-lg whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-10">
                       {formatCurrency(item.amount)}
