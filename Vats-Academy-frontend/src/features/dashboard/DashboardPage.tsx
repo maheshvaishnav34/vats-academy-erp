@@ -340,8 +340,8 @@ export const DashboardPage: React.FC = () => {
                     </div>
                     {/* Bar */}
                     <div
-                      style={{ height: `${item.heightPercent}%` }}
-                      className="w-full bg-gradient-to-t from-brandBlue to-blue-400 hover:from-emerald-600 hover:to-emerald-400 rounded-t-md transition-all cursor-pointer"
+                      style={{ height: `${Math.max(18, Math.round((item.heightPercent / 100) * 140))}px` }}
+                      className="w-full bg-gradient-to-t from-blue-600 to-blue-400 hover:from-emerald-600 hover:to-emerald-400 rounded-t-md transition-all cursor-pointer"
                     />
                     <span className="text-[9px] font-mono text-surface-400 block truncate max-w-[28px]">
                       {item.day.replace('Day ', 'D')}
