@@ -7,7 +7,7 @@ import { StatusBadge } from '../../components/common/StatusBadge';
 import { Modal } from '../../components/common/Modal';
 import { ConfirmDialog } from '../../components/common/ConfirmDialog';
 import { formatDate } from '../../utils/formatters';
-import { Plus, Calendar, CheckCircle2, Layers } from 'lucide-react';
+import { Plus, Calendar, CheckCircle2, Layers, Edit, Trash2 } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { toast } from '../../stores/toastStore';
 import { extractApiError } from '../../api/axiosInstance';
@@ -31,6 +31,8 @@ export const AcademicSessionsPage: React.FC = () => {
   // Modal states
   const [isSessionModalOpen, setIsSessionModalOpen] = useState(false);
   const [isIntakeModalOpen, setIsIntakeModalOpen] = useState(false);
+  const [editingSession, setEditingSession] = useState<AcademicSession | null>(null);
+  const [deleteSessionTarget, setDeleteSessionTarget] = useState<AcademicSession | null>(null);
 
   const { register: regSession, handleSubmit: handleSessionSubmit, reset: resetSession } = useForm<Partial<AcademicSession>>();
   const { register: regIntake, handleSubmit: handleIntakeSubmit, reset: resetIntake } = useForm<Partial<Intake>>();
@@ -93,15 +95,27 @@ export const AcademicSessionsPage: React.FC = () => {
         ? data.code.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '_')
         : `${rawSlug || 'SESS'}_${uniqueSuffix}`;
 
-      await academicsApi.createSession({
-        name: data.name?.trim(),
-        code: generatedCode,
-        year: Number(data.year) || startYear,
-        startDate: data.startDate,
-        endDate: data.endDate,
-        isActive: Boolean(data.isCurrent ?? data.isActive ?? true),
-      });
-      toast.success('Academic session created successfully');
+      if (editingSession) {
+        await academicsApi.updateSession(editingSession.id, {
+          name: data.name?.trim(),
+          year: Number(data.year) || startYear,
+          startDate: data.startDate,
+          endDate: data.endDate,
+          isActive: Boolean(data.isCurrent ?? data.isActive ?? true),
+        });
+        toast.success('Academic session updated successfully');
+      } else {
+        await academicsApi.createSession({
+          name: data.name?.trim(),
+          code: generatedCode,
+          year: Number(data.year) || startYear,
+          startDate: data.startDate,
+          endDate: data.endDate,
+          isActive: Boolean(data.isCurrent ?? data.isActive ?? true),
+        });
+        toast.success('Academic session created successfully');
+      }
+      setEditingSession(null);
       setIsSessionModalOpen(false);
       resetSession();
       fetchSessions();
@@ -176,6 +190,40 @@ export const AcademicSessionsPage: React.FC = () => {
     {
       header: 'Status',
       cell: (row) => <StatusBadge status={(row.isActive ?? row.isCurrent) ? 'ACTIVE' : 'INACTIVE'} />,
+    },
+    {
+      header: 'Actions',
+      cell: (row) => (
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => {
+              setEditingSession(row);
+              resetSession({
+                name: row.name,
+                code: row.code,
+                year: row.year,
+                startDate: row.startDate ? String(row.startDate).slice(0, 10) : '',
+                endDate: row.endDate ? String(row.endDate).slice(0, 10) : '',
+                isCurrent: row.isActive ?? row.isCurrent,
+              });
+              setIsSessionModalOpen(true);
+            }}
+            className="p-1.5 text-surface-500 hover:text-brandBlue hover:bg-surface-100 rounded-lg transition-colors"
+            title="Edit Session"
+          >
+            <Edit className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setDeleteSessionTarget(row)}
+            className="p-1.5 text-surface-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors"
+            title="Delete Session"
+          >
+            <Trash2 className="w-4 h-4" />
+          </button>
+        </div>
+      ),
     },
   ];
 
@@ -419,6 +467,24 @@ export const AcademicSessionsPage: React.FC = () => {
           </div>
         </form>
       </Modal>
+
+      <ConfirmDialog
+        isOpen={Boolean(deleteSessionTarget)}
+        onClose={() => setDeleteSessionTarget(null)}
+        onConfirm={async () => {
+          if (!deleteSessionTarget) return;
+          try {
+            await academicsApi.deleteSession(deleteSessionTarget.id);
+            toast.success('Academic session deleted successfully');
+            setDeleteSessionTarget(null);
+            fetchSessions();
+          } catch (err) {
+            toast.error(extractApiError(err));
+          }
+        }}
+        title="Delete Academic Session"
+        message={`Are you sure you want to delete "${deleteSessionTarget?.name}"?`}
+      />
     </div>
   );
 };
