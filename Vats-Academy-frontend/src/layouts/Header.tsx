@@ -85,7 +85,13 @@ export const Header: React.FC = () => {
 
         {/* Notifications Bell */}
         <button
-          onClick={() => setNotificationDrawerOpen(true)}
+          onClick={() => {
+            setNotificationDrawerOpen(true);
+            if (unreadCount > 0) {
+              setUnreadCount(0);
+              notificationsApi.markAllAsRead().catch(() => {});
+            }
+          }}
           className="relative p-2 text-surface-500 hover:text-surface-700 hover:bg-surface-100 rounded-lg transition-colors"
           title="View Notifications"
         >

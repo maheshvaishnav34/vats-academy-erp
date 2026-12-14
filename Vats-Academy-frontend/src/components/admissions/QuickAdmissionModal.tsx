@@ -345,11 +345,14 @@ export const QuickAdmissionModal: React.FC = () => {
                   </span>
                   <input
                     type="tel"
+                    inputMode="numeric"
                     required
                     placeholder="9876543210"
                     maxLength={10}
                     value={formData.phone}
-                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                    onChange={(e) =>
+                      setFormData({ ...formData, phone: e.target.value.replace(/\D/g, '').slice(0, 10) })
+                    }
                     className="w-full pl-11 pr-3 py-2 text-xs bg-surface-50 border border-surface-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brandBlue focus:bg-white"
                   />
                 </div>

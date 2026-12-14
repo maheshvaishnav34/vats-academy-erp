@@ -17,6 +17,8 @@ import { StatusBadge } from '../../components/common/StatusBadge';
 import { formatDate } from '../../utils/formatters';
 import { useBranchStore } from '../../stores/branchStore';
 import { useUIStore } from '../../stores/uiStore';
+import { reportsApi } from '../../api/reports.api';
+import { toast } from '../../stores/toastStore';
 import {
   UserPlus,
   Download,
@@ -268,14 +270,30 @@ export const StudentsListPage: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2.5">
-          <a
-            href={`/api/v1/students/export?branchId=${currentBranchId || branchFilter || ''}&status=${statusFilter || ''}`}
-            download="students_export.csv"
+          <button
+            type="button"
+            onClick={async () => {
+              try {
+                const blob = await reportsApi.exportStudentsCsv({
+                  branchId: currentBranchId || branchFilter || undefined,
+                  status: statusFilter || undefined,
+                });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `students_export_${Date.now()}.csv`;
+                a.click();
+                URL.revokeObjectURL(url);
+                toast.success('Students CSV exported successfully');
+              } catch {
+                toast.error('Failed to export students CSV');
+              }
+            }}
             className="inline-flex items-center gap-1.5 px-3 py-2 bg-white hover:bg-surface-50 text-surface-700 text-xs font-semibold rounded-xl border border-surface-200 shadow-2xs transition-all"
           >
             <Download className="w-3.5 h-3.5 text-surface-500" />
             <span>Export CSV</span>
-          </a>
+          </button>
 
           <button
             onClick={() => setQuickAdmissionOpen(true)}
