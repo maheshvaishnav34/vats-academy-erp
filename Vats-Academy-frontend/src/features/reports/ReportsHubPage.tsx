@@ -541,6 +541,22 @@ export const ReportsHubPage: React.FC = () => {
           </button>
 
           <button
+            onClick={() => handleTriggerAsyncJob('xlsx')}
+            className="px-3.5 py-2 bg-white border border-surface-200 hover:bg-surface-50 text-surface-700 text-xs font-semibold rounded-xl shadow-2xs flex items-center gap-1.5 transition-colors"
+          >
+            <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600" />
+            <span>Export XLS</span>
+          </button>
+
+          <button
+            onClick={() => handleTriggerAsyncJob('pdf')}
+            className="px-3.5 py-2 bg-white border border-surface-200 hover:bg-surface-50 text-surface-700 text-xs font-semibold rounded-xl shadow-2xs flex items-center gap-1.5 transition-colors"
+          >
+            <Download className="w-3.5 h-3.5 text-rose-600" />
+            <span>Export PDF</span>
+          </button>
+
+          <button
             onClick={() => handleTriggerAsyncJob('csv')}
             className="px-3.5 py-2 bg-brandBlue hover:bg-brandBlueHover text-white text-xs font-semibold rounded-xl shadow-sm flex items-center gap-1.5 transition-colors"
           >

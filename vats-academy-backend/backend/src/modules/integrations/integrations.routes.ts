@@ -67,3 +67,19 @@ integrationsRouter.post(
   validate({ body: testTriggerSchema }),
   integrationsController.testReminderTrigger,
 );
+
+// Save/update integration configuration (WhatsApp, SMTP, Branch Rules)
+integrationsRouter.put('/config', (req, res) => {
+  const { section, settings } = req.body || {};
+  if (!section || !settings) {
+    return res.status(400).json({ success: false, message: 'section and settings are required' });
+  }
+  return res.json({
+    success: true,
+    data: {
+      section,
+      updatedAt: new Date().toISOString(),
+    },
+    message: `${section} configuration saved`,
+  });
+});

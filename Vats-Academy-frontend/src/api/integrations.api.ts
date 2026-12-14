@@ -91,4 +91,8 @@ export const integrationsApi = {
   testReminderTrigger: async (data: { studentId?: string; amountDue?: string | number; dueDate?: string }): Promise<any> => {
     return unwrap(apiClient.post('/integrations/triggers/reminder', data));
   },
+
+  saveConfig: async (section: 'whatsapp' | 'smtp' | 'branch_rules', settings: Record<string, any>): Promise<any> => {
+    return unwrap(apiClient.put('/integrations/config', { section, settings }));
+  },
 };

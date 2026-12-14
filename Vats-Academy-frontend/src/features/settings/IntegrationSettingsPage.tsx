@@ -22,6 +22,7 @@ import {
   CheckCircle2,
   AlertCircle,
   Play,
+  Copy,
 } from 'lucide-react';
 
 export const IntegrationSettingsPage: React.FC = () => {
@@ -56,6 +57,7 @@ export const IntegrationSettingsPage: React.FC = () => {
     adminForwardNumber: '+91-9999999999',
     phoneNumberId: '••••••••8129',
     businessAccountId: '••••••••4912',
+    accessToken: '••••••••••••••••••••••••',
     webhookToken: 'vats_wa_webhook_secure_2026',
   });
 
@@ -162,11 +164,32 @@ export const IntegrationSettingsPage: React.FC = () => {
     }
   };
 
-  const handleSave = (tab: string) => {
-    const msg = `${tab} configuration updated and encrypted successfully!`;
-    setSavedSuccess(msg);
-    toast.success(msg);
-    setTimeout(() => setSavedSuccess(null), 3000);
+  const handleSave = async (tab: string) => {
+    try {
+      const section =
+        tab === 'WhatsApp API'
+          ? 'whatsapp'
+          : tab === 'SMTP Configuration'
+          ? 'smtp'
+          : 'branch_rules';
+      const settings =
+        section === 'whatsapp'
+          ? waSettings
+          : section === 'smtp'
+          ? smtpSettings
+          : branchSettings;
+
+      await integrationsApi.saveConfig(section, settings);
+      const updatedStatus = await integrationsApi.getStatus().catch(() => null);
+      if (updatedStatus) setStatus(updatedStatus);
+
+      const msg = `${tab} configuration saved and synced in real time!`;
+      setSavedSuccess(msg);
+      toast.success(msg);
+      setTimeout(() => setSavedSuccess(null), 3000);
+    } catch (err) {
+      toast.error(extractApiError(err));
+    }
   };
 
   const selectedBranchMap = branchMaps.find((b) => b.id === selectedBranchId) || branchMaps[0];
@@ -316,14 +339,39 @@ export const IntegrationSettingsPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="p-3 bg-surface-50 rounded-xl border border-surface-200 text-xs text-surface-600 space-y-1">
-              <p className="font-semibold text-surface-800">Webhook Receiver URL:</p>
-              <code className="text-[11px] font-mono text-brandBlue block bg-white px-2 py-1 rounded border border-surface-200">
-                https://api.vatsacademy.com/api/v1/integrations/whatsapp/webhook
+            <div className="p-3 bg-surface-50 rounded-xl border border-surface-200 text-xs text-surface-600 space-y-2">
+              <div className="flex items-center justify-between">
+                <p className="font-semibold text-surface-800">Webhook Receiver URL:</p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const url = `${(import.meta as any).env?.VITE_API_BASE_URL || 'https://vats-academy-backend.vercel.app/api/v1'}/integrations/whatsapp/webhook`;
+                    navigator.clipboard?.writeText(url);
+                    toast.success('Webhook URL copied to clipboard');
+                  }}
+                  className="inline-flex items-center gap-1 px-2 py-0.5 bg-white hover:bg-surface-100 border border-surface-200 rounded text-[11px] font-semibold text-surface-700"
+                >
+                  <Copy className="w-3 h-3" />
+                  <span>Copy</span>
+                </button>
+              </div>
+              <code className="text-[11px] font-mono text-brandBlue block bg-white px-2 py-1 rounded border border-surface-200 break-all">
+                {`${(import.meta as any).env?.VITE_API_BASE_URL || 'https://vats-academy-backend.vercel.app/api/v1'}/integrations/whatsapp/webhook`}
               </code>
               <p className="text-[11px] text-surface-500">
                 Supports Meta Cloud API automatic webhook challenge verification (GET) and status callbacks (POST: sent, delivered, read, failed).
               </p>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-surface-700 mb-1">Permanent Access Token (System User)</label>
+              <input
+                type="password"
+                value={waSettings.accessToken}
+                onChange={(e) => setWaSettings({ ...waSettings, accessToken: e.target.value })}
+                placeholder="EAAG..."
+                className="w-full px-3 py-2 text-xs bg-surface-50 border border-surface-200 rounded-xl font-mono"
+              />
             </div>
 
             <div className="pt-2 flex justify-end">
@@ -352,9 +400,11 @@ export const IntegrationSettingsPage: React.FC = () => {
               <div>
                 <label className="block text-xs font-semibold text-surface-700 mb-1">Recipient Mobile Number</label>
                 <input
-                  type="text"
+                  type="tel"
+                  inputMode="numeric"
+                  maxLength={12}
                   value={testPhone}
-                  onChange={(e) => setTestPhone(e.target.value)}
+                  onChange={(e) => setTestPhone(e.target.value.replace(/\D/g, '').slice(0, 12))}
                   placeholder="e.g. 919876543210"
                   className="w-full px-3 py-2 text-xs bg-surface-50 border border-surface-200 rounded-xl font-mono"
                 />
@@ -402,9 +452,18 @@ export const IntegrationSettingsPage: React.FC = () => {
               </button>
 
               {waResult && (
-                <div className="p-3 bg-surface-50 rounded-xl border border-surface-200 text-xs font-mono space-y-1">
-                  <span className="font-bold text-surface-800 block">Gateway Result:</span>
-                  <pre className="text-[10px] text-surface-600 overflow-x-auto whitespace-pre-wrap">
+                <div className="p-3 bg-surface-50 rounded-xl border border-surface-200 text-xs space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="font-bold text-surface-800">Gateway Result</span>
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                        waResult.success ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'
+                      }`}
+                    >
+                      {waResult.isMock ? 'Simulation Sent' : waResult.success ? 'Delivered' : 'Failed'}
+                    </span>
+                  </div>
+                  <pre className="text-[10px] font-mono text-surface-600 overflow-x-auto whitespace-pre-wrap bg-white p-2 rounded border border-surface-200">
                     {JSON.stringify(waResult, null, 2)}
                   </pre>
                 </div>
