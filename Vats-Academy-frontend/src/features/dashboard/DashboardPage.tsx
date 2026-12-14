@@ -245,7 +245,10 @@ export const DashboardPage: React.FC = () => {
       {/* ─── WIREFRAME PAGE 7 ITEM 6: TOP ROW CARDS ─── */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* 1. Total Admissions */}
-        <div className="p-5 bg-white rounded-2xl border border-surface-200 shadow-xs flex items-center justify-between">
+        <Link
+          to="/students"
+          className="p-5 bg-white rounded-2xl border border-surface-200 hover:border-brandBlue/50 hover:shadow-md shadow-xs flex items-center justify-between transition-all cursor-pointer"
+        >
           <div>
             <p className="text-xs font-bold text-surface-400 uppercase tracking-wider">Total Admissions</p>
             <h3 className="text-2xl font-black text-surface-900 mt-1">
@@ -258,10 +261,13 @@ export const DashboardPage: React.FC = () => {
           <div className="w-12 h-12 rounded-xl bg-blue-50 text-brandBlue flex items-center justify-center">
             <GraduationCap className="w-6 h-6 stroke-[1.75]" />
           </div>
-        </div>
+        </Link>
 
         {/* 2. Enquiries / Leads */}
-        <div className="p-5 bg-white rounded-2xl border border-surface-200 shadow-xs flex items-center justify-between">
+        <Link
+          to="/crm/leads"
+          className="p-5 bg-white rounded-2xl border border-surface-200 hover:border-amber-400/60 hover:shadow-md shadow-xs flex items-center justify-between transition-all cursor-pointer"
+        >
           <div>
             <p className="text-xs font-bold text-surface-400 uppercase tracking-wider">Enquiries</p>
             <h3 className="text-2xl font-black text-surface-900 mt-1">
@@ -274,10 +280,13 @@ export const DashboardPage: React.FC = () => {
           <div className="w-12 h-12 rounded-xl bg-amber-50 text-brandOrange flex items-center justify-center">
             <Users className="w-6 h-6 stroke-[1.75]" />
           </div>
-        </div>
+        </Link>
 
         {/* 3. Collections (₹) */}
-        <div className="p-5 bg-white rounded-2xl border border-surface-200 shadow-xs flex items-center justify-between">
+        <Link
+          to="/fees/payments"
+          className="p-5 bg-white rounded-2xl border border-surface-200 hover:border-emerald-400/60 hover:shadow-md shadow-xs flex items-center justify-between transition-all cursor-pointer"
+        >
           <div>
             <p className="text-xs font-bold text-surface-400 uppercase tracking-wider">Collections (₹)</p>
             <h3 className="text-2xl font-black text-emerald-700 font-mono mt-1">
@@ -290,10 +299,13 @@ export const DashboardPage: React.FC = () => {
           <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
             <CreditCard className="w-6 h-6 stroke-[1.75]" />
           </div>
-        </div>
+        </Link>
 
         {/* 4. Pending Fees (₹) */}
-        <div className="p-5 bg-white rounded-2xl border border-surface-200 shadow-xs flex items-center justify-between">
+        <Link
+          to="/fees/invoices"
+          className="p-5 bg-white rounded-2xl border border-surface-200 hover:border-rose-400/60 hover:shadow-md shadow-xs flex items-center justify-between transition-all cursor-pointer"
+        >
           <div>
             <p className="text-xs font-bold text-surface-400 uppercase tracking-wider">Pending (₹)</p>
             <h3 className="text-2xl font-black text-rose-600 font-mono mt-1">
@@ -306,7 +318,7 @@ export const DashboardPage: React.FC = () => {
           <div className="w-12 h-12 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
             <AlertCircle className="w-6 h-6 stroke-[1.75]" />
           </div>
-        </div>
+        </Link>
       </div>
 
       {/* ─── WIREFRAME PAGE 7: GRAPH & RECENT PAYMENTS ─── */}
