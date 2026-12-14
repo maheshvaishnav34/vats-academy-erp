@@ -8,7 +8,7 @@ import { Modal } from '../../components/common/Modal';
 import { formatDate } from '../../utils/formatters';
 import { toast } from '../../stores/toastStore';
 import { extractApiError } from '../../api/axiosInstance';
-import { UserPlus, Users, Mail, Phone, Building, Shield, Power } from 'lucide-react';
+import { UserPlus, Users, Mail, Phone, Building, Shield, Power, Edit } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 
 export const StaffUsersPage: React.FC = () => {
@@ -27,6 +27,7 @@ export const StaffUsersPage: React.FC = () => {
   });
   const [isLoading, setIsLoading] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingUser, setEditingUser] = useState<StaffUser | null>(null);
 
   const { register, handleSubmit, reset } = useForm<{
     firstName: string;
@@ -91,7 +92,7 @@ export const StaffUsersPage: React.FC = () => {
       toast.error('Mobile number must be exactly 10 digits');
       return;
     }
-    if (!data.password || data.password.length < 6) {
+    if (!editingUser && (!data.password || data.password.length < 6)) {
       toast.error('Password must be at least 6 characters');
       return;
     }
@@ -101,6 +102,21 @@ export const StaffUsersPage: React.FC = () => {
     }
 
     try {
+      if (editingUser) {
+        await usersApi.update(editingUser.id, {
+          firstName: data.firstName.trim(),
+          lastName: data.lastName.trim(),
+          email: data.email.trim(),
+          phone: data.phone?.trim() || undefined,
+          roleId: data.roleId,
+          branchId: data.branchId,
+        });
+        toast.success('Staff details updated successfully');
+        setEditingUser(null);
+        setIsModalOpen(false);
+        fetchUsers(pagination.page);
+        return;
+      }
       await usersApi.create({
         firstName: data.firstName.trim(),
         lastName: data.lastName.trim(),
@@ -182,8 +198,30 @@ export const StaffUsersPage: React.FC = () => {
     {
       header: 'Actions',
       cell: (row) => (
-        <button
-          onClick={() => handleToggleStatus(row)}
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => {
+              setEditingUser(row);
+              reset({
+                firstName: row.firstName,
+                lastName: row.lastName,
+                email: row.email,
+                phone: row.phone || '',
+                password: '',
+                roleId: row.role?.id || '',
+                branchId: row.branch?.id || currentBranchId || branches[0]?.id || '',
+              });
+              setIsModalOpen(true);
+            }}
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold border border-surface-200 text-surface-700 hover:bg-surface-100 transition-colors"
+            title="Edit Staff Details"
+          >
+            <Edit className="w-3.5 h-3.5 text-brandBlue" />
+            <span>Edit</span>
+          </button>
+          <button
+            onClick={() => handleToggleStatus(row)}
           disabled={row.role?.slug === 'super_admin'}
           className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors ${
             row.role?.slug === 'super_admin'
@@ -197,6 +235,7 @@ export const StaffUsersPage: React.FC = () => {
           <Power className="w-3.5 h-3.5" />
           <span>{row.isActive ? 'Deactivate' : 'Activate'}</span>
         </button>
+        </div>
       ),
     },
   ];
