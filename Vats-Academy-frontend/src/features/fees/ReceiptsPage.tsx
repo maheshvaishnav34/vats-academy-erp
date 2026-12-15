@@ -155,6 +155,20 @@ export const ReceiptsPage: React.FC = () => {
         <div>
           <h1 className="text-xl font-bold text-surface-900">Fee Receipts Archive</h1>
           <p className="text-xs text-surface-500 mt-0.5">View and print official university admission fee receipts</p>
+          {(() => {
+            try {
+              const raw = localStorage.getItem('vats_institution_settings');
+              const inst = raw ? JSON.parse(raw) : null;
+              if (!inst?.institutionName) return null;
+              return (
+                <p className="text-[11px] font-semibold text-brandBlue mt-1">
+                  Institution: {inst.institutionName} ({inst.legalName || 'Vats Academy Pvt. Ltd.'}) • {inst.receiptTitle || 'Fee Receipt'}
+                </p>
+              );
+            } catch {
+              return null;
+            }
+          })()}
         </div>
         <div className="flex items-center gap-2">
           <div className="relative w-full sm:w-64">
