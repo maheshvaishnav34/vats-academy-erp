@@ -337,6 +337,20 @@ export const BranchesPage: React.FC = () => {
           <p className="text-xs text-surface-500 mt-0.5">
             Branch creation, configuration, multi-branch data isolation, and branch-wise reporting
           </p>
+          {(() => {
+            try {
+              const raw = localStorage.getItem('vats_institution_settings');
+              const inst = raw ? JSON.parse(raw) : null;
+              if (!inst?.institutionName) return null;
+              return (
+                <p className="text-[11px] font-semibold text-brandBlue mt-1">
+                  Institution: {inst.institutionName} ({inst.legalName || 'Vats Academy Pvt. Ltd.'}) • {inst.city || 'Udaipur'}, {inst.state || 'Rajasthan'}
+                </p>
+              );
+            } catch {
+              return null;
+            }
+          })()}
         </div>
 
         <button
