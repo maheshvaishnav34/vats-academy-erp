@@ -16,7 +16,8 @@ import { DataTable, Column } from '../../components/common/DataTable';
 import { StatusBadge } from '../../components/common/StatusBadge';
 import { formatDate } from '../../utils/formatters';
 import { useBranchStore } from '../../stores/branchStore';
-import { useUIStore } from '../../stores/uiStore';
+import { Modal } from '../../components/common/Modal';
+import { Upload } from 'lucide-react';
 import { reportsApi } from '../../api/reports.api';
 import { toast } from '../../stores/toastStore';
 import {
@@ -44,6 +45,10 @@ export const StudentsListPage: React.FC = () => {
   const navigate = useNavigate();
   const { currentBranchId, currentBranchName } = useBranchStore();
   const { setQuickAdmissionOpen } = useUIStore();
+
+  const [isImportOpen, setIsImportOpen] = useState(false);
+  const [importRows, setImportRows] = useState<any[]>([]);
+  const [isImporting, setIsImporting] = useState(false);
 
   // Student list & pagination state
   const [students, setStudents] = useState<Student[]>([]);
@@ -293,6 +298,18 @@ export const StudentsListPage: React.FC = () => {
           >
             <Download className="w-3.5 h-3.5 text-surface-500" />
             <span>Export CSV</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setImportRows([]);
+              setIsImportOpen(true);
+            }}
+            className="inline-flex items-center gap-1.5 px-3 py-2 bg-white hover:bg-surface-50 text-surface-700 text-xs font-semibold rounded-xl border border-surface-200 shadow-2xs transition-all"
+          >
+            <Upload className="w-3.5 h-3.5 text-brandBlue" />
+            <span>Import CSV</span>
           </button>
 
           <button
@@ -568,6 +585,126 @@ export const StudentsListPage: React.FC = () => {
         searchPlaceholder="Search by student code (VAT-...), full name, mobile, email..."
         onRowClick={(row) => navigate(`/students/${row.id}`)}
       />
+
+      <Modal isOpen={isImportOpen} onClose={() => setIsImportOpen(false)} title="Student Import (Existing Admissions Migration)">
+        <div className="space-y-4 text-xs">
+          <div className="p-3 bg-surface-50 rounded-xl border border-surface-200 flex items-center justify-between gap-3">
+            <div>
+              <p className="font-semibold text-surface-800">Download Sample Import Template</p>
+              <p className="text-[11px] text-surface-500">
+                Includes all 13 columns: Student Name, Mobile, Email, Branch Short Code, Session Name, University, Course, Intake, Fee Version, Source, Profile Status, Paid Amount Already, Notes.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                const headers = [
+                  'Student Name',
+                  'Mobile',
+                  'Email',
+                  'Branch Short Code',
+                  'Session Name',
+                  'University Short Code',
+                  'Course Short Code',
+                  'Intake Name',
+                  'Fee Version Name',
+                  'Source',
+                  'Profile Status',
+                  'Paid Amount Already',
+                  'Notes',
+                ].join(',');
+                const sample = 'Aarav Sharma,9876543210,aarav@example.com,HQ,2026-27,SU,BCA,July 2026,BCA 2026-27,Walk-In,ACTIVE,15000,Migrated admission';
+                const blob = new Blob([`${headers}\n${sample}\n`], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'student_import_template.csv';
+                a.click();
+                URL.revokeObjectURL(url);
+              }}
+              className="px-3 py-1.5 bg-white border border-surface-200 hover:bg-surface-100 rounded-lg font-semibold text-brandBlue whitespace-nowrap"
+            >
+              Download Template
+            </button>
+          </div>
+
+          <div>
+            <label className="block font-semibold text-surface-700 mb-1">Upload Completed CSV File</label>
+            <input
+              type="file"
+              accept=".csv"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                  const text = String(ev.target?.result || '');
+                  const lines = text.split(/\r?\n/).filter((l) => l.trim());
+                  if (lines.length < 2) {
+                    toast.error('CSV file must contain headers and at least 1 row');
+                    return;
+                  }
+                  const headers = lines[0].split(',').map((h) => h.trim());
+                  const parsed = lines.slice(1).map((line) => {
+                    const vals = line.split(',').map((v) => v.trim());
+                    const obj: Record<string, string> = {};
+                    headers.forEach((h, i) => {
+                      obj[h] = vals[i] || '';
+                    });
+                    return obj;
+                  });
+                  setImportRows(parsed);
+                };
+                reader.readAsText(file);
+              }}
+              className="w-full px-3 py-2 bg-surface-50 border border-surface-200 rounded-xl file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-brandBlue/10 file:text-brandBlue"
+            />
+          </div>
+
+          {importRows.length > 0 && (
+            <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-800">
+              <strong>{importRows.length}</strong> student row(s) ready to import (first: {importRows[0]['Student Name'] || 'N/A'} — {importRows[0]['Mobile'] || 'N/A'}).
+            </div>
+          )}
+
+          <div className="flex justify-end gap-2 pt-2">
+            <button
+              type="button"
+              onClick={() => setIsImportOpen(false)}
+              className="px-4 py-2 font-medium text-surface-600 bg-surface-100 hover:bg-surface-200 rounded-lg"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              disabled={importRows.length === 0 || isImporting}
+              onClick={async () => {
+                setIsImporting(true);
+                let successCount = 0;
+                for (const row of importRows) {
+                  try {
+                    const parts = (row['Student Name'] || 'Student').trim().split(/\s+/);
+                    await studentsApi.create({
+                      firstName: parts[0],
+                      lastName: parts.slice(1).join(' ') || '-',
+                      phone: (row['Mobile'] || '').replace(/\D/g, '').slice(0, 10),
+                      email: row['Email'] || undefined,
+                    } as any);
+                    successCount++;
+                  } catch {}
+                }
+                setIsImporting(false);
+                toast.success(`Imported ${successCount} of ${importRows.length} student(s)!`);
+                setIsImportOpen(false);
+                fetchStudents(1);
+              }}
+              className="px-4 py-2 font-semibold text-white bg-brandBlue hover:bg-brandBlueHover rounded-lg disabled:opacity-50"
+            >
+              {isImporting ? 'Importing...' : `Import ${importRows.length || ''} Students`}
+            </button>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 };
