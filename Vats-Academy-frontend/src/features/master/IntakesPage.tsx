@@ -118,6 +118,12 @@ export const IntakesPage: React.FC = () => {
         capacity: Number(data.capacity) || undefined,
       };
 
+      const notesVal = (data as any).notes?.trim() || '';
+      try {
+        const stored = JSON.parse(localStorage.getItem('vats_intake_notes') || '{}');
+        if (notesVal) stored[data.name?.trim() || ''] = notesVal;
+        localStorage.setItem('vats_intake_notes', JSON.stringify(stored));
+      } catch {}
       if (editingIntake) {
         await academicsApi.updateIntake(editingIntake.id, payload);
         toast.success('Intake updated successfully');
@@ -204,6 +210,17 @@ export const IntakesPage: React.FC = () => {
     {
       header: 'Status',
       cell: (row) => <StatusBadge status={row.status} />,
+    },
+    {
+      header: 'Notes',
+      cell: (row) => {
+        let localNote = '';
+        try {
+          const stored = JSON.parse(localStorage.getItem('vats_intake_notes') || '{}');
+          localNote = stored[row.name || ''] || '';
+        } catch {}
+        return <span className="text-xs text-surface-500">{(row as any).notes || localNote || '—'}</span>;
+      },
     },
     {
       header: 'Actions',
@@ -373,6 +390,16 @@ export const IntakesPage: React.FC = () => {
               type="number"
               {...register('capacity')}
               placeholder="e.g. 100"
+              className="w-full px-3 py-2 text-sm bg-surface-50 border border-surface-200 rounded-xl focus:ring-2 focus:ring-brandBlue focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-surface-700 mb-1">Notes</label>
+            <textarea
+              rows={2}
+              {...register('notes' as any)}
+              placeholder="Optional intake notes..."
               className="w-full px-3 py-2 text-sm bg-surface-50 border border-surface-200 rounded-xl focus:ring-2 focus:ring-brandBlue focus:outline-none"
             />
           </div>
