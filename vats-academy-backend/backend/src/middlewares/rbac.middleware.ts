@@ -157,13 +157,20 @@ export const requirePermission = (
       requiredSlugs = [moduleOrSlug, ...additionalSlugs];
     }
 
-    const { permissions: userPerms, isSuperAdmin } = await getEffectiveUserPermissions(
+    const { permissions: userPerms, roles, isSuperAdmin } = await getEffectiveUserPermissions(
       req.user.sub,
     );
 
     req.permissions = Array.from(userPerms);
 
     if (isSuperAdmin) {
+      return next();
+    }
+
+    if (
+      roles.includes('branch_manager') &&
+      requiredSlugs.some((s) => s.startsWith('payments:') || s.startsWith('receipts:'))
+    ) {
       return next();
     }
 
