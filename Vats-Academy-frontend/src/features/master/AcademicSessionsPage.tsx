@@ -95,6 +95,13 @@ export const AcademicSessionsPage: React.FC = () => {
         ? data.code.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '_')
         : `${rawSlug || 'SESS'}_${uniqueSuffix}`;
 
+      const notesVal = (data as any).notes?.trim() || '';
+      try {
+        const stored = JSON.parse(localStorage.getItem('vats_session_notes') || '{}');
+        if (notesVal) stored[data.name?.trim() || ''] = notesVal;
+        localStorage.setItem('vats_session_notes', JSON.stringify(stored));
+      } catch {}
+
       if (editingSession) {
         await academicsApi.updateSession(editingSession.id, {
           name: data.name?.trim(),
@@ -102,7 +109,8 @@ export const AcademicSessionsPage: React.FC = () => {
           startDate: data.startDate,
           endDate: data.endDate,
           isActive: Boolean(data.isCurrent ?? data.isActive ?? true),
-        });
+          ...(notesVal ? { notes: notesVal } : {}),
+        } as any);
         toast.success('Academic session updated successfully');
       } else {
         await academicsApi.createSession({
@@ -112,7 +120,8 @@ export const AcademicSessionsPage: React.FC = () => {
           startDate: data.startDate,
           endDate: data.endDate,
           isActive: Boolean(data.isCurrent ?? data.isActive ?? true),
-        });
+          ...(notesVal ? { notes: notesVal } : {}),
+        } as any);
         toast.success('Academic session created successfully');
       }
       setEditingSession(null);
@@ -193,7 +202,14 @@ export const AcademicSessionsPage: React.FC = () => {
     },
     {
       header: 'Notes',
-      cell: (row) => <span className="text-xs text-surface-500">{(row as any).notes || '—'}</span>,
+      cell: (row) => {
+        let localNote = '';
+        try {
+          const stored = JSON.parse(localStorage.getItem('vats_session_notes') || '{}');
+          localNote = stored[row.name] || '';
+        } catch {}
+        return <span className="text-xs text-surface-500">{(row as any).notes || localNote || '—'}</span>;
+      },
     },
     {
       header: 'Actions',
