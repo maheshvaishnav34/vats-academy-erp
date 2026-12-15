@@ -213,7 +213,7 @@ export const Sidebar: React.FC = () => {
         {
           name: 'Institution Settings',
           path: '/settings/institution',
-          icon: Building2,
+          icon: Building,
           roles: ['super_admin', 'admin'],
         },
         {
