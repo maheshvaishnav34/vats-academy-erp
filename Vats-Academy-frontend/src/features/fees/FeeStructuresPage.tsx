@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { feesApi } from '../../api/fees.api';
 import { academicsApi } from '../../api/academics.api';
+import { useBranchStore } from '../../stores/branchStore';
 import { extractApiError } from '../../api/axiosInstance';
 import { toast } from '../../stores/toastStore';
 import { FeeStructure, FeeCategory, Course, AcademicSession } from '../../types/models.types';
@@ -18,6 +19,7 @@ export const FeeStructuresPage: React.FC = () => {
   const [categories, setCategories] = useState<FeeCategory[]>([]);
   const [courses, setCourses] = useState<Course[]>([]);
   const [sessions, setSessions] = useState<AcademicSession[]>([]);
+  const { branches } = useBranchStore();
   const [universities, setUniversities] = useState<any[]>([]);
   const [intakes, setIntakes] = useState<any[]>([]);
 
@@ -407,6 +409,21 @@ export const FeeStructuresPage: React.FC = () => {
                 ))}
               </select>
             </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-surface-700 mb-1">Branch (Optional)</label>
+            <select
+              {...regStruct('branchId' as any)}
+              className="w-full px-3 py-2 text-sm bg-surface-50 border border-surface-200 rounded-xl focus:ring-2 focus:ring-brandBlue focus:outline-none"
+            >
+              <option value="">All Branches</option>
+              {branches.map((b) => (
+                <option key={b.id} value={b.id}>
+                  {b.name} ({b.code})
+                </option>
+              ))}
+            </select>
           </div>
 
           {/* Dynamic Line Items */}
