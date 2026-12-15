@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { notificationsApi } from '../../api/notifications.api';
 import { Bell, Mail, MessageSquare, CheckCircle2 } from 'lucide-react';
 
@@ -40,9 +41,17 @@ export const NotificationPreferencesPage: React.FC = () => {
 
   return (
     <div className="max-w-2xl mx-auto space-y-6">
-      <div>
-        <h1 className="text-xl font-bold text-surface-900">Notification Preferences</h1>
-        <p className="text-xs text-surface-500 mt-0.5">Control how and when you receive automated admissions and fee alerts</p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-bold text-surface-900">Notification Preferences</h1>
+          <p className="text-xs text-surface-500 mt-0.5">Control how and when you receive automated admissions and fee alerts</p>
+        </div>
+        <Link
+          to="/settings/notification-logs"
+          className="px-3.5 py-2 bg-brandBlue hover:bg-brandBlueHover text-white text-xs font-semibold rounded-xl shadow-xs transition-colors whitespace-nowrap"
+        >
+          View Sent Messages &amp; Logs →
+        </Link>
       </div>
 
       <div className="bg-white rounded-2xl border border-surface-200 shadow-xs p-6 space-y-6">
