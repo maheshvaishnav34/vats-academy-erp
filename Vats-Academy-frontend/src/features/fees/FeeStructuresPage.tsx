@@ -507,6 +507,16 @@ export const FeeStructuresPage: React.FC = () => {
             </div>
           </div>
 
+          <div>
+            <label className="block text-xs font-semibold text-surface-700 mb-1">Notes</label>
+            <textarea
+              rows={2}
+              {...regStruct('notes' as any)}
+              placeholder="Optional fee version notes..."
+              className="w-full px-3 py-2 text-sm bg-surface-50 border border-surface-200 rounded-xl focus:ring-2 focus:ring-brandBlue focus:outline-none"
+            />
+          </div>
+
           <div className="pt-4 flex justify-end gap-2">
             <button
               type="button"
