@@ -571,6 +571,48 @@ export const BranchesPage: React.FC = () => {
                   <span>Enable Local Tax / GST</span>
                 </label>
               </div>
+              <div>
+                <label className="block text-[11px] font-semibold text-surface-600 mb-0.5">Fallback Mobile</label>
+                <input
+                  type="tel"
+                  inputMode="numeric"
+                  maxLength={10}
+                  {...register('fallbackMobile' as any, {
+                    onChange: (e) => {
+                      e.target.value = e.target.value.replace(/\D/g, '').slice(0, 10);
+                    },
+                  })}
+                  placeholder="10-digit fallback"
+                  className="w-full px-2.5 py-1.5 bg-white border border-surface-200 rounded-lg text-xs"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-semibold text-surface-600 mb-0.5">Default Intake Name</label>
+                <input
+                  type="text"
+                  {...register('defaultIntakeName' as any)}
+                  placeholder="e.g. Autumn Intake 2026"
+                  className="w-full px-2.5 py-1.5 bg-white border border-surface-200 rounded-lg text-xs"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-semibold text-surface-600 mb-0.5">Timezone</label>
+                <input
+                  type="text"
+                  defaultValue="Asia/Kolkata"
+                  {...register('timezone' as any)}
+                  className="w-full px-2.5 py-1.5 bg-white border border-surface-200 rounded-lg text-xs"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-semibold text-surface-600 mb-0.5">Currency</label>
+                <input
+                  type="text"
+                  defaultValue="INR"
+                  {...register('currency' as any)}
+                  className="w-full px-2.5 py-1.5 bg-white border border-surface-200 rounded-lg text-xs uppercase"
+                />
+              </div>
             </div>
           </div>
 
