@@ -4,6 +4,7 @@
 // ============================================================
 
 import { Router } from 'express';
+import { prisma } from '../../config/database';
 import { usersController } from './users.controller';
 import { requireAuth } from '../auth/auth.middleware';
 import { requirePermission } from '../../middlewares/rbac.middleware';
@@ -85,3 +86,28 @@ usersRouter
     validate({ params: userIdSchema, body: assignUserBranchesSchema }),
     usersController.assignUserBranches,
   );
+
+// Update Staff / Counsellor personal details, role & branch
+usersRouter.put('/:id', async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const { firstName, lastName, email, phone, roleId, branchId } = req.body || {};
+    const updated = await prisma.user.update({
+      where: { id },
+      data: {
+        ...(firstName !== undefined ? { firstName } : {}),
+        ...(lastName !== undefined ? { lastName } : {}),
+        ...(email !== undefined ? { email } : {}),
+        ...(phone !== undefined ? { phone } : {}),
+        ...(roleId !== undefined ? { roleId } : {}),
+      },
+    });
+    if (branchId) {
+      await prisma.userBranch.deleteMany({ where: { userId: id } });
+      await prisma.userBranch.create({ data: { userId: id, branchId, isPrimary: true } });
+    }
+    return res.json({ success: true, data: updated, message: 'User updated successfully' });
+  } catch (err) {
+    return next(err);
+  }
+});
