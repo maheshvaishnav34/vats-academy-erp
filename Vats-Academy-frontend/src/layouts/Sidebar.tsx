@@ -273,8 +273,7 @@ export const Sidebar: React.FC = () => {
     .map((section) => ({
       ...section,
       items: section.items.filter((item) => {
-        const currentRole = user?.role?.slug || '';
-        if (item.roles && !item.roles.includes(currentRole)) return false;
+        if (item.roles && !item.roles.some((r) => hasRole(r))) return false;
         if (!item.permission) return true;
         return can(item.permission as any);
       }),
