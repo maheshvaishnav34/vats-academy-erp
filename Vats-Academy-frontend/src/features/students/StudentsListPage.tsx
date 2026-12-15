@@ -689,6 +689,16 @@ export const StudentsListPage: React.FC = () => {
                       lastName: parts.slice(1).join(' ') || '-',
                       phone: (row['Mobile'] || '').replace(/\D/g, '').slice(0, 10),
                       email: row['Email'] || undefined,
+                      branchCode: row['Branch Short Code'] || undefined,
+                      sessionName: row['Session Name'] || undefined,
+                      universityCode: row['University Short Code'] || undefined,
+                      courseCode: row['Course Short Code'] || undefined,
+                      intakeName: row['Intake Name'] || undefined,
+                      feeVersionName: row['Fee Version Name'] || undefined,
+                      source: row['Source'] || undefined,
+                      status: (row['Profile Status'] || 'active').toLowerCase(),
+                      paidAmountAlready: row['Paid Amount Already'] ? Number(row['Paid Amount Already']) : undefined,
+                      notes: row['Notes'] || undefined,
                     } as any);
                     successCount++;
                   } catch {}
