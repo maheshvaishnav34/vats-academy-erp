@@ -1,0 +1,274 @@
+import React, { useEffect, useState } from 'react';
+import { apiClient, unwrap, extractApiError } from '../../api/axiosInstance';
+import { toast } from '../../stores/toastStore';
+import { Building2, Save, CheckCircle2 } from 'lucide-react';
+
+interface InstitutionSettings {
+  institutionName: string;
+  legalName: string;
+  tagline: string;
+  addressLine: string;
+  city: string;
+  state: string;
+  pincode: string;
+  phone: string;
+  email: string;
+  website: string;
+  logoUrl: string;
+  receiptTitle: string;
+  receiptTerms: string;
+  signatureLabel: string;
+}
+
+const DEFAULT_SETTINGS: InstitutionSettings = {
+  institutionName: 'Vats Academy',
+  legalName: 'Vats Academy Pvt. Ltd.',
+  tagline: 'Empowering The Students',
+  addressLine: 'Vinayak Complex-B, Durga Nursery Road, Udaipur, Rajasthan',
+  city: 'Udaipur',
+  state: 'Rajasthan',
+  pincode: '313001',
+  phone: '919424443333',
+  email: 'info@thevatsacademy.com',
+  website: 'https://thevatsacademy.com/',
+  logoUrl: 'logo.png',
+  receiptTitle: 'Fee Receipt',
+  receiptTerms: '1. This is a computer generated receipt.\n2. Quote receipt number for any query.',
+  signatureLabel: 'Authorized Signatory',
+};
+
+export const InstitutionSettingsPage: React.FC = () => {
+  const [form, setForm] = useState<InstitutionSettings>(DEFAULT_SETTINGS);
+  const [isLoading, setIsLoading] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [savedNotice, setSavedNotice] = useState(false);
+
+  useEffect(() => {
+    setIsLoading(true);
+    unwrap<InstitutionSettings>(apiClient.get('/integrations/institution'))
+      .then((data) => {
+        if (data) setForm({ ...DEFAULT_SETTINGS, ...data });
+      })
+      .catch(() => {})
+      .finally(() => setIsLoading(false));
+  }, []);
+
+  const handleSave = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSaving(true);
+    setSavedNotice(false);
+    try {
+      const updated = await unwrap<InstitutionSettings>(apiClient.put('/integrations/institution', form));
+      if (updated) setForm({ ...DEFAULT_SETTINGS, ...updated });
+      setSavedNotice(true);
+      toast.success('Institution settings saved successfully!');
+      setTimeout(() => setSavedNotice(false), 3000);
+    } catch (err) {
+      toast.error(extractApiError(err));
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  return (
+    <div className="max-w-4xl mx-auto space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-xl font-bold text-surface-900 flex items-center gap-2">
+            <Building2 className="w-5 h-5 text-brandBlue" />
+            <span>Institution Settings</span>
+          </h1>
+          <p className="text-xs text-surface-500 mt-0.5">
+            Official academy details, logo link, contact info, and receipt terms used across receipts, reports &amp; emails.
+          </p>
+        </div>
+      </div>
+
+      {savedNotice && (
+        <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-800 flex items-center gap-2">
+          <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
+          <span>Institution settings updated and synced in real time.</span>
+        </div>
+      )}
+
+      <form onSubmit={handleSave} className="bg-white rounded-2xl border border-surface-200 shadow-xs p-6 space-y-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-xs font-semibold text-surface-700 mb-1">Institution Name *</label>
+            <input
+              type="text"
+              required
+              disabled={isLoading}
+              value={form.institutionName}
+              onChange={(e) => setForm({ ...form, institutionName: e.target.value })}
+              className="w-full px-3 py-2 text-xs bg-surface-50 border border-surface-200 rounded-xl focus:ring-2 focus:ring-brandBlue focus:outline-none"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-surface-700 mb-1">Legal Name *</label>
+            <input
+              type="text"
+              required
+              disabled={isLoading}
+              value={form.legalName}
+              onChange={(e) => setForm({ ...form, legalName: e.target.value })}
+              className="w-full px-3 py-2 text-xs bg-surface-50 border border-surface-200 rounded-xl focus:ring-2 focus:ring-brandBlue focus:outline-none"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-surface-700 mb-1">Tagline</label>
+            <input
+              type="text"
+              disabled={isLoading}
+              value={form.tagline}
+              onChange={(e) => setForm({ ...form, tagline: e.target.value })}
+              className="w-full px-3 py-2 text-xs bg-surface-50 border border-surface-200 rounded-xl focus:ring-2 focus:ring-brandBlue focus:outline-none"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-surface-700 mb-1">Logo File Name / URL</label>
+            <input
+              type="text"
+              disabled={isLoading}
+              value={form.logoUrl}
+              onChange={(e) => setForm({ ...form, logoUrl: e.target.value })}
+              className="w-full px-3 py-2 text-xs bg-surface-50 border border-surface-200 rounded-xl focus:ring-2 focus:ring-brandBlue focus:outline-none"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label className="block text-xs font-semibold text-surface-700 mb-1">Address Line *</label>
+          <input
+            type="text"
+            required
+            disabled={isLoading}
+            value={form.addressLine}
+            onChange={(e) => setForm({ ...form, addressLine: e.target.value })}
+            className="w-full px-3 py-2 text-xs bg-surface-50 border border-surface-200 rounded-xl focus:ring-2 focus:ring-brandBlue focus:outline-none"
+          />
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label className="block text-xs font-semibold text-surface-700 mb-1">City *</label>
+            <input
+              type="text"
+              required
+              disabled={isLoading}
+              value={form.city}
+              onChange={(e) => setForm({ ...form, city: e.target.value })}
+              className="w-full px-3 py-2 text-xs bg-surface-50 border border-surface-200 rounded-xl focus:ring-2 focus:ring-brandBlue focus:outline-none"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-surface-700 mb-1">State *</label>
+            <input
+              type="text"
+              required
+              disabled={isLoading}
+              value={form.state}
+              onChange={(e) => setForm({ ...form, state: e.target.value })}
+              className="w-full px-3 py-2 text-xs bg-surface-50 border border-surface-200 rounded-xl focus:ring-2 focus:ring-brandBlue focus:outline-none"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-surface-700 mb-1">Pincode *</label>
+            <input
+              type="text"
+              inputMode="numeric"
+              maxLength={6}
+              required
+              disabled={isLoading}
+              value={form.pincode}
+              onChange={(e) => setForm({ ...form, pincode: e.target.value.replace(/\D/g, '').slice(0, 6) })}
+              className="w-full px-3 py-2 text-xs bg-surface-50 border border-surface-200 rounded-xl focus:ring-2 focus:ring-brandBlue focus:outline-none"
+            />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label className="block text-xs font-semibold text-surface-700 mb-1">Phone *</label>
+            <input
+              type="tel"
+              inputMode="numeric"
+              maxLength={12}
+              required
+              disabled={isLoading}
+              value={form.phone}
+              onChange={(e) => setForm({ ...form, phone: e.target.value.replace(/\D/g, '').slice(0, 12) })}
+              className="w-full px-3 py-2 text-xs bg-surface-50 border border-surface-200 rounded-xl focus:ring-2 focus:ring-brandBlue focus:outline-none"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-surface-700 mb-1">Email *</label>
+            <input
+              type="email"
+              required
+              disabled={isLoading}
+              value={form.email}
+              onChange={(e) => setForm({ ...form, email: e.target.value })}
+              className="w-full px-3 py-2 text-xs bg-surface-50 border border-surface-200 rounded-xl focus:ring-2 focus:ring-brandBlue focus:outline-none"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-surface-700 mb-1">Website</label>
+            <input
+              type="url"
+              disabled={isLoading}
+              value={form.website}
+              onChange={(e) => setForm({ ...form, website: e.target.value })}
+              className="w-full px-3 py-2 text-xs bg-surface-50 border border-surface-200 rounded-xl focus:ring-2 focus:ring-brandBlue focus:outline-none"
+            />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-xs font-semibold text-surface-700 mb-1">Receipt Title</label>
+            <input
+              type="text"
+              disabled={isLoading}
+              value={form.receiptTitle}
+              onChange={(e) => setForm({ ...form, receiptTitle: e.target.value })}
+              className="w-full px-3 py-2 text-xs bg-surface-50 border border-surface-200 rounded-xl focus:ring-2 focus:ring-brandBlue focus:outline-none"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-surface-700 mb-1">Signature Label</label>
+            <input
+              type="text"
+              disabled={isLoading}
+              value={form.signatureLabel}
+              onChange={(e) => setForm({ ...form, signatureLabel: e.target.value })}
+              className="w-full px-3 py-2 text-xs bg-surface-50 border border-surface-200 rounded-xl focus:ring-2 focus:ring-brandBlue focus:outline-none"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label className="block text-xs font-semibold text-surface-700 mb-1">Receipt Terms</label>
+          <textarea
+            rows={3}
+            disabled={isLoading}
+            value={form.receiptTerms}
+            onChange={(e) => setForm({ ...form, receiptTerms: e.target.value })}
+            className="w-full px-3 py-2 text-xs bg-surface-50 border border-surface-200 rounded-xl focus:ring-2 focus:ring-brandBlue focus:outline-none"
+          />
+        </div>
+
+        <div className="flex justify-end pt-2">
+          <button
+            type="submit"
+            disabled={isSaving || isLoading}
+            className="inline-flex items-center gap-2 px-5 py-2.5 bg-brandBlue hover:bg-brandBlueHover text-white text-xs font-bold rounded-xl shadow-sm transition-colors disabled:opacity-60"
+          >
+            <Save className="w-4 h-4" />
+            <span>{isSaving ? 'Saving...' : 'Save Institution Settings'}</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+};

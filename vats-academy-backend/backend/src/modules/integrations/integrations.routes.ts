@@ -83,3 +83,36 @@ integrationsRouter.put('/config', (req, res) => {
     message: `${section} configuration saved`,
   });
 });
+
+let institutionSettingsStore = {
+  institutionName: 'Vats Academy',
+  legalName: 'Vats Academy Pvt. Ltd.',
+  tagline: 'Empowering The Students',
+  addressLine: 'Vinayak Complex-B, Durga Nursery Road, Udaipur, Rajasthan',
+  city: 'Udaipur',
+  state: 'Rajasthan',
+  pincode: '313001',
+  phone: '919424443333',
+  email: 'info@thevatsacademy.com',
+  website: 'https://thevatsacademy.com/',
+  logoUrl: 'logo.png',
+  receiptTitle: 'Fee Receipt',
+  receiptTerms: '1. This is a computer generated receipt.\n2. Quote receipt number for any query.',
+  signatureLabel: 'Authorized Signatory',
+};
+
+integrationsRouter.get('/institution', (_req, res) => {
+  return res.json({ success: true, data: institutionSettingsStore });
+});
+
+integrationsRouter.put('/institution', (req, res) => {
+  institutionSettingsStore = {
+    ...institutionSettingsStore,
+    ...(req.body || {}),
+  };
+  return res.json({
+    success: true,
+    data: institutionSettingsStore,
+    message: 'Institution settings updated successfully',
+  });
+});
