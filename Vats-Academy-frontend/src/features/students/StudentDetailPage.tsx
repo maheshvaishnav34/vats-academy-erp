@@ -1854,8 +1854,16 @@ export const StudentDetailPage: React.FC = () => {
               </label>
               <input
                 type="tel"
-                {...regGuardian('phone', { required: true })}
-                placeholder="+91-..."
+                inputMode="numeric"
+                maxLength={10}
+                {...regGuardian('phone', {
+                  required: true,
+                  pattern: { value: /^\d{10}$/, message: 'Enter valid 10-digit mobile number' },
+                  onChange: (e) => {
+                    e.target.value = e.target.value.replace(/\D/g, '').slice(0, 10);
+                  },
+                })}
+                placeholder="10-digit mobile number"
                 className="w-full px-3 py-2 text-sm bg-surface-50 border border-surface-200 rounded-xl focus:ring-2 focus:ring-brandBlue focus:outline-none"
                 required
               />
