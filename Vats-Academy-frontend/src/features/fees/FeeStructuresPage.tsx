@@ -18,6 +18,13 @@ export const FeeStructuresPage: React.FC = () => {
   const [categories, setCategories] = useState<FeeCategory[]>([]);
   const [courses, setCourses] = useState<Course[]>([]);
   const [sessions, setSessions] = useState<AcademicSession[]>([]);
+  const [universities, setUniversities] = useState<any[]>([]);
+  const [intakes, setIntakes] = useState<any[]>([]);
+
+  useEffect(() => {
+    academicsApi.getUniversities({ limit: 100 }).then((res) => setUniversities(res.items || [])).catch(() => {});
+    academicsApi.getIntakes({ limit: 100 }).then((res) => setIntakes(res.items || [])).catch(() => {});
+  }, []);
   const [pagination, setPagination] = useState<PaginationMeta>({
     page: 1,
     limit: 10,
@@ -365,6 +372,37 @@ export const FeeStructuresPage: React.FC = () => {
                 {sessions.map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.name} {s.isCurrent ? '(Current)' : ''}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-semibold text-surface-700 mb-1">Affiliated University (Optional)</label>
+              <select
+                {...regStruct('universityId' as any)}
+                className="w-full px-3 py-2 text-sm bg-surface-50 border border-surface-200 rounded-xl focus:ring-2 focus:ring-brandBlue focus:outline-none"
+              >
+                <option value="">All / Any University</option>
+                {universities.map((u) => (
+                  <option key={u.id} value={u.id}>
+                    {u.name} {u.code ? `(${u.code})` : ''}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-surface-700 mb-1">Intake Batch (Optional)</label>
+              <select
+                {...regStruct('intakeId' as any)}
+                className="w-full px-3 py-2 text-sm bg-surface-50 border border-surface-200 rounded-xl focus:ring-2 focus:ring-brandBlue focus:outline-none"
+              >
+                <option value="">All / Any Intake</option>
+                {intakes.map((i) => (
+                  <option key={i.id} value={i.id}>
+                    {i.name}
                   </option>
                 ))}
               </select>
