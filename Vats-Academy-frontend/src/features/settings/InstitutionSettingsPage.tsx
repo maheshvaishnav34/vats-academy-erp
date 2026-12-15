@@ -269,6 +269,18 @@ export const InstitutionSettingsPage: React.FC = () => {
           </button>
         </div>
       </form>
+
+      <div className="bg-amber-50/70 border border-amber-200 rounded-2xl p-5 space-y-2 text-xs text-amber-900">
+        <h3 className="font-bold text-sm">Important Rules &amp; Recommended Import Order</h3>
+        <ul className="list-disc pl-5 space-y-1">
+          <li>Do not rename sheet tabs. Use short codes consistently across sheets.</li>
+          <li>Dates should be in <code>yyyy-mm-dd</code> format. Leave optional fields blank if not applicable.</li>
+          <li>
+            <strong>Recommended import order:</strong> Institution Settings &gt; Branches &gt; Sessions &gt; Universities &gt; Courses &gt; Intakes &gt; Fee Versions &gt; Users &gt; Templates &gt; Students.
+          </li>
+          <li><strong>Support:</strong> Send completed workbook with logo file if logo is not hosted online.</li>
+        </ul>
+      </div>
     </div>
   );
 };

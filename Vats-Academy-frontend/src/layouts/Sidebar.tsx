@@ -211,6 +211,12 @@ export const Sidebar: React.FC = () => {
       title: 'Notifications',
       items: [
         {
+          name: 'Institution Settings',
+          path: '/settings/institution',
+          icon: Building2,
+          roles: ['super_admin', 'admin'],
+        },
+        {
           name: 'Notification Center',
           path: '/settings/notifications',
           icon: BellRing,

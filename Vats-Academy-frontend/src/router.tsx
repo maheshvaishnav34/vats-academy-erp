@@ -51,6 +51,7 @@ import { NotificationPreferencesPage } from './features/settings/NotificationPre
 import { NotificationLogsPage } from './features/settings/NotificationLogsPage';
 import { AuditLogsPage } from './features/settings/AuditLogsPage';
 import { IntegrationSettingsPage } from './features/settings/IntegrationSettingsPage';
+import { InstitutionSettingsPage } from './features/settings/InstitutionSettingsPage';
 
 // Public Platform (Image 2 Blueprint)
 import { PublicShell } from './layouts/PublicShell';
@@ -273,6 +274,10 @@ export const router = createBrowserRouter([
           {
             path: '/settings/notifications',
             element: <NotificationPreferencesPage />,
+          },
+          {
+            path: '/settings/institution',
+            element: <InstitutionSettingsPage />,
           },
           {
             path: '/settings/notification-logs',
