@@ -27,7 +27,45 @@ import {
 
 export const IntegrationSettingsPage: React.FC = () => {
   const { currentBranchName, branches } = useBranchStore();
-  const [activeTab, setActiveTab] = useState<'WHATSAPP' | 'SMTP' | 'MAPS' | 'TRIGGERS' | 'BRANCH'>('WHATSAPP');
+  const [activeTab, setActiveTab] = useState<'WHATSAPP' | 'SMTP' | 'MAPS' | 'TRIGGERS' | 'BRANCH' | 'TEMPLATES'>('WHATSAPP');
+  const [templates, setTemplates] = useState<any[]>(() => {
+    try {
+      const saved = localStorage.getItem('vats_notification_templates');
+      if (saved) return JSON.parse(saved);
+    } catch {}
+    return [
+      {
+        id: 'tpl-1',
+        channel: 'WhatsApp',
+        eventKey: 'PAYMENT_RECEIPT',
+        templateName: 'Fee Payment Receipt',
+        subject: 'Fee Receipt {{receipt_number}}',
+        body: '[{{branch_name}}] — Fee received: ₹{{amount_paid}} for {{student_id}} ({{student_name}}). Mode: {{payment_method}}. Receipt: {{receipt_number}}. Remaining: ₹{{remaining_balance}}.',
+        active: true,
+        placeholders: '{{branch_name}}, {{student_id}}, {{student_name}}, {{amount_paid}}, {{remaining_balance}}, {{payment_method}}, {{receipt_number}}',
+      },
+      {
+        id: 'tpl-2',
+        channel: 'Email',
+        eventKey: 'ADMISSION_CONFIRMATION',
+        templateName: 'Admission Confirmation',
+        subject: 'Welcome to {{branch_name}} — Admission Confirmed',
+        body: 'Dear {{student_name}}, your admission for {{course_name}} ({{session}}) is confirmed. Student ID: {{student_id}}.',
+        active: true,
+        placeholders: '{{student_name}}, {{student_id}}, {{course_name}}, {{session}}, {{branch_name}}',
+      },
+      {
+        id: 'tpl-3',
+        channel: 'WhatsApp',
+        eventKey: 'PENDING_REMINDER',
+        templateName: 'Pending Fee Reminder',
+        subject: 'Fee Due Reminder',
+        body: 'Dear {{student_name}}, your pending fee balance of ₹{{remaining_balance}} for {{course_name}} is due. Please clear at the earliest.',
+        active: true,
+        placeholders: '{{student_name}}, {{course_name}}, {{remaining_balance}}',
+      },
+    ];
+  });
   const [savedSuccess, setSavedSuccess] = useState<string | null>(null);
   const [status, setStatus] = useState<IntegrationStatusResponse | null>(null);
   const [branchMaps, setBranchMaps] = useState<BranchMapInfo[]>([]);
@@ -266,6 +304,18 @@ export const IntegrationSettingsPage: React.FC = () => {
           >
             <Building className="w-3.5 h-3.5 text-purple-600" />
             <span>Branch Rules</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('TEMPLATES')}
+            className={`px-3 py-2 text-xs font-semibold rounded-xl flex items-center gap-1.5 transition-all ${
+              activeTab === 'TEMPLATES'
+                ? 'bg-white text-brandBlue shadow-2xs'
+                : 'text-surface-500 hover:text-surface-900'
+            }`}
+          >
+            <Mail className="w-3.5 h-3.5" />
+            <span>Templates</span>
           </button>
         </div>
       </div>
@@ -928,6 +978,155 @@ export const IntegrationSettingsPage: React.FC = () => {
               <Save className="w-3.5 h-3.5" />
               <span>Update Branch Preferences</span>
             </button>
+          </div>
+        </div>
+      )}
+      {/* ─── TAB 6: NOTIFICATION TEMPLATES ─── */}
+      {activeTab === 'TEMPLATES' && (
+        <div className="bg-white p-6 rounded-2xl border border-surface-200 shadow-xs space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-surface-100 pb-4">
+            <div>
+              <h3 className="text-sm font-bold text-surface-900">Notification Templates</h3>
+              <p className="text-xs text-surface-500 mt-0.5">
+                Optional custom Email &amp; WhatsApp templates. Use placeholders exactly as written.
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() =>
+                  setTemplates([
+                    ...templates,
+                    {
+                      id: `tpl-${Date.now()}`,
+                      channel: 'WhatsApp',
+                      eventKey: 'CUSTOM_EVENT',
+                      templateName: 'New Custom Template',
+                      subject: '',
+                      body: 'Dear {{student_name}}, ...',
+                      active: true,
+                      placeholders: '{{student_name}}, {{student_id}}, {{branch_name}}',
+                    },
+                  ])
+                }
+                className="px-3 py-1.5 bg-surface-100 hover:bg-surface-200 text-surface-800 text-xs font-semibold rounded-xl"
+              >
+                + Add Template
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  localStorage.setItem('vats_notification_templates', JSON.stringify(templates));
+                  toast.success('Notification templates saved!');
+                }}
+                className="px-4 py-1.5 bg-brandBlue hover:bg-brandBlueHover text-white text-xs font-bold rounded-xl flex items-center gap-1.5"
+              >
+                <Save className="w-3.5 h-3.5" />
+                <span>Save Templates</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="space-y-4">
+            {templates.map((tpl, idx) => (
+              <div key={tpl.id} className="p-4 bg-surface-50 rounded-xl border border-surface-200 space-y-3">
+                <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                  <div>
+                    <label className="block text-[11px] font-semibold text-surface-600 mb-0.5">Channel</label>
+                    <select
+                      value={tpl.channel}
+                      onChange={(e) => {
+                        const next = [...templates];
+                        next[idx].channel = e.target.value;
+                        setTemplates(next);
+                      }}
+                      className="w-full px-2.5 py-1.5 text-xs bg-white border border-surface-200 rounded-lg"
+                    >
+                      <option value="WhatsApp">WhatsApp</option>
+                      <option value="Email">Email</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-semibold text-surface-600 mb-0.5">Event Key</label>
+                    <input
+                      type="text"
+                      value={tpl.eventKey}
+                      onChange={(e) => {
+                        const next = [...templates];
+                        next[idx].eventKey = e.target.value;
+                        setTemplates(next);
+                      }}
+                      className="w-full px-2.5 py-1.5 text-xs bg-white border border-surface-200 rounded-lg font-mono"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-semibold text-surface-600 mb-0.5">Template Name</label>
+                    <input
+                      type="text"
+                      value={tpl.templateName}
+                      onChange={(e) => {
+                        const next = [...templates];
+                        next[idx].templateName = e.target.value;
+                        setTemplates(next);
+                      }}
+                      className="w-full px-2.5 py-1.5 text-xs bg-white border border-surface-200 rounded-lg"
+                    />
+                  </div>
+                  <div className="flex items-end pb-1">
+                    <label className="inline-flex items-center gap-2 text-xs font-semibold text-surface-700 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={tpl.active}
+                        onChange={(e) => {
+                          const next = [...templates];
+                          next[idx].active = e.target.checked;
+                          setTemplates(next);
+                        }}
+                        className="w-4 h-4 rounded text-brandBlue"
+                      />
+                      <span>Active</span>
+                    </label>
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[11px] font-semibold text-surface-600 mb-0.5">Subject</label>
+                    <input
+                      type="text"
+                      value={tpl.subject}
+                      onChange={(e) => {
+                        const next = [...templates];
+                        next[idx].subject = e.target.value;
+                        setTemplates(next);
+                      }}
+                      className="w-full px-2.5 py-1.5 text-xs bg-white border border-surface-200 rounded-lg"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-semibold text-surface-600 mb-0.5">Supported Placeholders</label>
+                    <input
+                      type="text"
+                      readOnly
+                      value={tpl.placeholders}
+                      className="w-full px-2.5 py-1.5 text-xs bg-surface-100 border border-surface-200 rounded-lg font-mono text-surface-600"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-surface-600 mb-0.5">Body</label>
+                  <textarea
+                    rows={2}
+                    value={tpl.body}
+                    onChange={(e) => {
+                      const next = [...templates];
+                      next[idx].body = e.target.value;
+                      setTemplates(next);
+                    }}
+                    className="w-full px-2.5 py-1.5 text-xs bg-white border border-surface-200 rounded-lg"
+                  />
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       )}
