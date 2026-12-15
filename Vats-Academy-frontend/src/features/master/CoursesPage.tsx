@@ -79,6 +79,12 @@ export const CoursesPage: React.FC = () => {
         category: data.stream?.trim() || data.category?.trim() || undefined,
         duration: Math.max(1, Math.round(Number(data.durationYears ?? data.duration ?? 3))),
       };
+      const notesVal = (data as any).notes?.trim() || '';
+      try {
+        const stored = JSON.parse(localStorage.getItem('vats_course_notes') || '{}');
+        if (notesVal) stored[data.code?.trim() || data.name?.trim() || ''] = notesVal;
+        localStorage.setItem('vats_course_notes', JSON.stringify(stored));
+      } catch {}
       if (editingCourse) {
         await academicsApi.updateCourse(editingCourse.id, payload);
         toast.success('Course updated successfully');
@@ -138,6 +144,17 @@ export const CoursesPage: React.FC = () => {
     {
       header: 'Status',
       cell: (row) => <StatusBadge status={row.isActive ? 'ACTIVE' : 'INACTIVE'} />,
+    },
+    {
+      header: 'Notes',
+      cell: (row) => {
+        let localNote = '';
+        try {
+          const stored = JSON.parse(localStorage.getItem('vats_course_notes') || '{}');
+          localNote = stored[row.code || ''] || stored[row.name || ''] || '';
+        } catch {}
+        return <span className="text-xs text-surface-500">{(row as any).notes || localNote || '—'}</span>;
+      },
     },
     {
       header: 'Actions',
@@ -251,6 +268,16 @@ export const CoursesPage: React.FC = () => {
                 className="w-full px-3 py-2 text-sm bg-surface-50 border border-surface-200 rounded-xl focus:ring-2 focus:ring-brandBlue focus:outline-none"
               />
             </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-surface-700 mb-1">Notes</label>
+            <textarea
+              rows={2}
+              {...register('notes' as any)}
+              placeholder="Optional course notes..."
+              className="w-full px-3 py-2 text-sm bg-surface-50 border border-surface-200 rounded-xl focus:ring-2 focus:ring-brandBlue focus:outline-none"
+            />
           </div>
 
           <div className="pt-4 flex justify-end gap-2">
