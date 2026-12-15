@@ -192,6 +192,10 @@ export const AcademicSessionsPage: React.FC = () => {
       cell: (row) => <StatusBadge status={(row.isActive ?? row.isCurrent) ? 'ACTIVE' : 'INACTIVE'} />,
     },
     {
+      header: 'Notes',
+      cell: (row) => <span className="text-xs text-surface-500">{(row as any).notes || '—'}</span>,
+    },
+    {
       header: 'Actions',
       cell: (row) => (
         <div className="flex items-center gap-1.5">
@@ -363,6 +367,16 @@ export const AcademicSessionsPage: React.FC = () => {
                 className="w-full px-3 py-2 text-sm bg-surface-50 border border-surface-200 rounded-xl focus:ring-2 focus:ring-brandBlue focus:outline-none"
               />
             </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-surface-700 mb-1">Notes</label>
+            <textarea
+              rows={2}
+              {...regSession('notes' as any)}
+              placeholder="Optional session notes..."
+              className="w-full px-3 py-2 text-sm bg-surface-50 border border-surface-200 rounded-xl focus:ring-2 focus:ring-brandBlue focus:outline-none"
+            />
           </div>
 
           <div className="flex items-center gap-2 pt-2">
