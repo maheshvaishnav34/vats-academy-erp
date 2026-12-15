@@ -105,7 +105,7 @@ export const StudentDetailPage: React.FC = () => {
   // Forms
   const { register: regStatus, handleSubmit: handleStatusSubmit } = useForm<{ status: string; reason: string }>();
   const { register: regTransfer, handleSubmit: handleTransferSubmit } = useForm<{ toBranchId: string; reason: string }>();
-  const { register: regDoc, handleSubmit: handleDocSubmit, reset: resetDoc } = useForm<{
+  const { register: regDoc, handleSubmit: handleDocSubmit, reset: resetDoc, setValue: setDocValue } = useForm<{
     name: string;
     type: string;
     filePath: string;
@@ -1600,7 +1600,29 @@ export const StudentDetailPage: React.FC = () => {
 
           <div>
             <label className="block text-xs font-semibold text-surface-700 mb-1">
-              File Storage Path / Key <span className="text-rose-500">*</span>
+              Attach Document File (Auto-fills Attachment Path)
+            </label>
+            <input
+              type="file"
+              accept=".pdf,.jpg,.jpeg,.png"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                const cleanName = file.name.replace(/\s+/g, '_');
+                setDocValue('filePath', `uploads/students/${student?.studentCode || id}/${cleanName}`, {
+                  shouldValidate: true,
+                });
+                if (file.type) {
+                  setDocValue('mimeType', file.type);
+                }
+              }}
+              className="w-full px-3 py-1.5 text-xs bg-surface-50 border border-surface-200 rounded-xl file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-brandBlue/10 file:text-brandBlue hover:file:bg-brandBlue/20"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-surface-700 mb-1">
+              Attachment Path / Key <span className="text-rose-500">*</span>
             </label>
             <input
               type="text"
