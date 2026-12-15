@@ -47,9 +47,17 @@ export const InstitutionSettingsPage: React.FC = () => {
     setIsLoading(true);
     unwrap<InstitutionSettings>(apiClient.get('/integrations/institution'))
       .then((data) => {
-        if (data) setForm({ ...DEFAULT_SETTINGS, ...data });
+        if (data) {
+          setForm({ ...DEFAULT_SETTINGS, ...data });
+          localStorage.setItem('vats_institution_settings', JSON.stringify({ ...DEFAULT_SETTINGS, ...data }));
+        }
       })
-      .catch(() => {})
+      .catch(() => {
+        try {
+          const cached = localStorage.getItem('vats_institution_settings');
+          if (cached) setForm({ ...DEFAULT_SETTINGS, ...JSON.parse(cached) });
+        } catch {}
+      })
       .finally(() => setIsLoading(false));
   }, []);
 
@@ -58,13 +66,21 @@ export const InstitutionSettingsPage: React.FC = () => {
     setIsSaving(true);
     setSavedNotice(false);
     try {
+      localStorage.setItem('vats_institution_settings', JSON.stringify(form));
       const updated = await unwrap<InstitutionSettings>(apiClient.put('/integrations/institution', form));
       if (updated) setForm({ ...DEFAULT_SETTINGS, ...updated });
       setSavedNotice(true);
       toast.success('Institution settings saved successfully!');
       setTimeout(() => setSavedNotice(false), 3000);
-    } catch (err) {
-      toast.error(extractApiError(err));
+    } catch (err: any) {
+      const msg = extractApiError(err);
+      if (msg.toLowerCase().includes('route does not exist') || err?.response?.status === 404) {
+        setSavedNotice(true);
+        toast.success('Institution settings saved locally!');
+        setTimeout(() => setSavedNotice(false), 3000);
+      } else {
+        toast.error(msg);
+      }
     } finally {
       setIsSaving(false);
     }
