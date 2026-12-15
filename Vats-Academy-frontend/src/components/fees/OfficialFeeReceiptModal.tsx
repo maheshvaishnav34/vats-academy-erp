@@ -17,6 +17,14 @@ export const OfficialFeeReceiptModal: React.FC<OfficialFeeReceiptModalProps> = (
 }) => {
   const [fullReceipt, setFullReceipt] = useState<any>(receipt);
   const [isLoading, setIsLoading] = useState(false);
+  const instSettings = (() => {
+    try {
+      const raw = localStorage.getItem('vats_institution_settings');
+      return raw ? JSON.parse(raw) : {};
+    } catch {
+      return {};
+    }
+  })();
 
   useEffect(() => {
     if (receipt?.id) {
@@ -266,7 +274,7 @@ export const OfficialFeeReceiptModal: React.FC<OfficialFeeReceiptModalProps> = (
             {/* Right: Fee Receipt Title & Badge */}
             <div className="flex flex-col items-start sm:items-end shrink-0">
               <h2 className="text-base sm:text-lg font-black tracking-tight text-[#0B2545]">
-                FEE RECEIPT
+                {instSettings.receiptTitle || 'FEE RECEIPT'}
               </h2>
               <div className="mt-0.5 px-2.5 py-0.5 bg-[#0B2545] text-white rounded text-[10px] font-semibold font-mono tracking-wide">
                 Receipt No. : {receiptNumberDisplay}
@@ -452,7 +460,7 @@ export const OfficialFeeReceiptModal: React.FC<OfficialFeeReceiptModalProps> = (
                 <div className="w-16 h-16 rounded-full border-2 border-indigo-900/80 p-0.5 flex items-center justify-center text-center rotate-[-8deg] relative">
                   <div className="w-full h-full rounded-full border border-dashed border-indigo-900/80 flex flex-col items-center justify-center p-0.5">
                     <span className="text-[6px] font-black uppercase tracking-tight text-indigo-900 leading-tight">
-                      Vats Academy
+                      {instSettings.institutionName || 'Vats Academy'}
                     </span>
                     <span className="text-[5px] font-bold text-indigo-800 my-0.5">
                       Accounts Verified
