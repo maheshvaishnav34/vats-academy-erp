@@ -386,30 +386,14 @@ export const StaffUsersPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-semibold text-surface-700 mb-1">Username</label>
-              <input
-                type="text"
-                {...register('username' as any)}
-                placeholder="e.g. rahul.sharma"
-                className="w-full px-3 py-2 text-sm bg-surface-50 border border-surface-200 rounded-xl focus:ring-2 focus:ring-brandBlue focus:outline-none"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-surface-700 mb-1">Default Branch Short Code</label>
-              <select
-                {...register('defaultBranchCode' as any)}
-                className="w-full px-3 py-2 text-sm bg-surface-50 border border-surface-200 rounded-xl focus:ring-2 focus:ring-brandBlue focus:outline-none"
-              >
-                <option value="">Same as Assigned Branch</option>
-                {branches.map((b) => (
-                  <option key={b.id} value={b.code}>
-                    {b.code} — {b.name}
-                  </option>
-                ))}
-              </select>
-            </div>
+          <div>
+            <label className="block text-xs font-semibold text-surface-700 mb-1">Username</label>
+            <input
+              type="text"
+              {...register('username' as any)}
+              placeholder="e.g. rahul.sharma"
+              className="w-full px-3 py-2 text-sm bg-surface-50 border border-surface-200 rounded-xl focus:ring-2 focus:ring-brandBlue focus:outline-none"
+            />
           </div>
 
           <div>
