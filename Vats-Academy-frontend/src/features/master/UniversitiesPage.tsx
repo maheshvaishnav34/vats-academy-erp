@@ -114,6 +114,12 @@ export const UniversitiesPage: React.FC = () => {
 
   const onSubmit = async (data: Partial<University>) => {
     try {
+      const notesVal = (data as any).notes?.trim() || '';
+      try {
+        const stored = JSON.parse(localStorage.getItem('vats_university_notes') || '{}');
+        if (notesVal) stored[data.code?.trim() || data.name?.trim() || ''] = notesVal;
+        localStorage.setItem('vats_university_notes', JSON.stringify(stored));
+      } catch {}
       if (editingUniv) {
         await academicsApi.updateUniversity(editingUniv.id, data);
         toast.success('University updated successfully');
@@ -241,6 +247,17 @@ export const UniversitiesPage: React.FC = () => {
     {
       header: 'Status',
       cell: (row) => <StatusBadge status={row.isActive ? 'ACTIVE' : 'INACTIVE'} />,
+    },
+    {
+      header: 'Notes',
+      cell: (row) => {
+        let localNote = '';
+        try {
+          const stored = JSON.parse(localStorage.getItem('vats_university_notes') || '{}');
+          localNote = stored[row.code || ''] || stored[row.name || ''] || '';
+        } catch {}
+        return <span className="text-xs text-surface-500">{(row as any).notes || localNote || '—'}</span>;
+      },
     },
     {
       header: 'Created On',
