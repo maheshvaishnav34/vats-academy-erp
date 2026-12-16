@@ -250,19 +250,19 @@ export const DashboardPage: React.FC = () => {
             <span>Quick Actions:</span>
           </span>
           <Link
-            to="/master/branches"
+            to="/branches"
             className="px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-brandBlue text-xs font-semibold rounded-xl border border-blue-200/70 transition-colors"
           >
             + Add Branch
           </Link>
           <Link
-            to="/academics/sessions"
+            to="/master/sessions"
             className="px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold rounded-xl border border-emerald-200/70 transition-colors"
           >
             + Add Session
           </Link>
           <Link
-            to="/fees"
+            to="/fees/structures"
             className="px-3 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-semibold rounded-xl border border-amber-200/70 transition-colors"
           >
             + Create Fee Structure
@@ -524,19 +524,19 @@ export const DashboardPage: React.FC = () => {
             <span>Quick Actions:</span>
           </span>
           <Link
-            to="/master/branches"
+            to="/branches"
             className="px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-brandBlue text-xs font-semibold rounded-xl border border-blue-200/70 transition-colors"
           >
             + Add Branch
           </Link>
           <Link
-            to="/academics/sessions"
+            to="/master/sessions"
             className="px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold rounded-xl border border-emerald-200/70 transition-colors"
           >
             + Add Session
           </Link>
           <Link
-            to="/fees"
+            to="/fees/structures"
             className="px-3 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-semibold rounded-xl border border-amber-200/70 transition-colors"
           >
             + Create Fee Structure
