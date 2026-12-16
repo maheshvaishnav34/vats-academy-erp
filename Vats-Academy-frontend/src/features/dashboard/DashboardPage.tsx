@@ -261,7 +261,7 @@ export const DashboardPage: React.FC = () => {
       <tr><td>Pending Receivables</td><td class="num">${formatCurrency(summary?.totalPending ?? 0)}</td></tr>
     </tbody>
   </table>
-  <script>window.onload = function() { window.print(); };</script>
+  <script>setTimeout(function() { window.focus(); window.print(); }, 250);</script>
 </body></html>`);
                 win.document.close();
               }}
