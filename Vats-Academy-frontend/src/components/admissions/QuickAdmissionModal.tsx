@@ -129,26 +129,43 @@ export const QuickAdmissionModal: React.FC = () => {
     }
   }, [formData.sessionId]);
 
-  // Load Fee Structures when Course or Session changes
+  // Load Fee Structures when Course, Session, or University changes
   useEffect(() => {
-    if (formData.courseId && formData.sessionId) {
-      feesApi
-        .getStructures({
-          courseId: formData.courseId,
-          academicSessionId: formData.sessionId,
-          limit: 10,
-        })
-        .then((res) => {
-          setFeeStructures(res.items);
-          if (res.items.length > 0) {
-            setFormData((prev) => ({ ...prev, feeStructureId: res.items[0].id }));
-            setSelectedStructure(res.items[0]);
-          } else {
-            setSelectedStructure(null);
-          }
-        });
+    if (!formData.courseId) {
+      setFeeStructures([]);
+      setSelectedStructure(null);
+      return;
     }
-  }, [formData.courseId, formData.sessionId]);
+    const fetchApplicableStructures = async () => {
+      try {
+        let res = await feesApi.getStructures({
+          courseId: formData.courseId,
+          academicSessionId: formData.sessionId || undefined,
+          limit: 10,
+        });
+        // Fallback to any active fee structure for this course if session-specific one is not found
+        if (res.items.length === 0 && formData.sessionId) {
+          res = await feesApi.getStructures({
+            courseId: formData.courseId,
+            isActive: true,
+            limit: 10,
+          });
+        }
+        setFeeStructures(res.items);
+        if (res.items.length > 0) {
+          setFormData((prev) => ({ ...prev, feeStructureId: res.items[0].id }));
+          setSelectedStructure(res.items[0]);
+        } else {
+          setFormData((prev) => ({ ...prev, feeStructureId: '' }));
+          setSelectedStructure(null);
+        }
+      } catch {
+        setFeeStructures([]);
+        setSelectedStructure(null);
+      }
+    };
+    fetchApplicableStructures();
+  }, [formData.courseId, formData.sessionId, formData.universityId]);
 
   const handleStructureChange = (id: string) => {
     const found = feeStructures.find((s) => s.id === id) || null;
