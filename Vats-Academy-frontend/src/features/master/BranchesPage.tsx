@@ -240,15 +240,19 @@ export const BranchesPage: React.FC = () => {
     {
       header: 'Institution',
       cell: (row) => {
-        let name = 'Vats Academy';
+        let branchInstName: string | null = null;
         try {
-          const raw = localStorage.getItem(`vats_institution_settings_${row.id}`) || localStorage.getItem('vats_institution_settings');
+          const raw = localStorage.getItem(`vats_institution_settings_${row.id}`);
           if (raw) {
             const parsed = JSON.parse(raw);
-            if (parsed?.institutionName) name = parsed.institutionName;
+            if (parsed?.institutionName) branchInstName = parsed.institutionName;
           }
         } catch {}
-        return <span className="text-xs font-semibold text-brandBlue">{name}</span>;
+        return branchInstName ? (
+          <span className="text-xs font-semibold text-brandBlue">{branchInstName}</span>
+        ) : (
+          <span className="text-[11px] text-surface-400 italic">Global Default</span>
+        );
       },
     },
     {
