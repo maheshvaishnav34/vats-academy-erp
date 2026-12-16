@@ -138,12 +138,22 @@ export const QuickAdmissionModal: React.FC = () => {
     }
     const fetchApplicableStructures = async () => {
       try {
+        const branchFilter = (formData as any).branchId || currentBranchId || undefined;
         let res = await feesApi.getStructures({
           courseId: formData.courseId,
           academicSessionId: formData.sessionId || undefined,
+          branchId: branchFilter,
           limit: 10,
-        });
-        // Fallback to any active fee structure for this course if session-specific one is not found
+        } as any);
+        // Fallback 1: course + session without branch restriction
+        if (res.items.length === 0 && branchFilter) {
+          res = await feesApi.getStructures({
+            courseId: formData.courseId,
+            academicSessionId: formData.sessionId || undefined,
+            limit: 10,
+          });
+        }
+        // Fallback 2: any active fee structure for this course
         if (res.items.length === 0 && formData.sessionId) {
           res = await feesApi.getStructures({
             courseId: formData.courseId,

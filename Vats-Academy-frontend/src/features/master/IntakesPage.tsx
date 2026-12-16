@@ -407,7 +407,7 @@ export const IntakesPage: React.FC = () => {
           <label className="flex items-center gap-2 text-xs font-semibold text-surface-700 cursor-pointer">
             <input
               type="checkbox"
-              defaultChecked={editingIntake ? Boolean(editingIntake.isActive ?? true) : true}
+              defaultChecked={editingIntake ? Boolean((editingIntake as any).isActive ?? true) : true}
               {...register('isActive' as any)}
               className="rounded border-surface-300 text-brandBlue focus:ring-brandBlue"
             />

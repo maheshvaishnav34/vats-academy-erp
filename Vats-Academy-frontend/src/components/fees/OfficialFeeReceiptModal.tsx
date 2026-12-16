@@ -19,7 +19,8 @@ export const OfficialFeeReceiptModal: React.FC<OfficialFeeReceiptModalProps> = (
   const [isLoading, setIsLoading] = useState(false);
   const instSettings = (() => {
     try {
-      const raw = localStorage.getItem('vats_institution_settings');
+      const branchId = fullReceipt?.branch?.id || receipt?.branch?.id || receipt?.student?.branch?.id;
+      const raw = (branchId && localStorage.getItem(`vats_institution_settings_${branchId}`)) || localStorage.getItem('vats_institution_settings');
       return raw ? JSON.parse(raw) : {};
     } catch {
       return {};

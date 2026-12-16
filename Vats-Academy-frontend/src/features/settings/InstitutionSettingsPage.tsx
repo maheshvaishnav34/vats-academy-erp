@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { apiClient, unwrap, extractApiError } from '../../api/axiosInstance';
 import { toast } from '../../stores/toastStore';
 import { Building2, Save, CheckCircle2 } from 'lucide-react';
+import { useBranchStore } from '../../stores/branchStore';
 
 interface InstitutionSettings {
   institutionName: string;
@@ -39,6 +40,8 @@ const DEFAULT_SETTINGS: InstitutionSettings = {
 };
 
 export const InstitutionSettingsPage: React.FC = () => {
+  const { currentBranchId } = useBranchStore();
+  const storageKey = currentBranchId ? `vats_institution_settings_${currentBranchId}` : 'vats_institution_settings';
   const [form, setForm] = useState<InstitutionSettings>(DEFAULT_SETTINGS);
   const [isLoading, setIsLoading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -46,29 +49,38 @@ export const InstitutionSettingsPage: React.FC = () => {
 
   useEffect(() => {
     setIsLoading(true);
-    unwrap<InstitutionSettings>(apiClient.get('/integrations/institution'))
+    unwrap<InstitutionSettings>(apiClient.get('/integrations/institution', { params: { branchId: currentBranchId || undefined } }))
       .then((data) => {
         if (data) {
-          setForm({ ...DEFAULT_SETTINGS, ...data });
-          localStorage.setItem('vats_institution_settings', JSON.stringify({ ...DEFAULT_SETTINGS, ...data }));
+          const merged = { ...DEFAULT_SETTINGS, ...data };
+          setForm(merged);
+          localStorage.setItem(storageKey, JSON.stringify(merged));
+          if (!currentBranchId) {
+            localStorage.setItem('vats_institution_settings', JSON.stringify(merged));
+          }
         }
       })
       .catch(() => {
         try {
-          const cached = localStorage.getItem('vats_institution_settings');
+          const cached = localStorage.getItem(storageKey) || localStorage.getItem('vats_institution_settings');
           if (cached) setForm({ ...DEFAULT_SETTINGS, ...JSON.parse(cached) });
         } catch {}
       })
       .finally(() => setIsLoading(false));
-  }, []);
+  }, [currentBranchId, storageKey]);
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSaving(true);
     setSavedNotice(false);
     try {
-      localStorage.setItem('vats_institution_settings', JSON.stringify(form));
-      const updated = await unwrap<InstitutionSettings>(apiClient.put('/integrations/institution', form));
+      localStorage.setItem(storageKey, JSON.stringify(form));
+      if (!currentBranchId) {
+        localStorage.setItem('vats_institution_settings', JSON.stringify(form));
+      }
+      const updated = await unwrap<InstitutionSettings>(
+        apiClient.put('/integrations/institution', { ...form, branchId: currentBranchId || undefined }),
+      );
       if (updated) setForm({ ...DEFAULT_SETTINGS, ...updated });
       setSavedNotice(true);
       toast.success('Institution settings saved successfully!');
