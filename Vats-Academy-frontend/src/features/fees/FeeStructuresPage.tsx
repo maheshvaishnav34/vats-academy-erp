@@ -11,7 +11,7 @@ import { StatusBadge } from '../../components/common/StatusBadge';
 import { Modal } from '../../components/common/Modal';
 import { ConfirmDialog } from '../../components/common/ConfirmDialog';
 import { formatCurrency, formatDate } from '../../utils/formatters';
-import { Plus, Layers, Trash2, Tag, BookOpen, Calendar, Copy } from 'lucide-react';
+import { Plus, Layers, Trash2, Tag, BookOpen, Calendar, Copy, Edit } from 'lucide-react';
 import { useForm, useFieldArray } from 'react-hook-form';
 
 export const FeeStructuresPage: React.FC = () => {
@@ -42,6 +42,7 @@ export const FeeStructuresPage: React.FC = () => {
   const [isStructModalOpen, setIsStructModalOpen] = useState(false);
   const [isCatModalOpen, setIsCatModalOpen] = useState(false);
   const [cloneTarget, setCloneTarget] = useState<FeeStructure | null>(null);
+  const [editingStructure, setEditingStructure] = useState<FeeStructure | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<FeeStructure | null>(null);
 
   const { register: regCat, handleSubmit: handleCatSubmit, reset: resetCat } = useForm<Partial<FeeCategory>>();
@@ -259,6 +260,24 @@ export const FeeStructuresPage: React.FC = () => {
       header: 'Actions',
       cell: (row) => (
         <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => {
+              setEditingStructure(row);
+              resetStruct({
+                name: row.name,
+                code: row.code,
+                courseId: row.courseId,
+                academicSessionId: row.academicSessionId,
+                notes: (row as any).notes || '',
+              } as any);
+              setIsStructModalOpen(true);
+            }}
+            className="p-1.5 rounded hover:bg-surface-100 text-surface-600 hover:text-brandBlue"
+            title="Edit Fee Structure"
+          >
+            <Edit className="w-4 h-4" />
+          </button>
           <button
             onClick={() => {
               setCloneTarget(row);
