@@ -549,8 +549,33 @@ export const ReportsHubPage: React.FC = () => {
           </button>
 
           <button
-            onClick={() => handleTriggerAsyncJob('pdf')}
-            className="px-3.5 py-2 bg-white border border-surface-200 hover:bg-surface-50 text-surface-700 text-xs font-semibold rounded-xl shadow-2xs flex items-center gap-1.5 transition-colors"
+            type="button"
+            onClick={() => {
+              const tableEl = document.querySelector('table');
+              const win = window.open('', '_blank', 'width=960,height=720');
+              if (!win) {
+                window.print();
+                return;
+              }
+              const tableHtml = tableEl ? tableEl.outerHTML : '<p>No report rows to export.</p>';
+              win.document.write(`<!DOCTYPE html>
+<html><head><title>Vats Academy - Reports Export</title>
+<style>
+  body { font-family: 'Segoe UI', Arial, sans-serif; color: #0f172a; margin: 28px; }
+  h1 { color: #0B2545; border-bottom: 2px solid #0B2545; padding-bottom: 6px; font-size: 18px; margin-bottom: 4px; }
+  .meta { color: #64748b; font-size: 11px; margin-bottom: 16px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; }
+  th { background: #f1f5f9; color: #0B2545; font-weight: 700; }
+</style></head><body>
+  <h1>Vats Academy ERP — Enterprise Report (${activeTab})</h1>
+  <div class="meta">Generated: ${new Date().toLocaleString()}</div>
+  ${tableHtml}
+  <script>setTimeout(function() { window.focus(); window.print(); }, 250);</script>
+</body></html>`);
+              win.document.close();
+            }}
+            className="px-3.5 py-2 bg-white border border-surface-200 hover:bg-surface-50 text-surface-700 text-xs font-semibold rounded-xl shadow-2xs flex items-center gap-1.5 transition-colors cursor-pointer"
           >
             <Download className="w-3.5 h-3.5 text-rose-600" />
             <span>Export PDF</span>
