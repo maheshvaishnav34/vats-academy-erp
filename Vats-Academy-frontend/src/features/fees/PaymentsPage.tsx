@@ -447,10 +447,10 @@ export const PaymentsPage: React.FC = () => {
                         Remaining Balance
                       </span>
                       <h3 className="text-xl font-black text-rose-600">
-                        {formatCurrency(studentLedger?.totalBalance ?? 0)}
+                        {formatCurrency(studentLedger?.totalBalance ?? studentLedger?.summary?.balanceDue ?? studentLedger?.balanceAmount ?? 0)}
                       </h3>
                       <p className="text-[10px] text-surface-400">
-                        Total Fee: {formatCurrency(studentLedger?.totalAllocated ?? 0)} • Paid: {formatCurrency(studentLedger?.totalPaid ?? 0)}
+                        Total Fee: {formatCurrency(studentLedger?.totalAllocated ?? studentLedger?.summary?.totalPayable ?? studentLedger?.summary?.grossFee ?? studentLedger?.totalAmount ?? 0)} • Paid: {formatCurrency(studentLedger?.totalPaid ?? studentLedger?.summary?.totalPaid ?? studentLedger?.paidAmount ?? 0)}
                       </p>
                     </div>
                     <div className="text-right">
