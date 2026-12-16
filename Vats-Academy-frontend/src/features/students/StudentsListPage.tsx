@@ -17,6 +17,7 @@ import { StatusBadge } from '../../components/common/StatusBadge';
 import { formatDate } from '../../utils/formatters';
 import { useBranchStore } from '../../stores/branchStore';
 import { Modal } from '../../components/common/Modal';
+import { useUIStore } from '../../stores/uiStore';
 import { Upload } from 'lucide-react';
 import { reportsApi } from '../../api/reports.api';
 import { toast } from '../../stores/toastStore';
