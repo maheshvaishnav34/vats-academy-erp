@@ -122,12 +122,13 @@ export const OfficialFeeReceiptModal: React.FC<OfficialFeeReceiptModalProps> = (
         },
       ];
 
+  const baseInstName = instSettings.institutionName || 'Vats Academy';
   const branchNameRaw = branch?.name || '';
   const institutionTitle = branchNameRaw
-    ? branchNameRaw.toLowerCase().startsWith('vats academy')
+    ? branchNameRaw.toLowerCase().startsWith(baseInstName.toLowerCase())
       ? branchNameRaw
-      : `Vats Academy – ${branchNameRaw}`
-    : 'Vats Academy – Academic Administration';
+      : `${baseInstName} – ${branchNameRaw}`
+    : `${baseInstName} – ${instSettings.tagline || 'Academic Administration'}`;
 
   const handlePrint = () => {
     const printContent = document.getElementById('official-fee-receipt-sheet');
