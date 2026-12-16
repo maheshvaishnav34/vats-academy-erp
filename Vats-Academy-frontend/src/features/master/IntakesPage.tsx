@@ -404,6 +404,16 @@ export const IntakesPage: React.FC = () => {
             />
           </div>
 
+          <label className="flex items-center gap-2 text-xs font-semibold text-surface-700 cursor-pointer">
+            <input
+              type="checkbox"
+              defaultChecked={editingIntake ? Boolean(editingIntake.isActive ?? true) : true}
+              {...register('isActive' as any)}
+              className="rounded border-surface-300 text-brandBlue focus:ring-brandBlue"
+            />
+            <span>Active Intake</span>
+          </label>
+
           <div className="pt-4 flex justify-end gap-2">
             <button
               type="button"
