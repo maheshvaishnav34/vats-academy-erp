@@ -549,6 +549,68 @@ export const DashboardPage: React.FC = () => {
           </Link>
         </div>
       )}
+
+      {/* Student Dashboard: Saved Colleges, Saved Courses & Saved Comparisons */}
+      {roleSlug === 'student' && (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="bg-white p-5 rounded-2xl border border-surface-200 shadow-xs space-y-2">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-bold text-surface-900">Saved Colleges</h3>
+              <Link to="/colleges" className="text-xs font-semibold text-brandBlue hover:underline">
+                Browse →
+              </Link>
+            </div>
+            <p className="text-xs text-surface-500">
+              {(() => {
+                try {
+                  const items = JSON.parse(localStorage.getItem('vats_saved_colleges') || '[]');
+                  return items.length > 0 ? `${items.length} college(s) saved` : 'No saved colleges yet.';
+                } catch {
+                  return 'No saved colleges yet.';
+                }
+              })()}
+            </p>
+          </div>
+
+          <div className="bg-white p-5 rounded-2xl border border-surface-200 shadow-xs space-y-2">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-bold text-surface-900">Saved Courses</h3>
+              <Link to="/courses" className="text-xs font-semibold text-brandBlue hover:underline">
+                Browse →
+              </Link>
+            </div>
+            <p className="text-xs text-surface-500">
+              {(() => {
+                try {
+                  const items = JSON.parse(localStorage.getItem('vats_saved_courses') || '[]');
+                  return items.length > 0 ? `${items.length} course(s) saved` : 'No saved courses yet.';
+                } catch {
+                  return 'No saved courses yet.';
+                }
+              })()}
+            </p>
+          </div>
+
+          <div className="bg-white p-5 rounded-2xl border border-surface-200 shadow-xs space-y-2">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-bold text-surface-900">Saved Comparisons</h3>
+              <Link to="/compare" className="text-xs font-semibold text-brandBlue hover:underline">
+                Compare →
+              </Link>
+            </div>
+            <p className="text-xs text-surface-500">
+              {(() => {
+                try {
+                  const items = JSON.parse(localStorage.getItem('vats_saved_comparisons') || '[]');
+                  return items.length > 0 ? `${items.length} comparison(s) saved` : 'No saved comparisons yet.';
+                } catch {
+                  return 'No saved comparisons yet.';
+                }
+              })()}
+            </p>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
