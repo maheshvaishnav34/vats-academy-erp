@@ -168,15 +168,23 @@ export const IntegrationSettingsPage: React.FC = () => {
   };
 
   const handleSendTestEmail = async () => {
+    if (!testEmailAddr || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(testEmailAddr.trim())) {
+      toast.error('Please enter a valid recipient email address');
+      return;
+    }
     setIsSendingEmail(true);
     setEmailResult(null);
     try {
       const res = await integrationsApi.testEmail({
-        email: testEmailAddr,
+        email: testEmailAddr.trim(),
         subject: testEmailSubj,
       });
       setEmailResult(res);
-      toast.success('SMTP test email dispatched successfully!');
+      if (status?.smtp?.mode !== 'LIVE' || res?.mode === 'SIMULATION') {
+        toast.info('Simulation Mode: SMTP credentials not configured, so no real email was sent.');
+      } else {
+        toast.success('SMTP test email dispatched successfully!');
+      }
     } catch (err: any) {
       const msg = extractApiError(err);
       toast.error(`SMTP test failed: ${msg}`);
