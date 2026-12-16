@@ -139,6 +139,11 @@ export const IntegrationSettingsPage: React.FC = () => {
   }, []);
 
   const handleSendTestWhatsApp = async () => {
+    const cleaned = testPhone.replace(/\D/g, '');
+    if (cleaned.length < 10) {
+      toast.error('Please enter a valid 10-digit WhatsApp number (with country code, e.g. 919876543210)');
+      return;
+    }
     setIsSendingWa(true);
     setWaResult(null);
     try {
@@ -148,7 +153,11 @@ export const IntegrationSettingsPage: React.FC = () => {
         templateName: testWaTemplate || undefined,
       });
       setWaResult(res);
-      toast.success('WhatsApp test message dispatched successfully!');
+      if (status?.whatsapp?.mode !== 'LIVE' || res?.mode === 'SIMULATION') {
+        toast.info('Simulation Mode: Meta WhatsApp credentials not configured, so no real WhatsApp message was sent.');
+      } else {
+        toast.success('WhatsApp test message dispatched successfully!');
+      }
     } catch (err: any) {
       const msg = extractApiError(err);
       toast.error(`WhatsApp test failed: ${msg}`);
