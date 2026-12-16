@@ -221,6 +221,20 @@ export const BranchesPage: React.FC = () => {
       ),
     },
     {
+      header: 'Institution',
+      cell: (row) => {
+        let name = 'Vats Academy';
+        try {
+          const raw = localStorage.getItem(`vats_institution_settings_${row.id}`) || localStorage.getItem('vats_institution_settings');
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed?.institutionName) name = parsed.institutionName;
+          }
+        } catch {}
+        return <span className="text-xs font-semibold text-brandBlue">{name}</span>;
+      },
+    },
+    {
       header: 'Branch Name',
       accessorKey: 'name',
       cell: (row) => (
@@ -238,6 +252,20 @@ export const BranchesPage: React.FC = () => {
       ),
     },
     {
+      header: 'Institution',
+      cell: (row) => {
+        let name = 'Vats Academy';
+        try {
+          const raw = localStorage.getItem(`vats_institution_settings_${row.id}`) || localStorage.getItem('vats_institution_settings');
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed?.institutionName) name = parsed.institutionName;
+          }
+        } catch {}
+        return <span className="text-xs font-semibold text-brandBlue">{name}</span>;
+      },
+    },
+    {
       header: 'Location',
       cell: (row) => (
         <div className="flex items-center gap-1.5 text-xs text-surface-700">
@@ -245,6 +273,20 @@ export const BranchesPage: React.FC = () => {
           <span>{row.city ? `${row.city}, ${row.state || 'India'}` : 'Headquarters'}</span>
         </div>
       ),
+    },
+    {
+      header: 'Institution',
+      cell: (row) => {
+        let name = 'Vats Academy';
+        try {
+          const raw = localStorage.getItem(`vats_institution_settings_${row.id}`) || localStorage.getItem('vats_institution_settings');
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed?.institutionName) name = parsed.institutionName;
+          }
+        } catch {}
+        return <span className="text-xs font-semibold text-brandBlue">{name}</span>;
+      },
     },
     {
       header: 'Branch Manager',
@@ -264,6 +306,20 @@ export const BranchesPage: React.FC = () => {
       ),
     },
     {
+      header: 'Institution',
+      cell: (row) => {
+        let name = 'Vats Academy';
+        try {
+          const raw = localStorage.getItem(`vats_institution_settings_${row.id}`) || localStorage.getItem('vats_institution_settings');
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed?.institutionName) name = parsed.institutionName;
+          }
+        } catch {}
+        return <span className="text-xs font-semibold text-brandBlue">{name}</span>;
+      },
+    },
+    {
       header: 'Students',
       cell: (row) => (
         <span className="font-bold text-xs text-brandBlue px-2 py-0.5 bg-surface-100 rounded-md">
@@ -272,12 +328,40 @@ export const BranchesPage: React.FC = () => {
       ),
     },
     {
+      header: 'Institution',
+      cell: (row) => {
+        let name = 'Vats Academy';
+        try {
+          const raw = localStorage.getItem(`vats_institution_settings_${row.id}`) || localStorage.getItem('vats_institution_settings');
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed?.institutionName) name = parsed.institutionName;
+          }
+        } catch {}
+        return <span className="text-xs font-semibold text-brandBlue">{name}</span>;
+      },
+    },
+    {
       header: 'Leads',
       cell: (row) => (
         <span className="font-bold text-xs text-amber-700 px-2 py-0.5 bg-amber-50 rounded-md">
           {row._count?.leads ?? 0} In Funnel
         </span>
       ),
+    },
+    {
+      header: 'Institution',
+      cell: (row) => {
+        let name = 'Vats Academy';
+        try {
+          const raw = localStorage.getItem(`vats_institution_settings_${row.id}`) || localStorage.getItem('vats_institution_settings');
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed?.institutionName) name = parsed.institutionName;
+          }
+        } catch {}
+        return <span className="text-xs font-semibold text-brandBlue">{name}</span>;
+      },
     },
     {
       header: 'Status',
@@ -290,6 +374,20 @@ export const BranchesPage: React.FC = () => {
           <StatusBadge status={row.isActive ? 'ACTIVE' : 'INACTIVE'} />
         </button>
       ),
+    },
+    {
+      header: 'Institution',
+      cell: (row) => {
+        let name = 'Vats Academy';
+        try {
+          const raw = localStorage.getItem(`vats_institution_settings_${row.id}`) || localStorage.getItem('vats_institution_settings');
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed?.institutionName) name = parsed.institutionName;
+          }
+        } catch {}
+        return <span className="text-xs font-semibold text-brandBlue">{name}</span>;
+      },
     },
     {
       header: 'Actions',
