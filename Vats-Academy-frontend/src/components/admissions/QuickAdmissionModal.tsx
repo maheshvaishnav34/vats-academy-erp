@@ -161,6 +161,13 @@ export const QuickAdmissionModal: React.FC = () => {
             limit: 10,
           });
         }
+        // Fallback 3: any fee structure for this course regardless of active/session
+        if (res.items.length === 0) {
+          res = await feesApi.getStructures({
+            courseId: formData.courseId,
+            limit: 10,
+          });
+        }
         setFeeStructures(res.items);
         if (res.items.length > 0) {
           setFormData((prev) => ({ ...prev, feeStructureId: res.items[0].id }));
@@ -554,9 +561,16 @@ export const QuickAdmissionModal: React.FC = () => {
               </div>
             ) : (
               <p className="text-xs text-surface-400 italic">
-                {formData.courseId
-                  ? 'No fee structure found for this course & session combination.'
-                  : 'Select a course to view applicable fee schedule and total payable.'}
+                {formData.courseId ? (
+                  <>
+                    No fee structure found for this course &amp; session combination.{' '}
+                    <a href="/fees/structures" className="text-brandBlue font-semibold underline not-italic">
+                      + Create Fee Structure
+                    </a>
+                  </>
+                ) : (
+                  'Select a course to view applicable fee schedule and total payable.'
+                )}
               </p>
             )}
           </div>
