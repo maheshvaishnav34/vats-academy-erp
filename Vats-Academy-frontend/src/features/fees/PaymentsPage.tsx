@@ -73,6 +73,8 @@ export const PaymentsPage: React.FC = () => {
   const [instrumentDate, setInstrumentDate] = useState<string>('');
   const [upiProvider, setUpiProvider] = useState<string>('GPay');
   const [triggerNotifications, setTriggerNotifications] = useState(true);
+  const [ledgerModeFilter, setLedgerModeFilter] = useState<string>('ALL');
+  const [ledgerStatusFilter, setLedgerStatusFilter] = useState<string>('ALL');
 
   const { register: regVerify, handleSubmit: handleVerifySubmit } = useForm<{
     status: 'SUCCESS' | 'FAILED';
@@ -696,21 +698,77 @@ export const PaymentsPage: React.FC = () => {
       )}
 
       {/* ─── TAB 2: TRANSACTION LEDGER ─── */}
-      {activeTab === 'LEDGER' && (
-        <div className="space-y-4">
-          <DataTable
-            columns={columns}
-            data={payments}
-            pagination={pagination}
-            isLoading={isLoading}
-            onPageChange={(p) => fetchPayments(p, search)}
-            onSearchChange={(q) => {
-              setSearch(q);
-              fetchPayments(1, q);
-            }}
-          />
-        </div>
-      )}
+      {activeTab === 'LEDGER' && (() => {
+        const filteredPayments = payments.filter((p: any) => {
+          const modeOk = ledgerModeFilter === 'ALL' || (p.method || '').toUpperCase() === ledgerModeFilter;
+          const statusOk = ledgerStatusFilter === 'ALL' || (p.status || '').toUpperCase() === ledgerStatusFilter;
+          return modeOk && statusOk;
+        });
+        const confirmedTotal = filteredPayments
+          .filter((p: any) => p.status === 'SUCCESS')
+          .reduce((sum: number, p: any) => sum + Number(p.amount || 0), 0);
+        const pendingTotal = filteredPayments
+          .filter((p: any) => p.status === 'PENDING')
+          .reduce((sum: number, p: any) => sum + Number(p.amount || 0), 0);
+
+        return (
+          <div className="space-y-4">
+            {/* Financial Reconciliation Summary */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Confirmed Collection</p>
+                <p className="text-lg font-black text-emerald-900 mt-0.5">{formatCurrency(confirmedTotal)}</p>
+              </div>
+              <div className="bg-amber-50 border border-amber-200 rounded-xl p-3">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-amber-700">Pending (Cheque / Bank)</p>
+                <p className="text-lg font-black text-amber-900 mt-0.5">{formatCurrency(pendingTotal)}</p>
+              </div>
+              <div className="bg-surface-50 border border-surface-200 rounded-xl p-3">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-surface-600">Filtered Transactions</p>
+                <p className="text-lg font-black text-surface-900 mt-0.5">{filteredPayments.length}</p>
+              </div>
+            </div>
+
+            {/* Ledger Filters */}
+            <div className="flex flex-wrap items-center gap-3 bg-white p-3 rounded-xl border border-surface-200">
+              <select
+                value={ledgerModeFilter}
+                onChange={(e) => setLedgerModeFilter(e.target.value)}
+                className="px-3 py-1.5 text-xs bg-surface-50 border border-surface-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brandBlue"
+              >
+                <option value="ALL">All Payment Modes</option>
+                <option value="UPI">UPI / QR</option>
+                <option value="CASH">Cash</option>
+                <option value="BANK_TRANSFER">Bank / NEFT</option>
+                <option value="CHEQUE">Cheque</option>
+                <option value="CARD">Debit / Credit Card</option>
+              </select>
+              <select
+                value={ledgerStatusFilter}
+                onChange={(e) => setLedgerStatusFilter(e.target.value)}
+                className="px-3 py-1.5 text-xs bg-surface-50 border border-surface-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brandBlue"
+              >
+                <option value="ALL">All Statuses</option>
+                <option value="SUCCESS">Success (Confirmed)</option>
+                <option value="PENDING">Pending</option>
+                <option value="FAILED">Failed / Bounced</option>
+              </select>
+            </div>
+
+            <DataTable
+              columns={columns}
+              data={filteredPayments}
+              pagination={pagination}
+              isLoading={isLoading}
+              onPageChange={(p) => fetchPayments(p, search)}
+              onSearchChange={(q) => {
+                setSearch(q);
+                fetchPayments(1, q);
+              }}
+            />
+          </div>
+        );
+      })()}
 
       {/* Receipt Generated Success Modal */}
       {posSuccessReceipt && (
