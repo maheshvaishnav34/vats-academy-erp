@@ -439,17 +439,31 @@ export const FeeAllocationsPage: React.FC = () => {
               <span className="col-span-2 text-right">Paid</span>
               <span className="col-span-2 text-center">Status</span>
             </div>
-            {(installmentsTarget?.installments || []).map((inst, i) => (
-              <div key={inst.id || i} className="px-3 py-2 grid grid-cols-12 items-center text-xs">
-                <span className="col-span-2 font-mono font-bold text-surface-700">#{inst.installmentNumber || i + 1}</span>
-                <span className="col-span-3 text-surface-600">{formatDate(inst.dueDate)}</span>
-                <span className="col-span-3 text-right font-mono font-bold text-surface-900">{formatCurrency(inst.amount)}</span>
-                <span className="col-span-2 text-right font-mono text-emerald-700">{formatCurrency(inst.paidAmount)}</span>
-                <span className="col-span-2 text-center">
-                  <StatusBadge status={inst.status} />
-                </span>
-              </div>
-            ))}
+            {(installmentsTarget?.installments || []).map((inst, i) => {
+              const isOverdue = inst.dueDate && new Date(inst.dueDate) < new Date() && inst.status !== 'PAID';
+              return (
+                <div key={inst.id || i} className={`px-3 py-2 grid grid-cols-12 items-center text-xs ${isOverdue ? 'bg-rose-50/50' : ''}`}>
+                  <span className="col-span-2 font-mono font-bold text-surface-700">#{inst.installmentNumber || i + 1}</span>
+                  <span className={`col-span-3 ${isOverdue ? 'text-rose-600 font-semibold' : 'text-surface-600'}`}>
+                    {formatDate(inst.dueDate)} {isOverdue && '(Overdue)'}
+                  </span>
+                  <span className="col-span-3 text-right font-mono font-bold text-surface-900">{formatCurrency(inst.amount)}</span>
+                  <span className="col-span-2 text-right font-mono text-emerald-700">{formatCurrency(inst.paidAmount)}</span>
+                  <span className="col-span-2 text-center">
+                    <StatusBadge status={isOverdue ? 'OVERDUE' : inst.status} />
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="flex justify-end pt-2">
+            <a
+              href="/fees/payments"
+              className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg transition-colors"
+            >
+              Collect Installment in POS
+            </a>
           </div>
         </div>
       </Modal>
