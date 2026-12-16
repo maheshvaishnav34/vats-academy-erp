@@ -280,6 +280,16 @@ export const CoursesPage: React.FC = () => {
             />
           </div>
 
+          <label className="inline-flex items-center gap-2 cursor-pointer text-xs font-semibold text-surface-700">
+            <input
+              type="checkbox"
+              defaultChecked={true}
+              {...register('isActive')}
+              className="w-4 h-4 rounded border-surface-300 text-brandBlue focus:ring-brandBlue"
+            />
+            <span>Set as Active Course</span>
+          </label>
+
           <div className="pt-4 flex justify-end gap-2">
             <button
               type="button"
