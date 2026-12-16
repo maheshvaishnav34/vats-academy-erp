@@ -129,17 +129,36 @@ export const PaymentsPage: React.FC = () => {
     setPosSearchTerm(`${student.firstName} ${student.lastName} (${student.studentCode})`);
     setPosError(null);
     try {
-      const ledger = await feesApi.getStudentLedger(student.id);
-      setStudentLedger(ledger);
-      // Pre-fill remaining amount if dues exist
-      if (ledger && ledger.totalBalance > 0) {
-        setCollectAmount(String(ledger.totalBalance));
+      const ledger: any = await feesApi.getStudentLedger(student.id);
+      const hasLedgerTotals =
+        (ledger?.totalBalance ?? ledger?.summary?.balanceDue ?? ledger?.totalAllocated ?? ledger?.summary?.totalPayable ?? 0) > 0;
+      if (hasLedgerTotals) {
+        setStudentLedger(ledger);
+        const bal = ledger?.totalBalance ?? ledger?.summary?.balanceDue ?? 0;
+        setCollectAmount(bal > 0 ? String(bal) : '5000');
       } else {
-        setCollectAmount('5000');
+        // Fallback: aggregate directly from student fee allocations
+        const allocRes = await feesApi.getAllocations({ studentId: student.id, limit: 20 } as any);
+        const items = allocRes?.items || [];
+        const totalAllocated = items.reduce((s: number, a: any) => s + Number(a.netAmount ?? a.totalAmount ?? 0), 0);
+        const totalPaid = items.reduce((s: number, a: any) => s + Number(a.paidAmount ?? 0), 0);
+        const totalBalance = items.reduce((s: number, a: any) => s + Number(a.balanceAmount ?? Math.max(0, Number(a.netAmount ?? a.totalAmount ?? 0) - Number(a.paidAmount ?? 0))), 0);
+        setStudentLedger({ totalAllocated, totalPaid, totalBalance });
+        setCollectAmount(totalBalance > 0 ? String(totalBalance) : '5000');
       }
     } catch (err) {
-      console.warn('Ledger load error, using base allocation:', err);
-      setStudentLedger(null);
+      console.warn('Ledger load error, trying allocations fallback:', err);
+      try {
+        const allocRes = await feesApi.getAllocations({ studentId: student.id, limit: 20 } as any);
+        const items = allocRes?.items || [];
+        const totalAllocated = items.reduce((s: number, a: any) => s + Number(a.netAmount ?? a.totalAmount ?? 0), 0);
+        const totalPaid = items.reduce((s: number, a: any) => s + Number(a.paidAmount ?? 0), 0);
+        const totalBalance = items.reduce((s: number, a: any) => s + Number(a.balanceAmount ?? Math.max(0, Number(a.netAmount ?? a.totalAmount ?? 0) - Number(a.paidAmount ?? 0))), 0);
+        setStudentLedger({ totalAllocated, totalPaid, totalBalance });
+        setCollectAmount(totalBalance > 0 ? String(totalBalance) : '5000');
+      } catch {
+        setStudentLedger(null);
+      }
     }
   };
 
