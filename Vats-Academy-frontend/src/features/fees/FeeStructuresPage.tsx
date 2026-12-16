@@ -163,16 +163,24 @@ export const FeeStructuresPage: React.FC = () => {
         periodicity: item.periodicity || 'ANNUAL',
       }));
 
-      await feesApi.createStructure({
+      const payload = {
         name: data.name.trim(),
         code: data.code?.trim() || `${data.name.replace(/[^a-zA-Z0-9]/g, '_').toUpperCase().slice(0, 20)}_${Date.now().toString().slice(-4)}`,
         courseId: data.courseId || courses[0]?.id,
         academicSessionId: data.academicSessionId || sessions[0]?.id,
         items: formattedItems,
-      } as any);
+      } as any;
 
-      toast.success('Fee structure created successfully');
+      if (editingStructure) {
+        await feesApi.updateStructure(editingStructure.id, payload);
+        toast.success('Fee structure updated successfully');
+      } else {
+        await feesApi.createStructure(payload);
+        toast.success('Fee structure created successfully');
+      }
+
       setIsStructModalOpen(false);
+      setEditingStructure(null);
       resetStruct();
       fetchStructures(1);
     } catch (err) {

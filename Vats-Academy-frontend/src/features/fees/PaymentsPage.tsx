@@ -69,6 +69,9 @@ export const PaymentsPage: React.FC = () => {
   const [txId, setTxId] = useState<string>('');
   const [remarks, setRemarks] = useState<string>('');
   const [collectedBy, setCollectedBy] = useState<string>(user?.firstName ? `${user.firstName} ${user.lastName || ''}` : 'Admin Staff');
+  const [bankName, setBankName] = useState<string>('');
+  const [instrumentDate, setInstrumentDate] = useState<string>('');
+  const [upiProvider, setUpiProvider] = useState<string>('GPay');
   const [triggerNotifications, setTriggerNotifications] = useState(true);
 
   const { register: regVerify, handleSubmit: handleVerifySubmit } = useForm<{
@@ -563,6 +566,52 @@ export const PaymentsPage: React.FC = () => {
                     />
                   </div>
                 </div>
+
+                {/* Dynamic Mode-Specific Fields */}
+                {paymentMode === 'UPI' && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-semibold text-surface-700 mb-1">UPI App / Provider</label>
+                      <select
+                        value={upiProvider}
+                        onChange={(e) => setUpiProvider(e.target.value)}
+                        className="w-full px-3 py-2 text-xs bg-surface-50 border border-surface-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brandBlue focus:bg-white"
+                      >
+                        <option value="GPay">Google Pay (GPay)</option>
+                        <option value="PhonePe">PhonePe</option>
+                        <option value="Paytm">Paytm</option>
+                        <option value="BHIM">BHIM UPI</option>
+                        <option value="Other">Other UPI</option>
+                      </select>
+                    </div>
+                  </div>
+                )}
+
+                {(paymentMode === 'CHEQUE' || paymentMode === 'BANK_TRANSFER') && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-semibold text-surface-700 mb-1">Bank Name</label>
+                      <input
+                        type="text"
+                        placeholder="e.g. HDFC Bank / SBI"
+                        value={bankName}
+                        onChange={(e) => setBankName(e.target.value)}
+                        className="w-full px-3 py-2 text-xs bg-surface-50 border border-surface-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brandBlue focus:bg-white"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-surface-700 mb-1">
+                        {paymentMode === 'CHEQUE' ? 'Cheque Date' : 'Transfer Date'}
+                      </label>
+                      <input
+                        type="date"
+                        value={instrumentDate}
+                        onChange={(e) => setInstrumentDate(e.target.value)}
+                        className="w-full px-3 py-2 text-xs bg-surface-50 border border-surface-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brandBlue focus:bg-white"
+                      />
+                    </div>
+                  </div>
+                )}
 
                 {/* Remarks */}
                 <div>
