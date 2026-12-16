@@ -282,6 +282,11 @@ export const OfficialFeeReceiptModal: React.FC<OfficialFeeReceiptModalProps> = (
               <div className="mt-0.5 text-[10px] font-medium text-slate-700">
                 Date &nbsp;: &nbsp;<span className="font-bold text-slate-900">{receiptDateFormatted}</span>
               </div>
+              {paymentMethod === 'CHEQUE' && (payment?.status === 'PENDING' || fullReceipt?.status === 'PENDING') && (
+                <div className="mt-1 px-2 py-0.5 bg-amber-100 text-amber-800 border border-amber-300 rounded text-[9px] font-bold uppercase tracking-wider">
+                  Provisional (Subject to Cheque Clearance)
+                </div>
+              )}
             </div>
           </div>
 
