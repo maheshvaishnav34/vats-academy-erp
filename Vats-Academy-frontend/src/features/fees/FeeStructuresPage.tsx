@@ -168,6 +168,7 @@ export const FeeStructuresPage: React.FC = () => {
         code: data.code?.trim() || `${data.name.replace(/[^a-zA-Z0-9]/g, '_').toUpperCase().slice(0, 20)}_${Date.now().toString().slice(-4)}`,
         courseId: data.courseId || courses[0]?.id,
         academicSessionId: data.academicSessionId || sessions[0]?.id,
+        isActive: data.isActive !== undefined ? Boolean(data.isActive) : true,
         items: formattedItems,
       } as any;
 
@@ -543,6 +544,16 @@ export const FeeStructuresPage: React.FC = () => {
               className="w-full px-3 py-2 text-sm bg-surface-50 border border-surface-200 rounded-xl focus:ring-2 focus:ring-brandBlue focus:outline-none"
             />
           </div>
+
+          <label className="flex items-center gap-2 text-xs font-semibold text-surface-700 cursor-pointer">
+            <input
+              type="checkbox"
+              defaultChecked={editingStructure ? editingStructure.isActive : true}
+              {...regStruct('isActive' as any)}
+              className="rounded border-surface-300 text-brandBlue focus:ring-brandBlue"
+            />
+            <span>Active Fee Structure (Available for Admissions)</span>
+          </label>
 
           <div className="pt-4 flex justify-end gap-2">
             <button

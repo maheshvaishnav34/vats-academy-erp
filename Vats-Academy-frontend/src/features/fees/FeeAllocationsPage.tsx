@@ -28,6 +28,7 @@ export const FeeAllocationsPage: React.FC = () => {
     hasPrevPage: false,
   });
   const [isLoading, setIsLoading] = useState(false);
+  const [statusFilter, setStatusFilter] = useState<string>('ALL');
 
   // Modals
   const [isAllocateOpen, setIsAllocateOpen] = useState(false);
@@ -258,9 +259,23 @@ export const FeeAllocationsPage: React.FC = () => {
         </button>
       </div>
 
+      <div className="flex items-center gap-2 bg-white p-2.5 rounded-xl border border-surface-200 w-fit">
+        <span className="text-xs font-semibold text-surface-600">Account Status:</span>
+        <select
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value)}
+          className="px-2.5 py-1 text-xs bg-surface-50 border border-surface-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brandBlue"
+        >
+          <option value="ALL">All Accounts</option>
+          <option value="PAID">Paid</option>
+          <option value="PARTIAL">Partially Paid</option>
+          <option value="UNPAID">Unpaid</option>
+        </select>
+      </div>
+
       <DataTable
         columns={columns}
-        data={allocations}
+        data={allocations.filter((a: any) => statusFilter === 'ALL' || (a.status || '').toUpperCase() === statusFilter)}
         pagination={pagination}
         isLoading={isLoading}
         onPageChange={(p) => fetchAllocations(p)}
