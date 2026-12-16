@@ -40,6 +40,7 @@ export const QuickAdmissionModal: React.FC = () => {
   const [feeStructures, setFeeStructures] = useState<FeeStructure[]>([]);
 
   // Selected Form State
+  const [installmentPlan, setInstallmentPlan] = useState<'FULL' | '2_INST' | '3_INST' | '6_MONTHLY'>('FULL');
   const [formData, setFormData] = useState({
     username: '',
     firstName: '',
@@ -497,6 +498,30 @@ export const QuickAdmissionModal: React.FC = () => {
                         <span className="font-semibold text-surface-800">{formatCurrency(item.amount)}</span>
                       </div>
                     ))}
+                  </div>
+                )}
+
+                {selectedStructure && (
+                  <div className="pt-2 border-t border-surface-200/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span className="text-[11px] font-semibold text-surface-600">Installment Plan:</span>
+                      <select
+                        value={installmentPlan}
+                        onChange={(e) => setInstallmentPlan(e.target.value as any)}
+                        className="px-2 py-1 text-[11px] bg-white border border-surface-200 rounded-md text-surface-800"
+                      >
+                        <option value="FULL">Full Payment (1x)</option>
+                        <option value="2_INST">2 Installments</option>
+                        <option value="3_INST">3 Installments</option>
+                        <option value="6_MONTHLY">6 Monthly Installments</option>
+                      </select>
+                    </div>
+                    <span className="text-[11px] font-bold text-brandBlue">
+                      {installmentPlan === 'FULL' && `1 × ${formatCurrency(selectedStructure.totalAmount)}`}
+                      {installmentPlan === '2_INST' && `2 × ${formatCurrency(Math.ceil(selectedStructure.totalAmount / 2))}`}
+                      {installmentPlan === '3_INST' && `3 × ${formatCurrency(Math.ceil(selectedStructure.totalAmount / 3))}`}
+                      {installmentPlan === '6_MONTHLY' && `6 × ${formatCurrency(Math.ceil(selectedStructure.totalAmount / 6))}/mo`}
+                    </span>
                   </div>
                 )}
               </div>
