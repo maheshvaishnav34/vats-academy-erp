@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { notificationsApi } from '../../api/notifications.api';
-import { extractApiError } from '../../api/axiosInstance';
+import { apiClient, extractApiError } from '../../api/axiosInstance';
 import { toast } from '../../stores/toastStore';
 import { useBranchStore } from '../../stores/branchStore';
 import { DataTable, Column } from '../../components/common/DataTable';
@@ -189,9 +189,26 @@ export const NotificationLogsPage: React.FC = () => {
           );
         } else if (s === 'failed') {
           return (
-            <span className="px-2 py-0.5 text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200 rounded-md">
-              Failed
-            </span>
+            <div className="flex items-center gap-2">
+              <span className="px-2 py-0.5 text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200 rounded-md">
+                Failed
+              </span>
+              <button
+                type="button"
+                onClick={async () => {
+                  try {
+                    await apiClient.post(`/notifications/logs/${row.id}/retry`);
+                    toast.success('Notification queued for retry');
+                    fetchLogs();
+                  } catch {
+                    toast.error('Retry failed — check provider settings');
+                  }
+                }}
+                className="px-2 py-0.5 text-[10px] font-semibold bg-brandBlue/10 text-brandBlue hover:bg-brandBlue/20 rounded-md transition-colors cursor-pointer"
+              >
+                Retry
+              </button>
+            </div>
           );
         }
         return (
