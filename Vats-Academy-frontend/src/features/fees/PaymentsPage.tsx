@@ -72,6 +72,8 @@ export const PaymentsPage: React.FC = () => {
   const [bankName, setBankName] = useState<string>('');
   const [instrumentDate, setInstrumentDate] = useState<string>('');
   const [upiProvider, setUpiProvider] = useState<string>('GPay');
+  const [cardGateway, setCardGateway] = useState<string>('POS Terminal');
+  const [paymentDate, setPaymentDate] = useState<string>(new Date().toISOString().split('T')[0]);
   const [triggerNotifications, setTriggerNotifications] = useState(true);
   const [ledgerModeFilter, setLedgerModeFilter] = useState<string>('ALL');
   const [ledgerStatusFilter, setLedgerStatusFilter] = useState<string>('ALL');
@@ -609,6 +611,47 @@ export const PaymentsPage: React.FC = () => {
                         type="date"
                         value={instrumentDate}
                         onChange={(e) => setInstrumentDate(e.target.value)}
+                        className="w-full px-3 py-2 text-xs bg-surface-50 border border-surface-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brandBlue focus:bg-white"
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {paymentMode === 'CARD' && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-semibold text-surface-700 mb-1">Card Gateway / Terminal</label>
+                      <select
+                        value={cardGateway}
+                        onChange={(e) => setCardGateway(e.target.value)}
+                        className="w-full px-3 py-2 text-xs bg-surface-50 border border-surface-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brandBlue focus:bg-white"
+                      >
+                        <option value="POS Terminal">POS Swipe Terminal</option>
+                        <option value="Razorpay">Razorpay Gateway</option>
+                        <option value="PayU">PayU Gateway</option>
+                        <option value="HDFC">HDFC Card Gateway</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-surface-700 mb-1">Payment Date</label>
+                      <input
+                        type="date"
+                        value={paymentDate}
+                        onChange={(e) => setPaymentDate(e.target.value)}
+                        className="w-full px-3 py-2 text-xs bg-surface-50 border border-surface-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brandBlue focus:bg-white"
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {paymentMode === 'CASH' && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-semibold text-surface-700 mb-1">Payment Date</label>
+                      <input
+                        type="date"
+                        value={paymentDate}
+                        onChange={(e) => setPaymentDate(e.target.value)}
                         className="w-full px-3 py-2 text-xs bg-surface-50 border border-surface-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brandBlue focus:bg-white"
                       />
                     </div>
