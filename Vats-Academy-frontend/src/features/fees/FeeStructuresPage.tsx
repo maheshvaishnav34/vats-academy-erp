@@ -168,7 +168,8 @@ export const FeeStructuresPage: React.FC = () => {
         code: data.code?.trim() || `${data.name.replace(/[^a-zA-Z0-9]/g, '_').toUpperCase().slice(0, 20)}_${Date.now().toString().slice(-4)}`,
         courseId: data.courseId || courses[0]?.id,
         academicSessionId: data.academicSessionId || sessions[0]?.id,
-        isActive: data.isActive !== undefined ? Boolean(data.isActive) : true,
+        version: Number((data as any).version) || 1,
+        isActive: (data as any).isActive !== undefined ? Boolean((data as any).isActive) : true,
         items: formattedItems,
       } as any;
 
@@ -452,6 +453,18 @@ export const FeeStructuresPage: React.FC = () => {
                 </option>
               ))}
             </select>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-surface-700 mb-1">Fee Version</label>
+            <input
+              type="number"
+              min={1}
+              defaultValue={editingStructure?.version || 1}
+              {...regStruct('version' as any)}
+              placeholder="e.g. 1"
+              className="w-full px-3 py-2 text-sm bg-surface-50 border border-surface-200 rounded-xl focus:ring-2 focus:ring-brandBlue focus:outline-none"
+            />
           </div>
 
           {/* Dynamic Line Items */}
