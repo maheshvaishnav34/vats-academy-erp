@@ -170,6 +170,10 @@ export const StudentRegistrationPage: React.FC = () => {
         toast.error('Valid 10-digit phone number is required');
         return;
       }
+      if (formValues.alternatePhone?.trim() && !/^\d{10}$/.test(formValues.alternatePhone.replace(/\D/g, '').slice(-10))) {
+        toast.error('Alternate Phone / WhatsApp must be a valid 10-digit number');
+        return;
+      }
       if (formValues.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formValues.email.trim())) {
         toast.error('Please enter a valid email address');
         return;
