@@ -170,6 +170,14 @@ export const StudentRegistrationPage: React.FC = () => {
         toast.error('Valid 10-digit phone number is required');
         return;
       }
+      if (formValues.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formValues.email.trim())) {
+        toast.error('Please enter a valid email address');
+        return;
+      }
+      if (!formValues.branchId) {
+        toast.error('Enrolling Branch is required');
+        return;
+      }
     }
     setCurrentStep((prev) => Math.min(prev + 1, 5));
   };
