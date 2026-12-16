@@ -47,8 +47,8 @@
     print-color-adjust: exact !important;
   }
 
-  /* Hide regular web app shell (sidebar, navbar, table, action buttons) */
-  body > * {
+  /* Hide regular web app shell only when printing an official receipt */
+  body:has(#official-fee-receipt-sheet) > * {
     visibility: hidden !important;
   }
 
