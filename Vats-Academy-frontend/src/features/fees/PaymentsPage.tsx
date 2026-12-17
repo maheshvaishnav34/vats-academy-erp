@@ -620,18 +620,20 @@ export const PaymentsPage: React.FC = () => {
 
                 {/* Transaction Ref / Cheque No & Collected By */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs font-semibold text-surface-700 mb-1">
-                      Transaction / Cheque ID {paymentMode !== 'CASH' && <span className="text-rose-500">*</span>}
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="e.g. UPI Ref / Cheque #894512"
-                      value={txId}
-                      onChange={(e) => setTxId(e.target.value)}
-                      className="w-full px-3 py-2 text-xs bg-surface-50 border border-surface-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brandBlue focus:bg-white"
-                    />
-                  </div>
+                  {paymentMode !== 'CASH' && (
+                    <div>
+                      <label className="block text-xs font-semibold text-surface-700 mb-1">
+                        Transaction / Cheque ID <span className="text-rose-500">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="e.g. UPI Ref / Cheque #894512"
+                        value={txId}
+                        onChange={(e) => setTxId(e.target.value)}
+                        className="w-full px-3 py-2 text-xs bg-surface-50 border border-surface-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brandBlue focus:bg-white"
+                      />
+                    </div>
+                  )}
 
                   <div>
                     <label className="block text-xs font-semibold text-surface-700 mb-1">Collected By</label>
