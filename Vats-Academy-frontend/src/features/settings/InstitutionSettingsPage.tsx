@@ -23,6 +23,16 @@ interface InstitutionSettings {
   signatureLabel: string;
 }
 
+const INDIAN_STATES = [
+  'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chhattisgarh', 'Goa', 'Gujarat',
+  'Haryana', 'Himachal Pradesh', 'Jharkhand', 'Karnataka', 'Kerala', 'Madhya Pradesh',
+  'Maharashtra', 'Manipur', 'Meghalaya', 'Mizoram', 'Nagaland', 'Odisha', 'Punjab',
+  'Rajasthan', 'Sikkim', 'Tamil Nadu', 'Telangana', 'Tripura', 'Uttar Pradesh',
+  'Uttarakhand', 'West Bengal', 'Andaman and Nicobar Islands', 'Chandigarh',
+  'Dadra and Nagar Haveli and Daman and Diu', 'Delhi', 'Jammu and Kashmir', 'Ladakh',
+  'Lakshadweep', 'Puducherry',
+];
+
 const DEFAULT_SETTINGS: InstitutionSettings = {
   institutionName: 'Vats Academy',
   legalName: 'Vats Academy Pvt. Ltd.',
@@ -47,6 +57,7 @@ export const InstitutionSettingsPage: React.FC = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [savedNotice, setSavedNotice] = useState(false);
+  const [lastUpdatedAt, setLastUpdatedAt] = useState<string | null>(null);
 
   useEffect(() => {
     setIsLoading(true);
@@ -72,6 +83,43 @@ export const InstitutionSettingsPage: React.FC = () => {
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    const trimmedName = form.institutionName.trim();
+    if (trimmedName.length < 2 || trimmedName.length > 150) {
+      toast.error('Institution Name must be between 2 and 150 characters');
+      return;
+    }
+    if (!form.addressLine.trim()) {
+      toast.error('Address Line is required');
+      return;
+    }
+    if (!form.city.trim()) {
+      toast.error('City is required');
+      return;
+    }
+    if (!form.state.trim()) {
+      toast.error('Please select a State');
+      return;
+    }
+    if (!/^\d{6}$/.test(form.pincode.trim())) {
+      toast.error('Enter a valid 6-digit Pincode');
+      return;
+    }
+    if (form.phone.replace(/\D/g, '').length < 10) {
+      toast.error('Enter a valid 10-digit Phone number');
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
+      toast.error('Enter a valid Email address');
+      return;
+    }
+    if (form.website.trim() && !/^https?:\/\/.+/i.test(form.website.trim())) {
+      toast.error('Website URL must start with http:// or https://');
+      return;
+    }
+    if (form.receiptTitle.trim().length < 2 || form.receiptTitle.trim().length > 100) {
+      toast.error('Receipt Title must be between 2 and 100 characters');
+      return;
+    }
     setIsSaving(true);
     setSavedNotice(false);
     try {
@@ -83,6 +131,7 @@ export const InstitutionSettingsPage: React.FC = () => {
         apiClient.put('/integrations/institution', { ...form, branchId: currentBranchId || undefined }),
       );
       if (updated) setForm({ ...DEFAULT_SETTINGS, ...updated });
+      setLastUpdatedAt(new Date().toLocaleString());
       setSavedNotice(true);
       toast.success('Institution settings saved successfully!');
       setTimeout(() => setSavedNotice(false), 3000);
@@ -279,14 +328,29 @@ export const InstitutionSettingsPage: React.FC = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-semibold text-surface-700 mb-1">Upload Academy Logo (PNG/JPG)</label>
+            <div className="flex items-center justify-between mb-1">
+              <label className="block text-xs font-semibold text-surface-700">Upload Academy Logo (PNG/JPG/WEBP, max 2MB)</label>
+              {form.logoUrl && form.logoUrl.startsWith('data:') && (
+                <button
+                  type="button"
+                  onClick={() => setForm((prev) => ({ ...prev, logoUrl: '' }))}
+                  className="text-[10px] font-semibold text-rose-600 hover:underline"
+                >
+                  Remove Logo
+                </button>
+              )}
+            </div>
             <input
               type="file"
-              accept="image/*"
+              accept="image/png,image/jpeg,image/webp"
               disabled={isLoading}
               onChange={(e) => {
                 const file = e.target.files?.[0];
                 if (!file) return;
+                if (file.size > 2 * 1024 * 1024) {
+                  toast.error('Logo file size must be 2 MB or less');
+                  return;
+                }
                 const reader = new FileReader();
                 reader.onload = () => setForm((prev) => ({ ...prev, logoUrl: String(reader.result || '') }));
                 reader.readAsDataURL(file);
@@ -295,14 +359,18 @@ export const InstitutionSettingsPage: React.FC = () => {
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-surface-700 mb-1">Upload Authorized Signature (PNG/JPG)</label>
+            <label className="block text-xs font-semibold text-surface-700 mb-1">Upload Authorized Signature (PNG/JPG/WEBP, max 2MB)</label>
             <input
               type="file"
-              accept="image/*"
+              accept="image/png,image/jpeg,image/webp"
               disabled={isLoading}
               onChange={(e) => {
                 const file = e.target.files?.[0];
                 if (!file) return;
+                if (file.size > 2 * 1024 * 1024) {
+                  toast.error('Signature file size must be 2 MB or less');
+                  return;
+                }
                 const reader = new FileReader();
                 reader.onload = () => setForm((prev) => ({ ...prev, signatureUrl: String(reader.result || '') }));
                 reader.readAsDataURL(file);
@@ -323,15 +391,33 @@ export const InstitutionSettingsPage: React.FC = () => {
           />
         </div>
 
-        <div className="flex justify-end pt-2">
-          <button
-            type="submit"
-            disabled={isSaving || isLoading}
-            className="inline-flex items-center gap-2 px-5 py-2.5 bg-brandBlue hover:bg-brandBlueHover text-white text-xs font-bold rounded-xl shadow-sm transition-colors disabled:opacity-60"
-          >
-            <Save className="w-4 h-4" />
-            <span>{isSaving ? 'Saving...' : 'Save Institution Settings'}</span>
-          </button>
+        <div className="flex items-center justify-between pt-2">
+          <span className="text-[11px] text-surface-400">
+            {lastUpdatedAt ? `Last updated: ${lastUpdatedAt}` : 'Changes apply across UI, Receipts & Reports'}
+          </span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                try {
+                  const cached = localStorage.getItem(storageKey) || localStorage.getItem('vats_institution_settings');
+                  setForm(cached ? { ...DEFAULT_SETTINGS, ...JSON.parse(cached) } : DEFAULT_SETTINGS);
+                  toast.info('Unsaved changes discarded');
+                } catch {}
+              }}
+              className="px-4 py-2.5 bg-surface-100 hover:bg-surface-200 text-surface-700 text-xs font-semibold rounded-xl transition-colors"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={isSaving || isLoading}
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-brandBlue hover:bg-brandBlueHover text-white text-xs font-bold rounded-xl shadow-sm transition-colors disabled:opacity-60"
+            >
+              <Save className="w-4 h-4" />
+              <span>{isSaving ? 'Saving...' : 'Save Institution Settings'}</span>
+            </button>
+          </div>
         </div>
       </form>
 
