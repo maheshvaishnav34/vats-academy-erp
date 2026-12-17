@@ -483,7 +483,9 @@ export const OfficialFeeReceiptModal: React.FC<OfficialFeeReceiptModalProps> = (
                   </div>
                 </div>
               </div>
-              <p className="font-semibold text-slate-800 text-[10px]">For Accounts Dept. &bull; {receiptDateFormatted}</p>
+              <p className="font-semibold text-slate-800 text-[10px]">
+                {instSettings.signatureLabel || 'For Accounts Dept.'} &bull; {receiptDateFormatted}
+              </p>
             </div>
 
             {/* Right: Remitter & Receiving Authority */}
