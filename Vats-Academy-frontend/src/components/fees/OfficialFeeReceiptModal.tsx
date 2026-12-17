@@ -450,17 +450,21 @@ export const OfficialFeeReceiptModal: React.FC<OfficialFeeReceiptModalProps> = (
             <div className="space-y-1">
               <p className="text-[10px] font-semibold text-slate-600">Approved for Payments</p>
               <div className="flex items-center gap-3">
-                {/* Signature stroke */}
-                <div className="h-8 w-20 flex items-center justify-center">
-                  <svg viewBox="0 0 100 40" className="w-full h-full text-blue-900">
-                    <path
-                      d="M 10 28 Q 25 5 45 25 T 75 10 T 95 30"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                    />
-                    <path d="M 30 35 L 75 25" stroke="currentColor" strokeWidth="1.5" />
-                  </svg>
+                {/* Signature stroke or uploaded Authorized Signature */}
+                <div className="h-8 w-24 flex items-center justify-center">
+                  {instSettings.signatureUrl && instSettings.signatureUrl.startsWith('data:') ? (
+                    <img src={instSettings.signatureUrl} alt="Authorized Signature" className="h-8 w-full object-contain" />
+                  ) : (
+                    <svg viewBox="0 0 100 40" className="w-full h-full text-blue-900">
+                      <path
+                        d="M 10 28 Q 25 5 45 25 T 75 10 T 95 30"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                      />
+                      <path d="M 30 35 L 75 25" stroke="currentColor" strokeWidth="1.5" />
+                    </svg>
+                  )}
                 </div>
 
                 {/* Circular Official Seal / Stamp */}
