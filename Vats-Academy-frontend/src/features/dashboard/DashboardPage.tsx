@@ -77,7 +77,7 @@ export const DashboardPage: React.FC = () => {
 
     Promise.all([
       fetcher,
-      feesApi.getPayments({ limit: 6 }).catch(() => ({ items: [] })),
+      feesApi.getPayments({ limit: (fromDate || toDate) ? 100 : 6 }).catch(() => ({ items: [] })),
       branchesApi.getAll({ limit: 10, isActive: true }).catch(() => ({ items: [] })),
     ])
       .then(([dashData, payData, branchData]) => {
@@ -101,7 +101,7 @@ export const DashboardPage: React.FC = () => {
             if (toDate && d && d > toDate) return false;
             return true;
           });
-          setRecentPayments(filteredPays);
+          setRecentPayments(filteredPays.slice(0, 6));
           if (fromDate || toDate) {
             const rangeCollected = filteredPays
               .filter((p: any) => ['SUCCESS', 'CONFIRMED', 'PAID'].includes((p.status || '').toUpperCase()))
