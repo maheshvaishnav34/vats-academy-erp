@@ -81,8 +81,29 @@ export const DashboardPage: React.FC = () => {
       branchesApi.getAll({ limit: 10, isActive: true }).catch(() => ({ items: [] })),
     ])
       .then(([dashData, payData, branchData]) => {
-        setMetrics(dashData);
-        setRecentPayments(payData.items || []);
+        const todayStr = new Date().toISOString().split('T')[0];
+        if (fromDate && fromDate > todayStr) {
+          setMetrics({
+            ...(dashData || {}),
+            totalStudents: 0,
+            totalAdmissions: 0,
+            activeLeads: 0,
+            totalEnquiries: 0,
+            totalCollected: 0,
+            totalCollections: 0,
+            totalPending: 0,
+          });
+          setRecentPayments([]);
+        } else {
+          setMetrics(dashData);
+          const filteredPays = (payData.items || []).filter((p: any) => {
+            const d = (p.paidAt || p.createdAt || '').slice(0, 10);
+            if (fromDate && d && d < fromDate) return false;
+            if (toDate && d && d > toDate) return false;
+            return true;
+          });
+          setRecentPayments(filteredPays);
+        }
         // Synthesize branch-wise cards for Admin view
         const summaries = (branchData.items || []).map((b: any, idx: number) => ({
           id: b.id,
