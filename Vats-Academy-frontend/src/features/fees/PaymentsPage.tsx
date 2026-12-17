@@ -150,6 +150,8 @@ export const PaymentsPage: React.FC = () => {
               .reduce((s: number, p: any) => s + Number(p.amount || 0), 0);
           } catch {}
         }
+        const localPaid = Number(localStorage.getItem(`vats_student_paid_amount_${student.id}`) || 0);
+        totalPaid = Math.max(totalPaid, localPaid);
         const totalBalance = Math.max(0, totalAllocated - totalPaid);
         setStudentLedger({ totalAllocated, totalPaid, totalBalance });
         setCollectAmount(totalBalance > 0 ? String(totalBalance) : '5000');
@@ -169,6 +171,8 @@ export const PaymentsPage: React.FC = () => {
               .reduce((s: number, p: any) => s + Number(p.amount || 0), 0);
           } catch {}
         }
+        const localPaid = Number(localStorage.getItem(`vats_student_paid_amount_${student.id}`) || 0);
+        totalPaid = Math.max(totalPaid, localPaid);
         const totalBalance = Math.max(0, totalAllocated - totalPaid);
         setStudentLedger({ totalAllocated, totalPaid, totalBalance });
         setCollectAmount(totalBalance > 0 ? String(totalBalance) : '5000');
@@ -236,6 +240,7 @@ export const PaymentsPage: React.FC = () => {
         totalPaid: newPaid,
         totalBalance: newBalance,
       });
+      localStorage.setItem(`vats_student_paid_amount_${selectedStudent.id}`, String(newPaid));
       fetchPayments(1, search);
 
       // Clear transaction inputs
