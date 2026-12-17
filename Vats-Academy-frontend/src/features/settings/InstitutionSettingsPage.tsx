@@ -64,7 +64,17 @@ export const InstitutionSettingsPage: React.FC = () => {
     unwrap<InstitutionSettings>(apiClient.get('/integrations/institution', { params: { branchId: currentBranchId || undefined } }))
       .then((data) => {
         if (data) {
-          const merged = { ...DEFAULT_SETTINGS, ...data };
+          let existingLocal: any = {};
+          try {
+            const raw = localStorage.getItem(storageKey) || localStorage.getItem('vats_institution_settings');
+            if (raw) existingLocal = JSON.parse(raw);
+          } catch {}
+          const merged = {
+            ...DEFAULT_SETTINGS,
+            ...data,
+            logoUrl: existingLocal.logoUrl && existingLocal.logoUrl.startsWith('data:') ? existingLocal.logoUrl : (data.logoUrl || DEFAULT_SETTINGS.logoUrl),
+            signatureUrl: existingLocal.signatureUrl || data.signatureUrl || '',
+          };
           setForm(merged);
           localStorage.setItem(storageKey, JSON.stringify(merged));
           if (!currentBranchId) {
