@@ -127,28 +127,38 @@ export const DashboardPage: React.FC = () => {
             setMetrics(dashData);
           }
         }
-        Promise.all(
-          (branchData.items || []).map((b: any) =>
-            reportsApi
-              .getDashboardStats({ branchId: b.id })
-              .then((st: any) => ({
-                id: b.id,
-                name: b.name,
-                code: b.code,
-                admissions: st?.totalAdmissions ?? b._count?.students ?? b.studentsCount ?? 0,
-                collections: Number(st?.totalCollections ?? st?.todayCollections ?? 0),
-                pending: Number(st?.totalPending ?? 0),
-              }))
-              .catch(() => ({
-                id: b.id,
-                name: b.name,
-                code: b.code,
-                admissions: b._count?.students ?? b.studentsCount ?? 0,
-                collections: 0,
-                pending: 0,
-              })),
-          ),
-        ).then(setBranchSummaries);
+        Promise.all([
+          feesApi.getPayments({ limit: 200 }).catch(() => ({ items: [] })),
+          feesApi.getAllocations({ limit: 200 }).catch(() => ({ items: [] })),
+        ]).then(([allPaysRes, allAllocsRes]) => {
+          const allPays = allPaysRes?.items || [];
+          const allAllocs = allAllocsRes?.items || [];
+          const summaries = (branchData.items || []).map((b: any) => {
+            const branchCollected = allPays
+              .filter(
+                (p: any) =>
+                  (p.branchId === b.id || p.student?.branchId === b.id) &&
+                  ['SUCCESS', 'CONFIRMED', 'PAID'].includes((p.status || '').toUpperCase()),
+              )
+              .reduce((s: number, p: any) => s + Number(p.amount || 0), 0);
+            const branchPending = allAllocs
+              .filter((a: any) => a.branchId === b.id || a.student?.branchId === b.id)
+              .reduce(
+                (s: number, a: any) =>
+                  s + Number(a.balanceAmount ?? Math.max(0, Number(a.netAmount ?? a.totalAmount ?? 0) - Number(a.paidAmount ?? 0))),
+                0,
+              );
+            return {
+              id: b.id,
+              name: b.name,
+              code: b.code,
+              admissions: b._count?.students ?? b.studentsCount ?? 0,
+              collections: branchCollected,
+              pending: branchPending,
+            };
+          });
+          setBranchSummaries(summaries);
+        });
       })
       .catch((err) => {
         console.error('Failed to load dashboard:', err);
