@@ -127,15 +127,28 @@ export const DashboardPage: React.FC = () => {
             setMetrics(dashData);
           }
         }
-        const summaries = (branchData.items || []).map((b: any) => ({
-          id: b.id,
-          name: b.name,
-          code: b.code,
-          admissions: b._count?.students ?? b.studentsCount ?? 0,
-          collections: Number(b.totalCollections ?? b.collections ?? 0),
-          pending: Number(b.totalPending ?? b.pending ?? 0),
-        }));
-        setBranchSummaries(summaries);
+        Promise.all(
+          (branchData.items || []).map((b: any) =>
+            reportsApi
+              .getDashboardStats({ branchId: b.id })
+              .then((st: any) => ({
+                id: b.id,
+                name: b.name,
+                code: b.code,
+                admissions: st?.totalAdmissions ?? b._count?.students ?? b.studentsCount ?? 0,
+                collections: Number(st?.totalCollections ?? st?.todayCollections ?? 0),
+                pending: Number(st?.totalPending ?? 0),
+              }))
+              .catch(() => ({
+                id: b.id,
+                name: b.name,
+                code: b.code,
+                admissions: b._count?.students ?? b.studentsCount ?? 0,
+                collections: 0,
+                pending: 0,
+              })),
+          ),
+        ).then(setBranchSummaries);
       })
       .catch((err) => {
         console.error('Failed to load dashboard:', err);
