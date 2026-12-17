@@ -624,9 +624,11 @@ export const PaymentsPage: React.FC = () => {
                       </label>
                       <input
                         type="text"
-                        placeholder="e.g. UPI Ref / Cheque #894512"
+                        inputMode="numeric"
+                        maxLength={12}
+                        placeholder="12-digit numeric Transaction / Cheque ID"
                         value={txId}
-                        onChange={(e) => setTxId(e.target.value)}
+                        onChange={(e) => setTxId(e.target.value.replace(/\D/g, '').slice(0, 12))}
                         className="w-full px-3 py-2 text-xs bg-surface-50 border border-surface-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brandBlue focus:bg-white"
                       />
                     </div>
