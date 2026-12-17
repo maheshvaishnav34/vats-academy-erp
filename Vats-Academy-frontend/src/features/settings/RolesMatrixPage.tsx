@@ -504,27 +504,36 @@ export const RolesMatrixPage: React.FC = () => {
                           {perm.module} &bull; {perm.action}
                         </span>
                       </div>
-                      {selectedRole && selectedRole.slug !== 'super_admin' && (
-                        <button
-                          type="button"
-                          onClick={async () => {
-                            const updated = rolePermissions.filter((p) => p.id !== perm.id);
-                            try {
-                              await apiClient.put(`/roles/${selectedRole.id}/permissions`, {
-                                permissionIds: updated.map((p) => p.id),
-                              });
-                              setRolePermissions(updated);
-                              toast.success(`Permission ${perm.slug || perm.module} set to No`);
-                            } catch (err) {
-                              toast.error(extractApiError(err));
-                            }
-                          }}
-                          className="px-2 py-0.5 text-[10px] font-bold rounded bg-emerald-100 text-emerald-700 hover:bg-rose-100 hover:text-rose-700 transition-colors cursor-pointer shrink-0"
-                          title="Click to toggle Yes / No"
-                        >
-                          Yes
-                        </button>
-                      )}
+                      {selectedRole && selectedRole.slug !== 'super_admin' && (() => {
+                        const isAssigned = rolePermissions.some((p) => p.id === perm.id);
+                        return (
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              const updated = isAssigned
+                                ? rolePermissions.filter((p) => p.id !== perm.id)
+                                : [...rolePermissions, perm];
+                              try {
+                                await apiClient.put(`/roles/${selectedRole.id}/permissions`, {
+                                  permissionIds: updated.map((p) => p.id),
+                                });
+                                setRolePermissions(updated);
+                                toast.success(`Permission ${perm.slug || perm.module} set to ${isAssigned ? 'No' : 'Yes'}`);
+                              } catch (err) {
+                                toast.error(extractApiError(err));
+                              }
+                            }}
+                            className={`px-2 py-0.5 text-[10px] font-bold rounded transition-colors cursor-pointer shrink-0 ${
+                              isAssigned
+                                ? 'bg-emerald-100 text-emerald-700 hover:bg-rose-100 hover:text-rose-700'
+                                : 'bg-rose-100 text-rose-700 hover:bg-emerald-100 hover:text-emerald-700'
+                            }`}
+                            title="Click to toggle Yes / No"
+                          >
+                            {isAssigned ? 'Yes' : 'No'}
+                          </button>
+                        );
+                      })()}
                     </div>
                   ))
                 ) : (
