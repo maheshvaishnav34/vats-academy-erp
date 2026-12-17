@@ -74,7 +74,7 @@ export const IntegrationSettingsPage: React.FC = () => {
   // Test WhatsApp State
   const [testPhone, setTestPhone] = useState('919876543210');
   const [testWaMsg, setTestWaMsg] = useState('Test notification from Vats Academy ERP Portal');
-  const [testWaTemplate, setTestWaTemplate] = useState('');
+  const [testWaTemplate, setTestWaTemplate] = useState('hello_world');
   const [isSendingWa, setIsSendingWa] = useState(false);
   const [waResult, setWaResult] = useState<any>(null);
 
