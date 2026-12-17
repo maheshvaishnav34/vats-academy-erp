@@ -118,6 +118,17 @@ export const CoursesPage: React.FC = () => {
 
   const columns: Column<Course>[] = [
     {
+      header: 'University Short Code',
+      cell: (row: any) => {
+        const univ = universities.find((u) => u.id === row.universityId);
+        return (
+          <span className="font-mono text-xs font-semibold text-surface-700">
+            {row.university?.code || univ?.code || '—'}
+          </span>
+        );
+      },
+    },
+    {
       header: 'Course Code',
       accessorKey: 'code',
       cell: (row) => <span className="font-mono font-bold text-brandBlue">{row.code}</span>,
