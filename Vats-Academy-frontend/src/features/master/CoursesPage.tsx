@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { academicsApi } from '../../api/academics.api';
-import { Course } from '../../types/models.types';
+import { Course, University } from '../../types/models.types';
 import { PaginationMeta } from '../../types/api.types';
 import { DataTable, Column } from '../../components/common/DataTable';
 import { StatusBadge } from '../../components/common/StatusBadge';
@@ -15,6 +15,7 @@ import { usePermission } from '../../hooks/usePermission';
 export const CoursesPage: React.FC = () => {
   const { can } = usePermission();
   const [courses, setCourses] = useState<Course[]>([]);
+  const [universities, setUniversities] = useState<University[]>([]);
   const [pagination, setPagination] = useState<PaginationMeta>({
     page: 1,
     limit: 10,
@@ -51,6 +52,10 @@ export const CoursesPage: React.FC = () => {
   useEffect(() => {
     fetchCourses(1, search);
   }, [search]);
+
+  useEffect(() => {
+    academicsApi.getUniversities({ limit: 100 }).then((res) => setUniversities(res.items || [])).catch(() => {});
+  }, []);
 
   const handleOpenAdd = () => {
     setEditingCourse(null);
@@ -223,6 +228,21 @@ export const CoursesPage: React.FC = () => {
             />
           </div>
 
+          <div>
+            <label className="block text-xs font-semibold text-surface-700 mb-1">University Short Code *</label>
+            <select
+              {...register('universityId' as any)}
+              className="w-full px-3 py-2 text-sm bg-surface-50 border border-surface-200 rounded-xl focus:ring-2 focus:ring-brandBlue focus:outline-none"
+            >
+              <option value="">Select University Short Code</option>
+              {universities.map((u) => (
+                <option key={u.id} value={u.id}>
+                  {u.code} — {u.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold text-surface-700 mb-1">Course Code *</label>
@@ -244,6 +264,21 @@ export const CoursesPage: React.FC = () => {
                 className="w-full px-3 py-2 text-sm bg-surface-50 border border-surface-200 rounded-xl focus:ring-2 focus:ring-brandBlue focus:outline-none"
               />
             </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-surface-700 mb-1">University Short Code *</label>
+            <select
+              {...register('universityId' as any)}
+              className="w-full px-3 py-2 text-sm bg-surface-50 border border-surface-200 rounded-xl focus:ring-2 focus:ring-brandBlue focus:outline-none"
+            >
+              <option value="">Select University Short Code</option>
+              {universities.map((u) => (
+                <option key={u.id} value={u.id}>
+                  {u.code} — {u.name}
+                </option>
+              ))}
+            </select>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
