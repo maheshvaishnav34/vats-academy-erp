@@ -60,7 +60,7 @@ class WhatsAppService {
    */
   async sendTemplate(options: SendWhatsAppTemplateOptions): Promise<WhatsAppSendResult> {
     const recipientPhone = this.formatPhoneNumber(options.to);
-    const languageCode = options.languageCode || 'en';
+    const languageCode = options.languageCode || (options.templateName === 'hello_world' ? 'en_US' : 'en');
 
     // 1. Idempotency Check
     if (options.idempotencyKey) {
