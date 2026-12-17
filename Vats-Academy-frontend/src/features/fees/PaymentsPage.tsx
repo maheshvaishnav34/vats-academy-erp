@@ -795,8 +795,8 @@ export const PaymentsPage: React.FC = () => {
                 {/* Submit Action */}
                 <button
                   type="submit"
-                  disabled={posLoading || !selectedStudent}
-                  className="w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold rounded-xl shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+                  disabled={posLoading || !selectedStudent || (studentLedger?.totalBalance ?? studentLedger?.summary?.balanceDue ?? 0) <= 0}
+                  className="w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold rounded-xl shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                 >
                   {posLoading ? (
                     <span className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
