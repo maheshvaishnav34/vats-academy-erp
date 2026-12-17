@@ -141,10 +141,16 @@ export const PaymentsPage: React.FC = () => {
         const allocRes = await feesApi.getAllocations({ studentId: student.id, limit: 20 } as any);
         const items = allocRes?.items || [];
         const totalAllocated = items.reduce((s: number, a: any) => s + Number(a.netAmount ?? a.totalAmount ?? 0), 0) || Number(localStorage.getItem(`vats_student_fee_amount_${student.id}`) || 0);
-        const totalPaid = items.reduce((s: number, a: any) => s + Number(a.paidAmount ?? 0), 0);
-        const totalBalance = items.length > 0
-          ? items.reduce((s: number, a: any) => s + Number(a.balanceAmount ?? Math.max(0, Number(a.netAmount ?? a.totalAmount ?? 0) - Number(a.paidAmount ?? 0))), 0)
-          : Math.max(0, totalAllocated - totalPaid);
+        let totalPaid = items.reduce((s: number, a: any) => s + Number(a.paidAmount ?? 0), 0);
+        if (totalPaid === 0) {
+          try {
+            const payRes = await feesApi.getPayments({ studentId: student.id, limit: 50 } as any);
+            totalPaid = (payRes?.items || [])
+              .filter((p: any) => ['SUCCESS', 'CONFIRMED', 'PAID'].includes((p.status || '').toUpperCase()))
+              .reduce((s: number, p: any) => s + Number(p.amount || 0), 0);
+          } catch {}
+        }
+        const totalBalance = Math.max(0, totalAllocated - totalPaid);
         setStudentLedger({ totalAllocated, totalPaid, totalBalance });
         setCollectAmount(totalBalance > 0 ? String(totalBalance) : '5000');
       }
@@ -154,10 +160,16 @@ export const PaymentsPage: React.FC = () => {
         const allocRes = await feesApi.getAllocations({ studentId: student.id, limit: 20 } as any);
         const items = allocRes?.items || [];
         const totalAllocated = items.reduce((s: number, a: any) => s + Number(a.netAmount ?? a.totalAmount ?? 0), 0) || Number(localStorage.getItem(`vats_student_fee_amount_${student.id}`) || 0);
-        const totalPaid = items.reduce((s: number, a: any) => s + Number(a.paidAmount ?? 0), 0);
-        const totalBalance = items.length > 0
-          ? items.reduce((s: number, a: any) => s + Number(a.balanceAmount ?? Math.max(0, Number(a.netAmount ?? a.totalAmount ?? 0) - Number(a.paidAmount ?? 0))), 0)
-          : Math.max(0, totalAllocated - totalPaid);
+        let totalPaid = items.reduce((s: number, a: any) => s + Number(a.paidAmount ?? 0), 0);
+        if (totalPaid === 0) {
+          try {
+            const payRes = await feesApi.getPayments({ studentId: student.id, limit: 50 } as any);
+            totalPaid = (payRes?.items || [])
+              .filter((p: any) => ['SUCCESS', 'CONFIRMED', 'PAID'].includes((p.status || '').toUpperCase()))
+              .reduce((s: number, p: any) => s + Number(p.amount || 0), 0);
+          } catch {}
+        }
+        const totalBalance = Math.max(0, totalAllocated - totalPaid);
         setStudentLedger({ totalAllocated, totalPaid, totalBalance });
         setCollectAmount(totalBalance > 0 ? String(totalBalance) : '5000');
       } catch {
