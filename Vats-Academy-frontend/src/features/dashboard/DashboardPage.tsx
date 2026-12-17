@@ -134,15 +134,17 @@ export const DashboardPage: React.FC = () => {
           const allPays = allPaysRes?.items || [];
           const allAllocs = allAllocsRes?.items || [];
           const summaries = (branchData.items || []).map((b: any) => {
+            const getBranchId = (item: any) =>
+              item?.branchId || item?.branch?.id || item?.student?.branchId || item?.student?.branch?.id;
             const branchCollected = allPays
               .filter(
                 (p: any) =>
-                  (p.branchId === b.id || p.student?.branchId === b.id) &&
+                  getBranchId(p) === b.id &&
                   ['SUCCESS', 'CONFIRMED', 'PAID'].includes((p.status || '').toUpperCase()),
               )
               .reduce((s: number, p: any) => s + Number(p.amount || 0), 0);
             const branchPending = allAllocs
-              .filter((a: any) => a.branchId === b.id || a.student?.branchId === b.id)
+              .filter((a: any) => getBranchId(a) === b.id)
               .reduce(
                 (s: number, a: any) =>
                   s + Number(a.balanceAmount ?? Math.max(0, Number(a.netAmount ?? a.totalAmount ?? 0) - Number(a.paidAmount ?? 0))),
