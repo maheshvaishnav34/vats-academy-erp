@@ -79,8 +79,9 @@ export const DashboardPage: React.FC = () => {
       fetcher,
       feesApi.getPayments({ limit: (fromDate || toDate) ? 100 : 6 }).catch(() => ({ items: [] })),
       branchesApi.getAll({ limit: 10, isActive: true }).catch(() => ({ items: [] })),
+      (fromDate || toDate) ? studentsApi.getAll({ limit: 200, branchId: currentBranchId || undefined } as any).catch(() => ({ items: [] })) : Promise.resolve(null),
     ])
-      .then(([dashData, payData, branchData]) => {
+      .then(([dashData, payData, branchData, studentData]) => {
         const todayStr = new Date().toISOString().split('T')[0];
         if (fromDate && fromDate > todayStr) {
           setMetrics({
@@ -106,8 +107,18 @@ export const DashboardPage: React.FC = () => {
             const rangeCollected = filteredPays
               .filter((p: any) => ['SUCCESS', 'CONFIRMED', 'PAID'].includes((p.status || '').toUpperCase()))
               .reduce((sum: number, p: any) => sum + Number(p.amount || 0), 0);
+            const filteredStudentsCount = studentData
+              ? (studentData.items || []).filter((s: any) => {
+                  const sd = (s.admissionDate || s.createdAt || '').slice(0, 10);
+                  if (fromDate && sd && sd < fromDate) return false;
+                  if (toDate && sd && sd > toDate) return false;
+                  return true;
+                }).length
+              : dashData?.totalAdmissions ?? 0;
             setMetrics({
               ...(dashData || {}),
+              totalStudents: filteredStudentsCount,
+              totalAdmissions: filteredStudentsCount,
               totalCollected: rangeCollected,
               totalCollections: rangeCollected,
             });
