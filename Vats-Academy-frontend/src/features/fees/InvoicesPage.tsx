@@ -41,8 +41,34 @@ export const InvoicesPage: React.FC = () => {
         limit: pagination.limit,
         search: query || undefined,
       });
-      setInvoices(res.items);
-      setPagination(res.pagination);
+      if (res.items && res.items.length > 0) {
+        setInvoices(res.items);
+        setPagination(res.pagination);
+      } else {
+        // Fallback: derive invoices from active student fee allocations
+        const allocRes = await feesApi.getAllocations({
+          page,
+          limit: pagination.limit,
+          search: query || undefined,
+        } as any);
+        const mapped = (allocRes.items || []).map((a: any) => ({
+          id: a.id,
+          invoiceNumber: `INV-${a.allocationCode || a.allocationNumber || a.id.slice(0, 8).toUpperCase()}`,
+          student: a.student,
+          studentId: a.studentId,
+          dueDate: a.dueDate || a.createdAt,
+          totalAmount: Number(a.netAmount ?? a.totalAmount ?? 0),
+          paidAmount: Number(a.paidAmount ?? 0),
+          status: Number(a.paidAmount ?? 0) >= Number(a.netAmount ?? a.totalAmount ?? 0) && Number(a.netAmount ?? a.totalAmount ?? 0) > 0
+            ? 'PAID'
+            : Number(a.paidAmount ?? 0) > 0
+            ? 'PARTIAL'
+            : 'ISSUED',
+          createdAt: a.createdAt,
+        }));
+        setInvoices(mapped as any);
+        setPagination(allocRes.pagination);
+      }
     } catch (err) {
       console.error(err);
     } finally {
