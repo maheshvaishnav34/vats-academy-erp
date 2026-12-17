@@ -140,7 +140,14 @@ export const InstitutionSettingsPage: React.FC = () => {
       const updated = await unwrap<InstitutionSettings>(
         apiClient.put('/integrations/institution', { ...form, branchId: currentBranchId || undefined }),
       );
-      if (updated) setForm({ ...DEFAULT_SETTINGS, ...updated });
+      if (updated) {
+        setForm((prev) => ({
+          ...DEFAULT_SETTINGS,
+          ...updated,
+          logoUrl: prev.logoUrl && prev.logoUrl.startsWith('data:') ? prev.logoUrl : (updated.logoUrl || prev.logoUrl),
+          signatureUrl: prev.signatureUrl || updated.signatureUrl || '',
+        }));
+      }
       setLastUpdatedAt(new Date().toLocaleString());
       setSavedNotice(true);
       toast.success('Institution settings saved successfully!');
