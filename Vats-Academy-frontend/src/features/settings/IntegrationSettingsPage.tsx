@@ -486,6 +486,7 @@ export const IntegrationSettingsPage: React.FC = () => {
                   className="w-full px-3 py-2 text-xs bg-surface-50 border border-surface-200 rounded-xl"
                 >
                   <option value="">Free-form Text Message</option>
+                  <option value="hello_world">hello_world (Meta Default)</option>
                   <option value="admission_confirmation">admission_confirmation</option>
                   <option value="fee_payment_receipt">fee_payment_receipt</option>
                   <option value="fee_payment_reminder">fee_payment_reminder</option>
