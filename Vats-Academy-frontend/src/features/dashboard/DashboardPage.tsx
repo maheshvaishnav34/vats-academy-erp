@@ -232,39 +232,7 @@ export const DashboardPage: React.FC = () => {
             </button>
             <button
               type="button"
-              onClick={() => {
-                const win = window.open('', '_blank', 'width=900,height=700');
-                if (!win) {
-                  window.print();
-                  return;
-                }
-                const branchLabel = currentBranchId ? (branches.find((b) => b.id === currentBranchId)?.name || 'Selected Branch') : 'All Branches (Consolidated)';
-                win.document.write(`<!DOCTYPE html>
-<html><head><title>Vats Academy - Dashboard Data Report</title>
-<style>
-  body { font-family: 'Segoe UI', Arial, sans-serif; color: #0f172a; margin: 32px; }
-  h1 { color: #0B2545; border-bottom: 2px solid #0B2545; padding-bottom: 8px; font-size: 20px; margin-bottom: 4px; }
-  .meta { color: #64748b; font-size: 12px; margin-bottom: 20px; }
-  table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
-  th, td { border: 1px solid #cbd5e1; padding: 10px 12px; text-align: left; }
-  th { background: #f1f5f9; color: #0B2545; font-weight: 700; }
-  .num { font-weight: 700; text-align: right; }
-</style></head><body>
-  <h1>Vats Academy ERP — Dashboard Data Report</h1>
-  <div class="meta">Branch: <strong>${branchLabel}</strong> &bull; Generated: ${new Date().toLocaleString()}</div>
-  <table>
-    <thead><tr><th>Metric</th><th class="num">Value</th></tr></thead>
-    <tbody>
-      <tr><td>Total Admissions</td><td class="num">${summary?.totalAdmissions ?? 0}</td></tr>
-      <tr><td>Active Enquiries</td><td class="num">${summary?.totalEnquiries ?? 0}</td></tr>
-      <tr><td>Total Collections</td><td class="num">${formatCurrency(summary?.totalCollections ?? 0)}</td></tr>
-      <tr><td>Pending Receivables</td><td class="num">${formatCurrency(summary?.totalPending ?? 0)}</td></tr>
-    </tbody>
-  </table>
-  <script>setTimeout(function() { window.focus(); window.print(); }, 250);</script>
-</body></html>`);
-                win.document.close();
-              }}
+              onClick={() => window.print()}
               className="px-3 py-1.5 bg-surface-50 hover:bg-surface-100 border border-surface-200 text-surface-700 text-xs font-semibold rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               <Download className="w-3.5 h-3.5 text-rose-600" />
@@ -544,46 +512,6 @@ export const DashboardPage: React.FC = () => {
                 </div>
               </div>
             ))}
-            <button
-              type="button"
-              onClick={() => {
-                const win = window.open('', '_blank', 'width=900,height=700');
-                if (!win) {
-                  window.print();
-                  return;
-                }
-                const branchLabel = currentBranchId ? (branches.find((b) => b.id === currentBranchId)?.name || 'Selected Branch') : 'All Branches (Consolidated)';
-                win.document.write(`<!DOCTYPE html>
-<html><head><title>Vats Academy - Dashboard Data Report</title>
-<style>
-  body { font-family: 'Segoe UI', Arial, sans-serif; color: #0f172a; margin: 32px; }
-  h1 { color: #0B2545; border-bottom: 2px solid #0B2545; padding-bottom: 8px; font-size: 20px; margin-bottom: 4px; }
-  .meta { color: #64748b; font-size: 12px; margin-bottom: 20px; }
-  table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
-  th, td { border: 1px solid #cbd5e1; padding: 10px 12px; text-align: left; }
-  th { background: #f1f5f9; color: #0B2545; font-weight: 700; }
-  .num { font-weight: 700; text-align: right; }
-</style></head><body>
-  <h1>Vats Academy ERP — Dashboard Data Report</h1>
-  <div class="meta">Branch: <strong>${branchLabel}</strong> &bull; Generated: ${new Date().toLocaleString()}</div>
-  <table>
-    <thead><tr><th>Metric</th><th class="num">Value</th></tr></thead>
-    <tbody>
-      <tr><td>Total Admissions</td><td class="num">${summary?.totalAdmissions ?? 0}</td></tr>
-      <tr><td>Active Enquiries</td><td class="num">${summary?.totalEnquiries ?? 0}</td></tr>
-      <tr><td>Total Collections</td><td class="num">${formatCurrency(summary?.totalCollections ?? 0)}</td></tr>
-      <tr><td>Pending Receivables</td><td class="num">${formatCurrency(summary?.totalPending ?? 0)}</td></tr>
-    </tbody>
-  </table>
-  <script>setTimeout(function() { window.focus(); window.print(); }, 250);</script>
-</body></html>`);
-                win.document.close();
-              }}
-              className="px-3 py-1.5 bg-surface-50 hover:bg-surface-100 border border-surface-200 text-surface-700 text-xs font-semibold rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer"
-            >
-              <Download className="w-3.5 h-3.5 text-rose-600" />
-              <span>Export PDF</span>
-            </button>
           </div>
         </div>
       )}
@@ -680,46 +608,6 @@ export const DashboardPage: React.FC = () => {
                 }
               })()}
             </p>
-            <button
-              type="button"
-              onClick={() => {
-                const win = window.open('', '_blank', 'width=900,height=700');
-                if (!win) {
-                  window.print();
-                  return;
-                }
-                const branchLabel = currentBranchId ? (branches.find((b) => b.id === currentBranchId)?.name || 'Selected Branch') : 'All Branches (Consolidated)';
-                win.document.write(`<!DOCTYPE html>
-<html><head><title>Vats Academy - Dashboard Data Report</title>
-<style>
-  body { font-family: 'Segoe UI', Arial, sans-serif; color: #0f172a; margin: 32px; }
-  h1 { color: #0B2545; border-bottom: 2px solid #0B2545; padding-bottom: 8px; font-size: 20px; margin-bottom: 4px; }
-  .meta { color: #64748b; font-size: 12px; margin-bottom: 20px; }
-  table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
-  th, td { border: 1px solid #cbd5e1; padding: 10px 12px; text-align: left; }
-  th { background: #f1f5f9; color: #0B2545; font-weight: 700; }
-  .num { font-weight: 700; text-align: right; }
-</style></head><body>
-  <h1>Vats Academy ERP — Dashboard Data Report</h1>
-  <div class="meta">Branch: <strong>${branchLabel}</strong> &bull; Generated: ${new Date().toLocaleString()}</div>
-  <table>
-    <thead><tr><th>Metric</th><th class="num">Value</th></tr></thead>
-    <tbody>
-      <tr><td>Total Admissions</td><td class="num">${summary?.totalAdmissions ?? 0}</td></tr>
-      <tr><td>Active Enquiries</td><td class="num">${summary?.totalEnquiries ?? 0}</td></tr>
-      <tr><td>Total Collections</td><td class="num">${formatCurrency(summary?.totalCollections ?? 0)}</td></tr>
-      <tr><td>Pending Receivables</td><td class="num">${formatCurrency(summary?.totalPending ?? 0)}</td></tr>
-    </tbody>
-  </table>
-  <script>setTimeout(function() { window.focus(); window.print(); }, 250);</script>
-</body></html>`);
-                win.document.close();
-              }}
-              className="px-3 py-1.5 bg-surface-50 hover:bg-surface-100 border border-surface-200 text-surface-700 text-xs font-semibold rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer"
-            >
-              <Download className="w-3.5 h-3.5 text-rose-600" />
-              <span>Export PDF</span>
-            </button>
           </div>
         </div>
       )}
