@@ -107,7 +107,9 @@ export const QuickAdmissionModal: React.FC = () => {
           } else {
             academicsApi.getCourses({ isActive: true, limit: 100 }).then((res) => {
               const all = res.items || [];
-              const filtered = all.filter((c: any) => c.universityId === formData.universityId);
+              const filtered = all.filter(
+                (c: any) => (c.universityId || localStorage.getItem(`vats_course_university_${c.id}`)) === formData.universityId,
+              );
               setCourses(filtered);
             });
           }

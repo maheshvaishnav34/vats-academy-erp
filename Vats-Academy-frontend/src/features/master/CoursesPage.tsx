@@ -92,9 +92,15 @@ export const CoursesPage: React.FC = () => {
       } catch {}
       if (editingCourse) {
         await academicsApi.updateCourse(editingCourse.id, payload);
+        if ((data as any).universityId) {
+          localStorage.setItem(`vats_course_university_${editingCourse.id}`, (data as any).universityId);
+        }
         toast.success('Course updated successfully');
       } else {
-        await academicsApi.createCourse(payload);
+        const created: any = await academicsApi.createCourse(payload);
+        if ((data as any).universityId && created?.id) {
+          localStorage.setItem(`vats_course_university_${created.id}`, (data as any).universityId);
+        }
         toast.success('Course created successfully');
       }
       setIsModalOpen(false);
@@ -120,7 +126,8 @@ export const CoursesPage: React.FC = () => {
     {
       header: 'University Short Code',
       cell: (row: any) => {
-        const univ = universities.find((u) => u.id === row.universityId);
+        const mappedUnivId = row.universityId || localStorage.getItem(`vats_course_university_${row.id}`);
+        const univ = universities.find((u) => u.id === mappedUnivId);
         return (
           <span className="font-mono text-xs font-semibold text-surface-700">
             {row.university?.code || univ?.code || '—'}
@@ -275,21 +282,6 @@ export const CoursesPage: React.FC = () => {
                 className="w-full px-3 py-2 text-sm bg-surface-50 border border-surface-200 rounded-xl focus:ring-2 focus:ring-brandBlue focus:outline-none"
               />
             </div>
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-surface-700 mb-1">University Short Code *</label>
-            <select
-              {...register('universityId' as any)}
-              className="w-full px-3 py-2 text-sm bg-surface-50 border border-surface-200 rounded-xl focus:ring-2 focus:ring-brandBlue focus:outline-none"
-            >
-              <option value="">Select University Short Code</option>
-              {universities.map((u) => (
-                <option key={u.id} value={u.id}>
-                  {u.code} — {u.name}
-                </option>
-              ))}
-            </select>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
