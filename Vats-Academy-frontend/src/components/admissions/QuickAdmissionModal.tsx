@@ -240,6 +240,7 @@ export const QuickAdmissionModal: React.FC = () => {
       // If a fee structure is selected, allocate it
       if (formData.feeStructureId && newStudent.id) {
         try {
+          localStorage.setItem(`vats_student_installment_plan_${newStudent.id}`, installmentPlan);
           await feesApi.createAllocation({
             studentId: newStudent.id,
             feeStructureId: formData.feeStructureId,

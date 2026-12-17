@@ -1361,7 +1361,22 @@ export const StudentDetailPage: React.FC = () => {
           <div className="bg-white rounded-2xl border border-surface-200 overflow-hidden shadow-2xs">
             <div className="p-5 border-b border-surface-100 flex items-center justify-between">
               <div>
-                <h3 className="text-sm font-bold text-surface-900">Official University Fee Receipts</h3>
+                <div className="flex items-center gap-2">
+                  <h3 className="text-sm font-bold text-surface-900">Official University Fee Receipts</h3>
+                  {(() => {
+                    const plan = localStorage.getItem(`vats_student_installment_plan_${student.id}`);
+                    if (!plan) return null;
+                    const label =
+                      plan === '2_INST' ? '2 Installments' :
+                      plan === '3_INST' ? '3 Installments' :
+                      plan === '6_MONTHLY' ? '6 Monthly Installments' : 'Full Payment (1x)';
+                    return (
+                      <span className="px-2 py-0.5 text-[10px] font-bold bg-blue-50 text-brandBlue border border-blue-200 rounded-md">
+                        Plan: {label}
+                      </span>
+                    );
+                  })()}
+                </div>
                 <p className="text-xs text-surface-500">Archive of issued payments with university seal and authorization signatures</p>
               </div>
               <Link
