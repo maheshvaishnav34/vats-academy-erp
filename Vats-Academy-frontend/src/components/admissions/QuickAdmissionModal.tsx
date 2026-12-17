@@ -205,6 +205,10 @@ export const QuickAdmissionModal: React.FC = () => {
       setErrorMessage('Valid 10-digit mobile number is required.');
       return;
     }
+    if (!formData.universityId) {
+      setErrorMessage('Please select an Affiliated University.');
+      return;
+    }
     if (!formData.courseId) {
       setErrorMessage(null);
       setCourseError('Please select a course from the academic hierarchy.');
