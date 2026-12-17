@@ -15,8 +15,22 @@ export const NotificationsDrawer: React.FC = () => {
   const fetchNotifications = async () => {
     setIsLoading(true);
     try {
-      const res = await notificationsApi.getInbox({ limit: 30 });
-      setNotifications(res.items);
+      const [inboxRes, logsRes] = await Promise.all([
+        notificationsApi.getInbox({ limit: 20 }),
+        notificationsApi.getLogs({ limit: 15 }).catch(() => ({ items: [] })),
+      ]);
+      const inboxItems = inboxRes.items || [];
+      const logItems = (logsRes.items || []).map((log: any) => ({
+        id: `log-${log.id}`,
+        title: log.subject || log.templateName || log.eventKey || 'ERP Notification',
+        message: `${log.channel || 'System'} → ${log.recipientPhone || log.recipientEmail || 'Student'} (${log.status || 'Dispatched'})`,
+        isRead: true,
+        createdAt: log.dispatchedAt || log.createdAt,
+      }));
+      const merged = [...inboxItems, ...logItems].sort(
+        (a: any, b: any) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+      );
+      setNotifications(merged as any);
     } catch (err) {
       console.error('Failed to load notifications:', err);
     } finally {
