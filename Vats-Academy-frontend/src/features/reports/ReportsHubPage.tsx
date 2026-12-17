@@ -568,7 +568,7 @@ export const ReportsHubPage: React.FC = () => {
   th, td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; }
   th { background: #f1f5f9; color: #0B2545; font-weight: 700; }
 </style></head><body>
-  <h1>Vats Academy ERP — Enterprise Report (${activeTab})</h1>
+  <h1>Vats Academy ERP — Enterprise Report</h1>
   <div class="meta">Generated: ${new Date().toLocaleString()}</div>
   ${tableHtml}
   <script>setTimeout(function() { window.focus(); window.print(); }, 250);</script>

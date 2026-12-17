@@ -17,6 +17,7 @@ interface InstitutionSettings {
   email: string;
   website: string;
   logoUrl: string;
+  signatureUrl?: string;
   receiptTitle: string;
   receiptTerms: string;
   signatureLabel: string;
@@ -276,6 +277,41 @@ export const InstitutionSettingsPage: React.FC = () => {
           </div>
         </div>
 
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-xs font-semibold text-surface-700 mb-1">Upload Academy Logo (PNG/JPG)</label>
+            <input
+              type="file"
+              accept="image/*"
+              disabled={isLoading}
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = () => setForm((prev) => ({ ...prev, logoUrl: String(reader.result || '') }));
+                reader.readAsDataURL(file);
+              }}
+              className="w-full text-xs text-surface-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-brandBlue/10 file:text-brandBlue hover:file:bg-brandBlue/20"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-surface-700 mb-1">Upload Authorized Signature (PNG/JPG)</label>
+            <input
+              type="file"
+              accept="image/*"
+              disabled={isLoading}
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = () => setForm((prev) => ({ ...prev, signatureUrl: String(reader.result || '') }));
+                reader.readAsDataURL(file);
+              }}
+              className="w-full text-xs text-surface-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-brandBlue/10 file:text-brandBlue hover:file:bg-brandBlue/20"
+            />
+          </div>
+        </div>
+
         <div>
           <label className="block text-xs font-semibold text-surface-700 mb-1">Receipt Terms</label>
           <textarea
@@ -298,6 +334,37 @@ export const InstitutionSettingsPage: React.FC = () => {
           </button>
         </div>
       </form>
+
+      {/* Live Mini Receipt Preview */}
+      <div className="bg-white rounded-2xl border border-surface-200 shadow-xs p-5 space-y-3">
+        <div className="flex items-center justify-between border-b border-surface-200 pb-3">
+          <div className="flex items-center gap-3">
+            {form.logoUrl && form.logoUrl.startsWith('data:') && (
+              <img src={form.logoUrl} alt="Logo" className="h-10 w-10 object-contain rounded border border-surface-200" />
+            )}
+            <div>
+              <h3 className="text-sm font-black text-[#0B2545]">{form.institutionName || 'Vats Academy'}</h3>
+              <p className="text-[11px] text-surface-500">{form.tagline || 'Empowering The Students'}</p>
+              <p className="text-[10px] text-surface-400">{form.addressLine} &bull; {form.phone}</p>
+            </div>
+          </div>
+          <div className="text-right">
+            <span className="px-2.5 py-1 bg-[#0B2545] text-white text-[10px] font-bold rounded uppercase">
+              {form.receiptTitle || 'Fee Receipt'}
+            </span>
+            <p className="text-[10px] text-surface-400 mt-1">Live Receipt Preview</p>
+          </div>
+        </div>
+        <div className="flex items-end justify-between pt-2 text-[11px] text-surface-500">
+          <pre className="font-sans whitespace-pre-wrap text-[10px] text-surface-500">{form.receiptTerms}</pre>
+          <div className="text-right shrink-0">
+            {form.signatureUrl && (
+              <img src={form.signatureUrl} alt="Signature" className="h-8 ml-auto object-contain mb-1" />
+            )}
+            <p className="font-semibold text-surface-700 border-t border-surface-300 pt-1">{form.signatureLabel || 'Authorized Signatory'}</p>
+          </div>
+        </div>
+      </div>
 
       <div className="bg-amber-50/70 border border-amber-200 rounded-2xl p-5 space-y-3 text-xs text-amber-900">
         <h3 className="font-bold text-sm">Step-by-Step Setup &amp; Recommended Import Order</h3>
