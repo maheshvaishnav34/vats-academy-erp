@@ -256,8 +256,8 @@ export const OfficialFeeReceiptModal: React.FC<OfficialFeeReceiptModalProps> = (
             {/* Left: Logo & Institutional Identity */}
             <div className="flex items-center gap-3">
               <img
-                src="/vats-logo.png"
-                alt="Vats Academy"
+                src={instSettings.logoUrl && instSettings.logoUrl.startsWith('data:') ? instSettings.logoUrl : '/vats-logo.png'}
+                alt={instSettings.institutionName || 'Vats Academy'}
                 className="h-9 w-auto object-contain flex-shrink-0"
               />
               <div>
@@ -265,10 +265,10 @@ export const OfficialFeeReceiptModal: React.FC<OfficialFeeReceiptModalProps> = (
                   {institutionTitle}
                 </h1>
                 <p className="text-[11px] text-slate-600 font-medium">
-                  {branch?.address || 'Connaught Place, Central HQ, New Delhi – 110001'}
+                  {instSettings.addressLine || branch?.address || 'Connaught Place, Central HQ, New Delhi – 110001'}
                 </p>
                 <p className="text-[10px] text-slate-500 font-medium">
-                  UGC & DEB Recognized Higher Education Network &bull; NAAC Accredited
+                  {instSettings.tagline || 'UGC & DEB Recognized Higher Education Network • NAAC Accredited'}
                 </p>
               </div>
             </div>
