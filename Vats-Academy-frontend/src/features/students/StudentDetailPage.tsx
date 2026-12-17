@@ -1412,13 +1412,61 @@ export const StudentDetailPage: React.FC = () => {
                 </div>
                 <p className="text-xs text-surface-500">Archive of issued payments with university seal and authorization signatures</p>
               </div>
-              <Link
-                to={`/fees/payments?studentId=${student.id}`}
-                className="px-3.5 py-1.5 bg-brandBlue hover:bg-brandBlueHover text-white text-xs font-bold rounded-xl shadow-xs transition-colors flex items-center gap-1.5"
-              >
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    let inst: any = {};
+                    try {
+                      const raw = (student.branchId && localStorage.getItem(`vats_institution_settings_${student.branchId}`)) || localStorage.getItem('vats_institution_settings');
+                      if (raw) inst = JSON.parse(raw);
+                    } catch {}
+                    const instName = inst.institutionName || 'Vats Academy';
+                    const logo = inst.logoUrl && inst.logoUrl.startsWith('data:') ? `<img src="${inst.logoUrl}" style="height:28px;object-fit:contain;" />` : '';
+                    const sig = inst.signatureUrl && inst.signatureUrl.startsWith('data:') ? `<img src="${inst.signatureUrl}" style="height:24px;object-fit:contain;" />` : '';
+                    const win = window.open('', '_blank', 'width=480,height=360');
+                    if (!win) return;
+                    win.document.write(`<!DOCTYPE html><html><head><title>Student ID Card - ${student.studentCode}</title>
+<style>
+  body { font-family: 'Segoe UI', Arial, sans-serif; display:flex; justify-content:center; align-items:center; min-height:100vh; margin:0; background:#f8fafc; }
+  .card { width:340px; border:2px solid #0B2545; border-radius:12px; overflow:hidden; background:#fff; box-shadow:0 4px 12px rgba(0,0,0,0.08); }
+  .hdr { background:#0B2545; color:#fff; padding:10px 14px; display:flex; align-items:center; gap:10px; }
+  .hdr h2 { margin:0; font-size:14px; font-weight:800; }
+  .hdr p { margin:0; font-size:9px; opacity:0.85; }
+  .body { padding:14px; font-size:11px; color:#1e293b; }
+  .name { font-size:15px; font-weight:800; color:#0B2545; margin-bottom:2px; }
+  .code { display:inline-block; background:#e0f2fe; color:#0369a1; font-weight:700; font-size:10px; padding:2px 8px; border-radius:4px; margin-bottom:10px; }
+  .row { display:flex; justify-content:space-between; margin-bottom:4px; border-bottom:1px dashed #e2e8f0; padding-bottom:3px; }
+  .lbl { color:#64748b; font-weight:600; }
+  .ftr { background:#f1f5f9; padding:8px 14px; display:flex; justify-content:space-between; align-items:flex-end; font-size:9px; color:#475569; }
+</style></head><body>
+  <div class="card">
+    <div class="hdr">${logo}<div><h2>${instName}</h2><p>${inst.tagline || 'Student Identity Card'}</p></div></div>
+    <div class="body">
+      <div class="name">${student.firstName} ${student.lastName || ''}</div>
+      <div class="code">${student.studentCode}</div>
+      <div class="row"><span class="lbl">Course</span><span>${student.course?.name || '—'}</span></div>
+      <div class="row"><span class="lbl">Branch</span><span>${student.branch?.name || '—'}</span></div>
+      <div class="row"><span class="lbl">Mobile</span><span>${student.phone || '—'}</span></div>
+    </div>
+    <div class="ftr"><span>${inst.phone || ''}</span><div style="text-align:right">${sig}<div>${inst.signatureLabel || 'Authorized Signatory'}</div></div></div>
+  </div>
+  <script>setTimeout(function(){ window.focus(); window.print(); }, 250);</script>
+</body></html>`);
+                    win.document.close();
+                  }}
+                  className="px-3.5 py-1.5 bg-surface-100 hover:bg-surface-200 text-surface-800 text-xs font-bold rounded-xl transition-colors cursor-pointer"
+                >
+                  Print ID Card
+                </button>
+                <Link
+                  to={`/fees/payments?studentId=${student.id}`}
+                  className="px-3.5 py-1.5 bg-brandBlue hover:bg-brandBlueHover text-white text-xs font-bold rounded-xl shadow-xs transition-colors flex items-center gap-1.5"
+                >
                 <CreditCard className="w-3.5 h-3.5" />
                 <span>Collect POS Payment</span>
               </Link>
+              </div>
             </div>
 
             {studentReceipts.length === 0 ? (
