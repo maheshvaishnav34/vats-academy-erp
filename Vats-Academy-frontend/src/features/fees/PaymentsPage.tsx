@@ -226,8 +226,7 @@ export const PaymentsPage: React.FC = () => {
       toast.success('Payment recorded and official receipt generated!');
 
       // Refresh ledger and payments list immediately
-      const updatedLedger = await feesApi.getStudentLedger(selectedStudent.id);
-      setStudentLedger(updatedLedger);
+      await handleSelectStudent(selectedStudent);
       fetchPayments(1, search);
 
       // Clear transaction inputs
