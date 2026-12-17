@@ -558,17 +558,31 @@ export const ReportsHubPage: React.FC = () => {
                 return;
               }
               const tableHtml = tableEl ? tableEl.outerHTML : '<p>No report rows to export.</p>';
+              let inst: any = {};
+              try {
+                const raw = localStorage.getItem('vats_institution_settings');
+                if (raw) inst = JSON.parse(raw);
+              } catch {}
+              const instName = inst.institutionName || 'Vats Academy ERP';
+              const instTag = inst.tagline || '';
+              const instAddr = [inst.addressLine, inst.city, inst.state, inst.pincode].filter(Boolean).join(', ');
+              const instContact = [inst.phone, inst.email].filter(Boolean).join(' • ');
+              const logoHtml = inst.logoUrl && inst.logoUrl.startsWith('data:')
+                ? `<img src="${inst.logoUrl}" style="height:40px;object-fit:contain;margin-right:12px;" />`
+                : '';
               win.document.write(`<!DOCTYPE html>
-<html><head><title>Vats Academy - Reports Export</title>
+<html><head><title>${instName} - Reports Export</title>
 <style>
   body { font-family: 'Segoe UI', Arial, sans-serif; color: #0f172a; margin: 28px; }
-  h1 { color: #0B2545; border-bottom: 2px solid #0B2545; padding-bottom: 6px; font-size: 18px; margin-bottom: 4px; }
-  .meta { color: #64748b; font-size: 11px; margin-bottom: 16px; }
+  .hdr { display: flex; align-items: center; border-bottom: 2px solid #0B2545; padding-bottom: 10px; margin-bottom: 12px; }
+  h1 { color: #0B2545; font-size: 18px; margin: 0; }
+  .sub { color: #475569; font-size: 11px; margin: 2px 0 0; }
+  .meta { color: #64748b; font-size: 11px; margin-bottom: 14px; }
   table { width: 100%; border-collapse: collapse; font-size: 12px; }
   th, td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; }
   th { background: #f1f5f9; color: #0B2545; font-weight: 700; }
 </style></head><body>
-  <h1>Vats Academy ERP — Enterprise Report</h1>
+  <div class="hdr">${logoHtml}<div><h1>${instName} — Enterprise Report</h1>${instTag ? `<p class="sub">${instTag}</p>` : ''}${instAddr ? `<p class="sub">${instAddr}${instContact ? ' | ' + instContact : ''}</p>` : ''}</div></div>
   <div class="meta">Generated: ${new Date().toLocaleString()}</div>
   ${tableHtml}
   <script>setTimeout(function() { window.focus(); window.print(); }, 250);</script>

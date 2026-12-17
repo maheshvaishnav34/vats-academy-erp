@@ -191,17 +191,29 @@ export const DashboardPage: React.FC = () => {
         toast.error('Please allow popups to export PDF');
         return;
       }
+      let inst: any = {};
+      try {
+        const raw = (currentBranchId && localStorage.getItem(`vats_institution_settings_${currentBranchId}`)) || localStorage.getItem('vats_institution_settings');
+        if (raw) inst = JSON.parse(raw);
+      } catch {}
+      const instName = inst.institutionName || 'Vats Academy ERP';
+      const instAddr = [inst.addressLine, inst.city, inst.state, inst.pincode].filter(Boolean).join(', ');
+      const logoHtml = inst.logoUrl && inst.logoUrl.startsWith('data:')
+        ? `<img src="${inst.logoUrl}" style="height:36px;object-fit:contain;margin-right:10px;" />`
+        : '';
       win.document.write(`<!DOCTYPE html>
-<html><head><title>Vats Academy - Financial Report</title>
+<html><head><title>${instName} - Financial Report</title>
 <style>
   body { font-family: 'Segoe UI', Arial, sans-serif; color: #0f172a; margin: 28px; }
-  h1 { color: #0B2545; border-bottom: 2px solid #0B2545; padding-bottom: 6px; font-size: 18px; margin-bottom: 4px; }
-  .meta { color: #64748b; font-size: 11px; margin-bottom: 16px; }
+  .hdr { display: flex; align-items: center; border-bottom: 2px solid #0B2545; padding-bottom: 8px; margin-bottom: 10px; }
+  h1 { color: #0B2545; font-size: 18px; margin: 0; }
+  .sub { color: #475569; font-size: 11px; margin: 2px 0 0; }
+  .meta { color: #64748b; font-size: 11px; margin-bottom: 14px; }
   table { width: 100%; border-collapse: collapse; font-size: 11px; }
   th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; }
   th { background: #f1f5f9; color: #0B2545; font-weight: 700; }
 </style></head><body>
-  <h1>Vats Academy ERP — Financial &amp; Dashboard Report</h1>
+  <div class="hdr">${logoHtml}<div><h1>${instName} — Financial &amp; Dashboard Report</h1>${instAddr ? `<p class="sub">${instAddr}</p>` : ''}</div></div>
   <div class="meta">Generated: ${new Date().toLocaleString()}</div>
   ${tableHtml}
   <script>setTimeout(function() { window.focus(); window.print(); }, 250);</script>
