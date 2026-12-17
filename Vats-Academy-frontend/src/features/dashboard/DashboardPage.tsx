@@ -128,8 +128,8 @@ export const DashboardPage: React.FC = () => {
           }
         }
         Promise.all([
-          feesApi.getPayments({ limit: 200 }).catch(() => ({ items: [] })),
-          feesApi.getAllocations({ limit: 200 }).catch(() => ({ items: [] })),
+          feesApi.getPayments({ limit: 100 }).catch(() => ({ items: [] })),
+          feesApi.getAllocations({ limit: 100 }).catch(() => ({ items: [] })),
         ]).then(([allPaysRes, allAllocsRes]) => {
           const allPays = allPaysRes?.items || [];
           const allAllocs = allAllocsRes?.items || [];
