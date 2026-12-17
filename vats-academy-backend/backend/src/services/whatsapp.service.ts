@@ -128,15 +128,19 @@ class WhatsAppService {
         template: {
           name: options.templateName,
           language: { code: languageCode },
-          components: [
-            {
-              type: 'body',
-              parameters: options.bodyParameters.map((p) => ({
-                type: 'text',
-                text: p,
-              })),
-            },
-          ],
+          ...(options.templateName !== 'hello_world' && options.bodyParameters.length > 0
+            ? {
+                components: [
+                  {
+                    type: 'body',
+                    parameters: options.bodyParameters.map((p) => ({
+                      type: 'text',
+                      text: p,
+                    })),
+                  },
+                ],
+              }
+            : {}),
         },
       };
 
