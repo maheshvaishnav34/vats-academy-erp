@@ -126,14 +126,13 @@ export const DashboardPage: React.FC = () => {
             setMetrics(dashData);
           }
         }
-        // Synthesize branch-wise cards for Admin view
-        const summaries = (branchData.items || []).map((b: any, idx: number) => ({
+        const summaries = (branchData.items || []).map((b: any) => ({
           id: b.id,
           name: b.name,
           code: b.code,
-          admissions: 12 + idx * 7,
-          collections: 145000 + idx * 65000,
-          pending: 35000 + idx * 12000,
+          admissions: b._count?.students ?? b.studentsCount ?? 0,
+          collections: Number(b.totalCollections ?? b.collections ?? 0),
+          pending: Number(b.totalPending ?? b.pending ?? 0),
         }));
         setBranchSummaries(summaries);
       })
