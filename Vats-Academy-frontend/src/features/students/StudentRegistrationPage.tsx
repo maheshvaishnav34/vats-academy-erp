@@ -4,8 +4,10 @@ import { useForm } from 'react-hook-form';
 import { studentsApi } from '../../api/students.api';
 import { branchesApi } from '../../api/branches.api';
 import { academicsApi } from '../../api/academics.api';
+import { feesApi } from '../../api/fees.api';
 import { Branch } from '../../types/auth.types';
-import { University, College, Course, AcademicSession, Intake } from '../../types/models.types';
+import { University, College, Course, AcademicSession, Intake, FeeStructure } from '../../types/models.types';
+import { formatCurrency } from '../../utils/formatters';
 import { useBranchStore } from '../../stores/branchStore';
 import {
   ArrowLeft,
@@ -22,6 +24,7 @@ import {
   Sparkles,
   Layers,
   Info,
+  CreditCard,
 } from 'lucide-react';
 import { toast } from '../../stores/toastStore';
 import { extractApiError } from '../../api/axiosInstance';
@@ -43,6 +46,9 @@ export const StudentRegistrationPage: React.FC = () => {
   const [intakes, setIntakes] = useState<Intake[]>([]);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [feeStructures, setFeeStructures] = useState<FeeStructure[]>([]);
+  const [selectedStructure, setSelectedStructure] = useState<FeeStructure | null>(null);
+  const [installmentPlan, setInstallmentPlan] = useState<'FULL' | '2_INST' | '3_INST' | '6_MONTHLY'>('FULL');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const { register, handleSubmit, watch, setValue, formState: { errors } } = useForm({
@@ -154,6 +160,51 @@ export const StudentRegistrationPage: React.FC = () => {
     { id: 4, title: 'Past Academics', icon: GraduationCap },
     { id: 5, title: 'Review & Submit', icon: FileCheck },
   ];
+
+  // Load Applicable Fee Structures when Course, Session, or Branch changes
+  useEffect(() => {
+    if (!formValues.courseId) {
+      setFeeStructures([]);
+      setSelectedStructure(null);
+      return;
+    }
+    const fetchStructures = async () => {
+      try {
+        let res = await feesApi.getStructures({
+          courseId: formValues.courseId,
+          academicSessionId: formValues.academicSessionId || undefined,
+          branchId: formValues.branchId || undefined,
+          limit: 10,
+        } as any);
+        if (res.items.length === 0 && formValues.branchId) {
+          res = await feesApi.getStructures({
+            courseId: formValues.courseId,
+            academicSessionId: formValues.academicSessionId || undefined,
+            limit: 10,
+          });
+        }
+        if (res.items.length === 0 && formValues.academicSessionId) {
+          res = await feesApi.getStructures({
+            courseId: formValues.courseId,
+            isActive: true,
+            limit: 10,
+          });
+        }
+        if (res.items.length === 0) {
+          res = await feesApi.getStructures({
+            courseId: formValues.courseId,
+            limit: 10,
+          });
+        }
+        setFeeStructures(res.items);
+        setSelectedStructure(res.items.length > 0 ? res.items[0] : null);
+      } catch {
+        setFeeStructures([]);
+        setSelectedStructure(null);
+      }
+    };
+    fetchStructures();
+  }, [formValues.courseId, formValues.academicSessionId, formValues.branchId]);
 
   const handleNext = () => {
     // Validate Step 1 before proceeding
@@ -657,6 +708,82 @@ export const StudentRegistrationPage: React.FC = () => {
                   ))}
                 </select>
               </div>
+            </div>
+
+            {/* Applicable Fee Structure & Installment Plan Preview */}
+            <div className="bg-surface-50 border border-surface-200/80 rounded-xl p-4 mt-4">
+              <div className="flex items-center justify-between mb-2">
+                <h4 className="text-xs font-bold text-surface-800 flex items-center gap-1.5">
+                  <CreditCard className="w-4 h-4 text-brandBlue" />
+                  <span>Applicable Fee Structure Preview</span>
+                </h4>
+                {selectedStructure && (
+                  <span className="text-sm font-extrabold text-emerald-600">
+                    {formatCurrency(selectedStructure.totalAmount)}
+                  </span>
+                )}
+              </div>
+              {feeStructures.length > 0 ? (
+                <div className="space-y-2">
+                  <select
+                    value={selectedStructure?.id || ''}
+                    onChange={(e) => setSelectedStructure(feeStructures.find((s) => s.id === e.target.value) || null)}
+                    className="w-full px-3 py-1.5 text-xs bg-white border border-surface-200 rounded-lg text-surface-800"
+                  >
+                    {feeStructures.map((fs) => (
+                      <option key={fs.id} value={fs.id}>
+                        {fs.name} (v{fs.version}) — {formatCurrency(fs.totalAmount)}
+                      </option>
+                    ))}
+                  </select>
+                  {selectedStructure && selectedStructure.items && selectedStructure.items.length > 0 && (
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 pt-2 border-t border-surface-200/60">
+                      {selectedStructure.items.map((item, idx) => (
+                        <div key={item.id || idx} className="bg-white px-2.5 py-1.5 rounded-md border border-surface-200/60 text-[11px]">
+                          <span className="text-surface-500 block truncate">{item.label || item.name}</span>
+                          <span className="font-semibold text-surface-800">{formatCurrency(item.amount)}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  {selectedStructure && (
+                    <div className="pt-2 border-t border-surface-200/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <span className="text-[11px] font-semibold text-surface-600">Installment Plan:</span>
+                        <select
+                          value={installmentPlan}
+                          onChange={(e) => setInstallmentPlan(e.target.value as any)}
+                          className="px-2 py-1 text-[11px] bg-white border border-surface-200 rounded-md text-surface-800"
+                        >
+                          <option value="FULL">Full Payment (1x)</option>
+                          <option value="2_INST">2 Installments</option>
+                          <option value="3_INST">3 Installments</option>
+                          <option value="6_MONTHLY">6 Monthly Installments</option>
+                        </select>
+                      </div>
+                      <span className="text-[11px] font-bold text-brandBlue">
+                        {installmentPlan === 'FULL' && `1 × ${formatCurrency(selectedStructure.totalAmount)}`}
+                        {installmentPlan === '2_INST' && `2 × ${formatCurrency(Math.ceil(selectedStructure.totalAmount / 2))}`}
+                        {installmentPlan === '3_INST' && `3 × ${formatCurrency(Math.ceil(selectedStructure.totalAmount / 3))}`}
+                        {installmentPlan === '6_MONTHLY' && `6 × ${formatCurrency(Math.ceil(selectedStructure.totalAmount / 6))}/mo`}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <p className="text-xs text-surface-400 italic">
+                  {formValues.courseId ? (
+                    <>
+                      No fee structure found for this course &amp; session combination.{' '}
+                      <a href="/fees/structures" className="text-brandBlue font-semibold underline not-italic">
+                        + Create Fee Structure
+                      </a>
+                    </>
+                  ) : (
+                    'Select a course to view applicable fee schedule and total payable.'
+                  )}
+                </p>
+              )}
             </div>
           </div>
         )}
