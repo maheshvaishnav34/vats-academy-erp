@@ -280,11 +280,10 @@ export const RolesMatrixPage: React.FC = () => {
                   if (matchedDbRole) setSelectedRole(matchedDbRole);
                   else if (pillar.slug === 'custom') setIsCreateModalOpen(true);
                 }}
-                className={`p-4 rounded-2xl border transition-all cursor-pointer relative overflow-hidden group ${
-                  isSelected
+                className={`p-4 rounded-2xl border transition-all cursor-pointer relative overflow-hidden group ${isSelected
                     ? 'border-brandBlue ring-2 ring-brandBlue/20 shadow-md bg-white'
                     : 'border-surface-200 bg-white hover:border-surface-300 hover:shadow-xs'
-                }`}
+                  }`}
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3">
@@ -340,11 +339,10 @@ export const RolesMatrixPage: React.FC = () => {
                 <button
                   key={r.id}
                   onClick={() => setSelectedRole(r)}
-                  className={`w-full flex items-center justify-between p-3 rounded-xl text-left text-xs transition-all ${
-                    isSelected
+                  className={`w-full flex items-center justify-between p-3 rounded-xl text-left text-xs transition-all ${isSelected
                       ? 'bg-slate-900 text-white shadow-xs font-semibold'
                       : 'hover:bg-surface-50 text-surface-700 border border-transparent hover:border-surface-200'
-                  }`}
+                    }`}
                 >
                   <div>
                     <span className="block font-bold">{r.name}</span>
@@ -370,11 +368,10 @@ export const RolesMatrixPage: React.FC = () => {
                           e.stopPropagation();
                           setDeleteRoleTarget(r);
                         }}
-                        className={`p-1 rounded-lg transition-colors ml-0.5 ${
-                          isSelected
+                        className={`p-1 rounded-lg transition-colors ml-0.5 ${isSelected
                             ? 'text-rose-300 hover:text-white hover:bg-rose-600/40'
                             : 'text-surface-400 hover:text-rose-600 hover:bg-rose-50'
-                        }`}
+                          }`}
                         title={`Delete ${r.name}`}
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -460,11 +457,10 @@ export const RolesMatrixPage: React.FC = () => {
                   <div className="flex items-center gap-1.5 overflow-x-auto w-full py-1">
                     <button
                       onClick={() => setSelectedModuleFilter('ALL')}
-                      className={`px-2.5 py-1 rounded-md text-[11px] font-semibold shrink-0 transition-colors ${
-                        selectedModuleFilter === 'ALL'
+                      className={`px-2.5 py-1 rounded-md text-[11px] font-semibold shrink-0 transition-colors ${selectedModuleFilter === 'ALL'
                           ? 'bg-slate-900 text-white'
                           : 'bg-surface-100 text-surface-600 hover:bg-surface-200'
-                      }`}
+                        }`}
                     >
                       All Modules
                     </button>
@@ -472,11 +468,10 @@ export const RolesMatrixPage: React.FC = () => {
                       <button
                         key={mod}
                         onClick={() => setSelectedModuleFilter(mod)}
-                        className={`px-2.5 py-1 rounded-md text-[11px] font-semibold shrink-0 transition-colors uppercase ${
-                          selectedModuleFilter === mod
+                        className={`px-2.5 py-1 rounded-md text-[11px] font-semibold shrink-0 transition-colors uppercase ${selectedModuleFilter === mod
                             ? 'bg-brandBlue text-white'
                             : 'bg-surface-100 text-surface-600 hover:bg-surface-200'
-                        }`}
+                          }`}
                       >
                         {mod}
                       </button>
@@ -523,11 +518,10 @@ export const RolesMatrixPage: React.FC = () => {
                                 toast.error(extractApiError(err));
                               }
                             }}
-                            className={`px-2 py-0.5 text-[10px] font-bold rounded transition-colors cursor-pointer shrink-0 ${
-                              isAssigned
+                            className={`px-2 py-0.5 text-[10px] font-bold rounded transition-colors cursor-pointer shrink-0 ${isAssigned
                                 ? 'bg-emerald-100 text-emerald-700 hover:bg-rose-100 hover:text-rose-700'
                                 : 'bg-rose-100 text-rose-700 hover:bg-emerald-100 hover:text-emerald-700'
-                            }`}
+                              }`}
                             title="Click to toggle Yes / No"
                           >
                             {isAssigned ? 'Yes' : 'No'}
@@ -637,9 +631,8 @@ export const RolesMatrixPage: React.FC = () => {
                 return (
                   <label
                     key={p.id}
-                    className={`flex items-center gap-2 p-2 rounded-lg cursor-pointer transition-colors text-xs border ${
-                      isChecked ? 'bg-blue-50 border-blue-200 text-blue-900' : 'bg-white border-surface-100 hover:bg-surface-100 text-surface-700'
-                    }`}
+                    className={`flex items-center gap-2 p-2 rounded-lg cursor-pointer transition-colors text-xs border ${isChecked ? 'bg-blue-50 border-blue-200 text-blue-900' : 'bg-white border-surface-100 hover:bg-surface-100 text-surface-700'
+                      }`}
                   >
                     <input
                       type="checkbox"
