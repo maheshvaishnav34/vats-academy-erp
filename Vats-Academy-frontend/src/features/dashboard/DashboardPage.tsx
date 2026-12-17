@@ -95,7 +95,6 @@ export const DashboardPage: React.FC = () => {
           });
           setRecentPayments([]);
         } else {
-          setMetrics(dashData);
           const filteredPays = (payData.items || []).filter((p: any) => {
             const d = (p.paidAt || p.createdAt || '').slice(0, 10);
             if (fromDate && d && d < fromDate) return false;
@@ -103,6 +102,18 @@ export const DashboardPage: React.FC = () => {
             return true;
           });
           setRecentPayments(filteredPays);
+          if (fromDate || toDate) {
+            const rangeCollected = filteredPays
+              .filter((p: any) => ['SUCCESS', 'CONFIRMED', 'PAID'].includes((p.status || '').toUpperCase()))
+              .reduce((sum: number, p: any) => sum + Number(p.amount || 0), 0);
+            setMetrics({
+              ...(dashData || {}),
+              totalCollected: rangeCollected,
+              totalCollections: rangeCollected,
+            });
+          } else {
+            setMetrics(dashData);
+          }
         }
         // Synthesize branch-wise cards for Admin view
         const summaries = (branchData.items || []).map((b: any, idx: number) => ({
