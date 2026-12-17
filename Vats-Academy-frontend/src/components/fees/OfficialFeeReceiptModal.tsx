@@ -20,8 +20,12 @@ export const OfficialFeeReceiptModal: React.FC<OfficialFeeReceiptModalProps> = (
   const instSettings = (() => {
     try {
       const branchId = fullReceipt?.branch?.id || receipt?.branch?.id || receipt?.student?.branch?.id;
-      const raw = (branchId && localStorage.getItem(`vats_institution_settings_${branchId}`)) || localStorage.getItem('vats_institution_settings');
-      return raw ? JSON.parse(raw) : {};
+      const globalRaw = localStorage.getItem('vats_institution_settings');
+      const branchRaw = branchId ? localStorage.getItem(`vats_institution_settings_${branchId}`) : null;
+      return {
+        ...(globalRaw ? JSON.parse(globalRaw) : {}),
+        ...(branchRaw ? JSON.parse(branchRaw) : {}),
+      };
     } catch {
       return {};
     }
