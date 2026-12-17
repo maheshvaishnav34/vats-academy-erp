@@ -415,6 +415,20 @@ export const RolesMatrixPage: React.FC = () => {
                   {selectedRole && selectedRole.slug !== 'super_admin' && (
                     <button
                       type="button"
+                      onClick={() => {
+                        setNewRoleName(selectedRole.name);
+                        setNewRoleDesc(selectedRole.description || '');
+                        setSelectedPermIds(rolePermissions.map((p) => p.id));
+                        setIsCreateModalOpen(true);
+                      }}
+                      className="px-3 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-xs transition-all cursor-pointer"
+                    >
+                      <span>Edit Role</span>
+                    </button>
+                  )}
+                  {selectedRole && selectedRole.slug !== 'super_admin' && (
+                    <button
+                      type="button"
                       onClick={() => setDeleteRoleTarget(selectedRole)}
                       className="px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 hover:border-rose-300 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-xs transition-all cursor-pointer"
                       title={`Delete Role "${selectedRole.name}"`}
