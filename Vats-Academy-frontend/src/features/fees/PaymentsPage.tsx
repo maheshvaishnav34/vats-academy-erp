@@ -225,8 +225,17 @@ export const PaymentsPage: React.FC = () => {
       setPosSuccessReceipt(receiptData);
       toast.success('Payment recorded and official receipt generated!');
 
-      // Refresh ledger and payments list immediately
-      await handleSelectStudent(selectedStudent);
+      // Immediately update local ledger state so Balance Card reflects the payment right away
+      const prevAllocated = Number(studentLedger?.totalAllocated || studentLedger?.summary?.totalPayable || localStorage.getItem(`vats_student_fee_amount_${selectedStudent.id}`) || 0);
+      const prevPaid = Number(studentLedger?.totalPaid || studentLedger?.summary?.totalPaid || 0);
+      const newPaid = prevPaid + Number(collectAmount);
+      const newBalance = Math.max(0, prevAllocated - newPaid);
+      setStudentLedger({
+        ...(studentLedger || {}),
+        totalAllocated: prevAllocated,
+        totalPaid: newPaid,
+        totalBalance: newBalance,
+      });
       fetchPayments(1, search);
 
       // Clear transaction inputs
