@@ -108,7 +108,7 @@ export const QuickAdmissionModal: React.FC = () => {
             academicsApi.getCourses({ isActive: true, limit: 100 }).then((res) => {
               const all = res.items || [];
               const filtered = all.filter((c: any) => c.universityId === formData.universityId);
-              setCourses(filtered.length > 0 ? filtered : all);
+              setCourses(filtered);
             });
           }
         })
