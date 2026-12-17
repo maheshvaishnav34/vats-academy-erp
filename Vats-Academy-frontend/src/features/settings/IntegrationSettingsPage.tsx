@@ -144,11 +144,12 @@ export const IntegrationSettingsPage: React.FC = () => {
       toast.error('Please enter a valid 10-digit WhatsApp number (with country code, e.g. 919876543210)');
       return;
     }
+    const normalizedPhone = cleaned.length === 10 ? `91${cleaned}` : cleaned;
     setIsSendingWa(true);
     setWaResult(null);
     try {
       const res = await integrationsApi.testWhatsApp({
-        phone: testPhone,
+        phone: normalizedPhone,
         message: testWaTemplate ? undefined : testWaMsg,
         templateName: testWaTemplate || undefined,
       });
