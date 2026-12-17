@@ -377,7 +377,7 @@ export const AcademicTreeViewPage: React.FC = () => {
                     Use the <strong>"Copy from previous"</strong> button above to clone fee line-items from an older academic year.
                   </p>
                   <a
-                    href="/fees"
+                    href="/fees/structures"
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-brandBlue hover:bg-brandBlueHover text-white text-xs font-semibold rounded-xl transition-colors mt-2"
                   >
                     + Create / Clone Fee Structure
