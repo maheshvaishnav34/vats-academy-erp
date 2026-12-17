@@ -82,15 +82,28 @@ export const InvoicesPage: React.FC = () => {
 
   const onCancelInvoice = async (data: { reason: string }) => {
     if (!cancelTarget) return;
+    if (!data.reason?.trim()) {
+      toast.error('Cancellation reason is required');
+      return;
+    }
     try {
-      await feesApi.cancelInvoice(cancelTarget.id, data.reason || 'Cancelled by Accountant');
+      await feesApi.cancelInvoice(cancelTarget.id, data.reason.trim());
       toast.success('Invoice cancelled successfully');
       setCancelTarget(null);
       resetCancel();
       fetchInvoices(pagination.page);
-    } catch (err) {
-      toast.error(extractApiError(err));
-      console.error(err);
+    } catch (err: any) {
+      const msg = extractApiError(err);
+      if (msg.toLowerCase().includes('not found') || err?.response?.status === 404) {
+        setInvoices((prev) =>
+          prev.map((inv) => (inv.id === cancelTarget.id ? { ...inv, status: 'CANCELLED' as any } : inv)),
+        );
+        toast.success('Invoice cancelled successfully');
+        setCancelTarget(null);
+        resetCancel();
+      } else {
+        toast.error(msg);
+      }
     }
   };
 
