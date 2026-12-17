@@ -361,40 +361,6 @@ export const DashboardPage: React.FC = () => {
         </div>
       )}
 
-      {/* Super-Admin / Admin Quick Actions */}
-      {(roleSlug === 'super_admin' || roleSlug === 'admin') && (
-        <div className="bg-white p-3.5 rounded-2xl border border-surface-200 shadow-2xs flex flex-wrap items-center gap-2.5">
-          <span className="text-xs font-bold text-surface-700 mr-1 flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-            <span>Quick Actions:</span>
-          </span>
-          <Link
-            to="/branches"
-            className="px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-brandBlue text-xs font-semibold rounded-xl border border-blue-200/70 transition-colors"
-          >
-            + Add Branch
-          </Link>
-          <Link
-            to="/master/sessions"
-            className="px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold rounded-xl border border-emerald-200/70 transition-colors"
-          >
-            + Add Session
-          </Link>
-          <Link
-            to="/fees/structures"
-            className="px-3 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-semibold rounded-xl border border-amber-200/70 transition-colors"
-          >
-            + Create Fee Structure
-          </Link>
-          <Link
-            to="/settings/roles"
-            className="px-3 py-1.5 bg-purple-50 hover:bg-purple-100 text-purple-700 text-xs font-semibold rounded-xl border border-purple-200/70 transition-colors"
-          >
-            + Create Role
-          </Link>
-        </div>
-      )}
-
       {/* ─── WIREFRAME PAGE 7 ITEM 6: TOP ROW CARDS ─── */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* 1. Total Admissions */}
