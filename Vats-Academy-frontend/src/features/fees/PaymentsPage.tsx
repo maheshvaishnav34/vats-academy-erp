@@ -148,7 +148,7 @@ export const PaymentsPage: React.FC = () => {
             totalPaid = (payRes?.items || [])
               .filter((p: any) => ['SUCCESS', 'CONFIRMED', 'PAID'].includes((p.status || '').toUpperCase()))
               .reduce((s: number, p: any) => s + Number(p.amount || 0), 0);
-          } catch {}
+          } catch { }
         }
         const localPaid = Number(localStorage.getItem(`vats_student_paid_amount_${student.id}`) || 0);
         totalPaid = Math.max(totalPaid, localPaid);
@@ -169,7 +169,7 @@ export const PaymentsPage: React.FC = () => {
             totalPaid = (payRes?.items || [])
               .filter((p: any) => ['SUCCESS', 'CONFIRMED', 'PAID'].includes((p.status || '').toUpperCase()))
               .reduce((s: number, p: any) => s + Number(p.amount || 0), 0);
-          } catch {}
+          } catch { }
         }
         const localPaid = Number(localStorage.getItem(`vats_student_paid_amount_${student.id}`) || 0);
         totalPaid = Math.max(totalPaid, localPaid);
@@ -264,7 +264,7 @@ export const PaymentsPage: React.FC = () => {
       setVerifyTarget(null);
       fetchPayments(pagination.page);
       if (selectedStudent && selectedStudent.id === verifyTarget.studentId) {
-        feesApi.getStudentLedger(selectedStudent.id).then(setStudentLedger).catch(() => {});
+        feesApi.getStudentLedger(selectedStudent.id).then(setStudentLedger).catch(() => { });
       }
     } catch (err) {
       toast.error(extractApiError(err));
@@ -375,21 +375,19 @@ export const PaymentsPage: React.FC = () => {
         <div className="flex items-center bg-surface-100 p-1 rounded-xl border border-surface-200">
           <button
             onClick={() => setActiveTab('POS')}
-            className={`px-4 py-1.5 text-xs font-bold rounded-lg transition-all ${
-              activeTab === 'POS'
-                ? 'bg-white text-brandBlue shadow-xs'
-                : 'text-surface-600 hover:text-surface-900'
-            }`}
+            className={`px-4 py-1.5 text-xs font-bold rounded-lg transition-all ${activeTab === 'POS'
+              ? 'bg-white text-brandBlue shadow-xs'
+              : 'text-surface-600 hover:text-surface-900'
+              }`}
           >
             ⚡ Fee Collection (POS)
           </button>
           <button
             onClick={() => setActiveTab('LEDGER')}
-            className={`px-4 py-1.5 text-xs font-bold rounded-lg transition-all ${
-              activeTab === 'LEDGER'
-                ? 'bg-white text-brandBlue shadow-xs'
-                : 'text-surface-600 hover:text-surface-900'
-            }`}
+            className={`px-4 py-1.5 text-xs font-bold rounded-lg transition-all ${activeTab === 'LEDGER'
+              ? 'bg-white text-brandBlue shadow-xs'
+              : 'text-surface-600 hover:text-surface-900'
+              }`}
           >
             📋 Transaction Ledger
           </button>
@@ -606,11 +604,10 @@ export const PaymentsPage: React.FC = () => {
                         key={mode.id}
                         type="button"
                         onClick={() => setPaymentMode(mode.id)}
-                        className={`py-2 px-2.5 rounded-xl text-xs font-bold border text-center transition-all ${
-                          paymentMode === mode.id
-                            ? 'bg-brandDark text-white border-brandDark shadow-xs'
-                            : 'bg-surface-50 text-surface-700 border-surface-200 hover:bg-surface-100'
-                        }`}
+                        className={`py-2 px-2.5 rounded-xl text-xs font-bold border text-center transition-all ${paymentMode === mode.id
+                          ? 'bg-brandDark text-white border-brandDark shadow-xs'
+                          : 'bg-surface-50 text-surface-700 border-surface-200 hover:bg-surface-100'
+                          }`}
                       >
                         {mode.label}
                       </button>
