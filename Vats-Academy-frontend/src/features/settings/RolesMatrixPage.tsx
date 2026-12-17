@@ -496,7 +496,7 @@ export const RolesMatrixPage: React.FC = () => {
                       <div className="w-5 h-5 rounded-md bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
                         <Check className="w-3.5 h-3.5" />
                       </div>
-                      <div className="truncate">
+                      <div className="truncate flex-1">
                         <span className="font-mono text-surface-900 text-[11px] font-semibold block truncate">
                           {perm.slug || `${perm.module}:${perm.action}`}
                         </span>
@@ -504,6 +504,25 @@ export const RolesMatrixPage: React.FC = () => {
                           {perm.module} &bull; {perm.action}
                         </span>
                       </div>
+                      {selectedRole && selectedRole.slug !== 'super_admin' && (
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            const updated = rolePermissions.filter((p) => p.id !== perm.id);
+                            try {
+                              await rolesApi.assignPermissions(selectedRole.id, updated.map((p) => p.id));
+                              setRolePermissions(updated);
+                              toast.success(`Permission ${perm.slug || perm.module} set to No`);
+                            } catch (err) {
+                              toast.error(extractApiError(err));
+                            }
+                          }}
+                          className="px-2 py-0.5 text-[10px] font-bold rounded bg-emerald-100 text-emerald-700 hover:bg-rose-100 hover:text-rose-700 transition-colors cursor-pointer shrink-0"
+                          title="Click to toggle Yes / No"
+                        >
+                          Yes
+                        </button>
+                      )}
                     </div>
                   ))
                 ) : (
