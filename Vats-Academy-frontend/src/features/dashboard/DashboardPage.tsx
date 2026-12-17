@@ -122,6 +122,55 @@ export const DashboardPage: React.FC = () => {
     }
   };
 
+  const handleExportPdf = async () => {
+    setIsExporting(true);
+    try {
+      const blob = await reportsApi.exportFinancesCsv({
+        branchId: currentBranchId || undefined,
+        fromDate: fromDate || undefined,
+        toDate: toDate || undefined,
+      });
+      const csvText = await blob.text();
+      const rows = csvText
+        .trim()
+        .split(/\r?\n/)
+        .map((line) => line.split(',').map((cell) => cell.replace(/^"|"$/g, '').trim()));
+      const headerRow = rows[0] || [];
+      const bodyRows = rows.slice(1);
+      const tableHtml = `
+        <table>
+          <thead><tr>${headerRow.map((h) => `<th>${h}</th>`).join('')}</tr></thead>
+          <tbody>${bodyRows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody>
+        </table>
+      `;
+      const win = window.open('', '_blank', 'width=960,height=720');
+      if (!win) {
+        toast.error('Please allow popups to export PDF');
+        return;
+      }
+      win.document.write(`<!DOCTYPE html>
+<html><head><title>Vats Academy - Financial Report</title>
+<style>
+  body { font-family: 'Segoe UI', Arial, sans-serif; color: #0f172a; margin: 28px; }
+  h1 { color: #0B2545; border-bottom: 2px solid #0B2545; padding-bottom: 6px; font-size: 18px; margin-bottom: 4px; }
+  .meta { color: #64748b; font-size: 11px; margin-bottom: 16px; }
+  table { width: 100%; border-collapse: collapse; font-size: 11px; }
+  th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; }
+  th { background: #f1f5f9; color: #0B2545; font-weight: 700; }
+</style></head><body>
+  <h1>Vats Academy ERP — Financial &amp; Dashboard Report</h1>
+  <div class="meta">Generated: ${new Date().toLocaleString()}</div>
+  ${tableHtml}
+  <script>setTimeout(function() { window.focus(); window.print(); }, 250);</script>
+</body></html>`);
+      win.document.close();
+    } catch {
+      toast.error('Could not export PDF report');
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
   // Mock 30-day trend data points for chart
   const trendDays = Array.from({ length: 15 }, (_, i) => {
     const day = i * 2 + 1;
@@ -232,8 +281,9 @@ export const DashboardPage: React.FC = () => {
             </button>
             <button
               type="button"
-              onClick={() => window.print()}
-              className="px-3 py-1.5 bg-surface-50 hover:bg-surface-100 border border-surface-200 text-surface-700 text-xs font-semibold rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer"
+              onClick={handleExportPdf}
+              disabled={isExporting}
+              className="px-3 py-1.5 bg-surface-50 hover:bg-surface-100 border border-surface-200 text-surface-700 text-xs font-semibold rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
             >
               <Download className="w-3.5 h-3.5 text-rose-600" />
               <span>Export PDF</span>
