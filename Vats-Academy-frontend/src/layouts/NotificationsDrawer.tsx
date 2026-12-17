@@ -17,7 +17,9 @@ export const NotificationsDrawer: React.FC = () => {
     try {
       const [inboxRes, logsRes] = await Promise.all([
         notificationsApi.getInbox({ limit: 20 }),
-        notificationsApi.getLogs({ limit: 15 }).catch(() => ({ items: [] })),
+        (notificationsApi as any).getDispatchLogs
+          ? (notificationsApi as any).getDispatchLogs({ limit: 15 }).catch(() => ({ items: [] }))
+          : Promise.resolve({ items: [] }),
       ]);
       const inboxItems = inboxRes.items || [];
       const logItems = (logsRes.items || []).map((log: any) => ({

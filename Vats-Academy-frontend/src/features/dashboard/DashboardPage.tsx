@@ -3,6 +3,7 @@ import { useAuthStore } from '../../stores/authStore';
 import { useBranchStore } from '../../stores/branchStore';
 import { useUIStore } from '../../stores/uiStore';
 import { reportsApi } from '../../api/reports.api';
+import { studentsApi } from '../../api/students.api';
 import { feesApi } from '../../api/fees.api';
 import { branchesApi } from '../../api/branches.api';
 import { academicsApi } from '../../api/academics.api';
