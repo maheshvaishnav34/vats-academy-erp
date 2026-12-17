@@ -510,7 +510,9 @@ export const RolesMatrixPage: React.FC = () => {
                           onClick={async () => {
                             const updated = rolePermissions.filter((p) => p.id !== perm.id);
                             try {
-                              await rolesApi.assignPermissions(selectedRole.id, updated.map((p) => p.id));
+                              await apiClient.put(`/roles/${selectedRole.id}/permissions`, {
+                                permissionIds: updated.map((p) => p.id),
+                              });
                               setRolePermissions(updated);
                               toast.success(`Permission ${perm.slug || perm.module} set to No`);
                             } catch (err) {
