@@ -445,7 +445,7 @@ export const QuickAdmissionModal: React.FC = () => {
                 <label className="block text-xs font-semibold text-surface-700 mb-1">Affiliated University</label>
                 <select
                   value={formData.universityId}
-                  onChange={(e) => setFormData({ ...formData, universityId: e.target.value })}
+                  onChange={(e) => setFormData({ ...formData, universityId: e.target.value, courseId: '', feeStructureId: '' })}
                   className="w-full px-3 py-2 text-xs bg-surface-50 border border-surface-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brandBlue"
                 >
                   <option value="">Select University (Optional)</option>
