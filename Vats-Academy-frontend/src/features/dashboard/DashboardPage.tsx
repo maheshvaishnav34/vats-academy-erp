@@ -243,14 +243,28 @@ export const DashboardPage: React.FC = () => {
             <input
               type="date"
               value={fromDate}
-              onChange={(e) => setFromDate(e.target.value)}
+              onChange={(e) => {
+                const val = e.target.value;
+                if (toDate && val && val > toDate) {
+                  toast.error('From Date cannot be after To Date');
+                  return;
+                }
+                setFromDate(val);
+              }}
               title="From Date"
               className="px-2.5 py-1.5 text-xs bg-surface-50 border border-surface-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brandBlue"
             />
             <input
               type="date"
               value={toDate}
-              onChange={(e) => setToDate(e.target.value)}
+              onChange={(e) => {
+                const val = e.target.value;
+                if (fromDate && val && val < fromDate) {
+                  toast.error('To Date cannot be before From Date');
+                  return;
+                }
+                setToDate(val);
+              }}
               title="To Date"
               className="px-2.5 py-1.5 text-xs bg-surface-50 border border-surface-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brandBlue"
             />
