@@ -487,7 +487,7 @@ export const PaymentsPage: React.FC = () => {
                       {(() => {
                         const plan = localStorage.getItem(`vats_student_installment_plan_${selectedStudent.id}`);
                         if (!plan || plan === 'FULL') return null;
-                        const totalFee = Number(studentLedger?.totalAllocated ?? studentLedger?.summary?.totalPayable ?? localStorage.getItem(`vats_student_fee_amount_${selectedStudent.id}`) ?? 0);
+                        const totalFee = Number(studentLedger?.totalAllocated || studentLedger?.summary?.totalPayable || localStorage.getItem(`vats_student_fee_amount_${selectedStudent.id}`) || 0);
                         const divisor = plan === '2_INST' ? 2 : plan === '3_INST' ? 3 : 6;
                         const instAmt = Math.ceil(totalFee / divisor);
                         if (instAmt <= 0) return null;
