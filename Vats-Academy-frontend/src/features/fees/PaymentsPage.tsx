@@ -135,7 +135,7 @@ export const PaymentsPage: React.FC = () => {
       if (hasLedgerTotals) {
         setStudentLedger(ledger);
         const bal = ledger?.totalBalance ?? ledger?.summary?.balanceDue ?? 0;
-        setCollectAmount(bal > 0 ? String(bal) : '5000');
+        setCollectAmount(bal > 0 ? String(bal) : '');
       } else {
         // Fallback: aggregate directly from student fee allocations
         const allocRes = await feesApi.getAllocations({ studentId: student.id, limit: 20 } as any);
@@ -154,7 +154,7 @@ export const PaymentsPage: React.FC = () => {
         totalPaid = Math.max(totalPaid, localPaid);
         const totalBalance = Math.max(0, totalAllocated - totalPaid);
         setStudentLedger({ totalAllocated, totalPaid, totalBalance });
-        setCollectAmount(totalBalance > 0 ? String(totalBalance) : '5000');
+        setCollectAmount(totalBalance > 0 ? String(totalBalance) : '');
       }
     } catch (err) {
       console.warn('Ledger load error, trying allocations fallback:', err);
@@ -175,7 +175,7 @@ export const PaymentsPage: React.FC = () => {
         totalPaid = Math.max(totalPaid, localPaid);
         const totalBalance = Math.max(0, totalAllocated - totalPaid);
         setStudentLedger({ totalAllocated, totalPaid, totalBalance });
-        setCollectAmount(totalBalance > 0 ? String(totalBalance) : '5000');
+        setCollectAmount(totalBalance > 0 ? String(totalBalance) : '');
       } catch {
         setStudentLedger(null);
       }
@@ -502,30 +502,38 @@ export const PaymentsPage: React.FC = () => {
                       </p>
                     </div>
                     <div className="text-right flex flex-col items-end gap-1">
-                      <button
-                        type="button"
-                        onClick={() => setCollectAmount(String(studentLedger?.totalBalance || 0))}
-                        className="px-2.5 py-1 bg-rose-50 text-rose-700 hover:bg-rose-100 rounded-lg text-xs font-bold transition-colors cursor-pointer"
-                      >
-                        Pay Full
-                      </button>
-                      {(() => {
-                        const plan = localStorage.getItem(`vats_student_installment_plan_${selectedStudent.id}`);
-                        if (!plan || plan === 'FULL') return null;
-                        const totalFee = Number(studentLedger?.totalAllocated || studentLedger?.summary?.totalPayable || localStorage.getItem(`vats_student_fee_amount_${selectedStudent.id}`) || 0);
-                        const divisor = plan === '2_INST' ? 2 : plan === '3_INST' ? 3 : 6;
-                        const instAmt = Math.ceil(totalFee / divisor);
-                        if (instAmt <= 0) return null;
-                        return (
+                      {(studentLedger?.totalBalance ?? studentLedger?.summary?.balanceDue ?? 0) <= 0 ? (
+                        <span className="px-3 py-1 bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-lg text-xs font-bold">
+                          ✓ Fully Paid
+                        </span>
+                      ) : (
+                        <>
                           <button
                             type="button"
-                            onClick={() => setCollectAmount(String(instAmt))}
-                            className="px-2.5 py-1 bg-blue-50 hover:bg-blue-100 text-brandBlue text-[10px] font-bold rounded-md border border-blue-200 transition-colors cursor-pointer"
+                            onClick={() => setCollectAmount(String(studentLedger?.totalBalance || 0))}
+                            className="px-2.5 py-1 bg-rose-50 text-rose-700 hover:bg-rose-100 rounded-lg text-xs font-bold transition-colors cursor-pointer"
                           >
-                            Pay 1 Inst ({formatCurrency(instAmt)})
+                            Pay Full
                           </button>
-                        );
-                      })()}
+                          {(() => {
+                            const plan = localStorage.getItem(`vats_student_installment_plan_${selectedStudent.id}`);
+                            if (!plan || plan === 'FULL') return null;
+                            const totalFee = Number(studentLedger?.totalAllocated || studentLedger?.summary?.totalPayable || localStorage.getItem(`vats_student_fee_amount_${selectedStudent.id}`) || 0);
+                            const divisor = plan === '2_INST' ? 2 : plan === '3_INST' ? 3 : 6;
+                            const instAmt = Math.ceil(totalFee / divisor);
+                            if (instAmt <= 0) return null;
+                            return (
+                              <button
+                                type="button"
+                                onClick={() => setCollectAmount(String(instAmt))}
+                                className="px-2.5 py-1 bg-blue-50 hover:bg-blue-100 text-brandBlue text-[10px] font-bold rounded-md border border-blue-200 transition-colors cursor-pointer"
+                              >
+                                Pay 1 Inst ({formatCurrency(instAmt)})
+                              </button>
+                            );
+                          })()}
+                        </>
+                      )}
                     </div>
                   </div>
                 </div>
