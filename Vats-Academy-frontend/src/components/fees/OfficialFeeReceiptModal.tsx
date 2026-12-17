@@ -22,9 +22,13 @@ export const OfficialFeeReceiptModal: React.FC<OfficialFeeReceiptModalProps> = (
       const branchId = fullReceipt?.branch?.id || receipt?.branch?.id || receipt?.student?.branch?.id;
       const globalRaw = localStorage.getItem('vats_institution_settings');
       const branchRaw = branchId ? localStorage.getItem(`vats_institution_settings_${branchId}`) : null;
+      const g = globalRaw ? JSON.parse(globalRaw) : {};
+      const b = branchRaw ? JSON.parse(branchRaw) : {};
       return {
-        ...(globalRaw ? JSON.parse(globalRaw) : {}),
-        ...(branchRaw ? JSON.parse(branchRaw) : {}),
+        ...g,
+        ...b,
+        logoUrl: (b.logoUrl && b.logoUrl.startsWith('data:')) ? b.logoUrl : (g.logoUrl || b.logoUrl),
+        signatureUrl: (b.signatureUrl && b.signatureUrl.startsWith('data:')) ? b.signatureUrl : (g.signatureUrl || b.signatureUrl),
       };
     } catch {
       return {};
