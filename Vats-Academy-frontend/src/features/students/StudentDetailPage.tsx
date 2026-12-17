@@ -1327,7 +1327,18 @@ export const StudentDetailPage: React.FC = () => {
             <div className="bg-white p-5 rounded-2xl border border-surface-200 shadow-2xs">
               <span className="text-[11px] font-bold text-surface-500 uppercase">Gross Assigned Fee</span>
               <p className="text-xl font-black text-surface-900 mt-1">
-                {studentLedger?.grossAmount ? formatCurrency(studentLedger.grossAmount) : formatCurrency((student.course as any)?.fees || 150000)}
+                {(() => {
+                  const grossFee = Number(
+                    studentLedger?.grossAmount ??
+                    studentLedger?.totalAllocated ??
+                    studentLedger?.summary?.totalPayable ??
+                    studentLedger?.summary?.grossFee ??
+                    localStorage.getItem(`vats_student_fee_amount_${student.id}`) ??
+                    (student.course as any)?.fees ??
+                    0
+                  );
+                  return formatCurrency(grossFee);
+                })()}
               </p>
               <span className="text-[10px] text-surface-400">Total course package</span>
             </div>
@@ -1351,7 +1362,29 @@ export const StudentDetailPage: React.FC = () => {
             <div className="bg-white p-5 rounded-2xl border border-surface-200 shadow-2xs">
               <span className="text-[11px] font-bold text-rose-600 uppercase">Outstanding Balance</span>
               <p className="text-xl font-black text-rose-700 mt-1">
-                {studentLedger?.outstandingAmount ? formatCurrency(studentLedger.outstandingAmount) : formatCurrency(Math.max(0, Number((student.course as any)?.fees || 150000) - studentReceipts.reduce((s, r) => s + Number(r.amount || 0), 0)))}
+                {(() => {
+                  const grossFee = Number(
+                    studentLedger?.grossAmount ??
+                    studentLedger?.totalAllocated ??
+                    studentLedger?.summary?.totalPayable ??
+                    studentLedger?.summary?.grossFee ??
+                    localStorage.getItem(`vats_student_fee_amount_${student.id}`) ??
+                    (student.course as any)?.fees ??
+                    0
+                  );
+                  const collected = Number(
+                    studentLedger?.totalPaid ??
+                    studentLedger?.summary?.totalPaid ??
+                    studentReceipts.reduce((s, r) => s + Number(r.amount || 0), 0)
+                  );
+                  const outstanding = Number(
+                    studentLedger?.outstandingAmount ??
+                    studentLedger?.totalBalance ??
+                    studentLedger?.summary?.balanceDue ??
+                    Math.max(0, grossFee - collected)
+                  );
+                  return formatCurrency(outstanding);
+                })()}
               </p>
               <span className="text-[10px] text-rose-500 font-semibold">Net remaining due</span>
             </div>
