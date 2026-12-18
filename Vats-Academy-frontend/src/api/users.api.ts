@@ -47,8 +47,12 @@ export const usersApi = {
     return unwrap(apiClient.post('/users', data));
   },
 
-  update: async (id: string, data: Partial<StaffUser> & { roleId?: string; branchId?: string }): Promise<StaffUser> => {
+  update: async (id: string, data: Partial<StaffUser> & { roleId?: string; branchId?: string; password?: string }): Promise<StaffUser> => {
     return unwrap(apiClient.put(`/users/${id}`, data));
+  },
+
+  delete: async (id: string): Promise<void> => {
+    return unwrap(apiClient.delete(`/users/${id}`));
   },
 
   updateStatus: async (id: string, isActive: boolean): Promise<StaffUser> => {
