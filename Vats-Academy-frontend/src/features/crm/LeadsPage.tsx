@@ -230,15 +230,19 @@ export const LeadsPage: React.FC = () => {
 
   // Create Lead
   const onAddLead = async (data: any) => {
-    setIsSubmitting(true);
     if (!data.phone?.trim() || !/^\d{10}$/.test(data.phone.trim())) {
       toast.error('Valid 10-digit mobile number is required');
+      return;
+    }
+    if (data.alternatePhone?.trim() && !/^\d{10}$/.test(data.alternatePhone.trim())) {
+      toast.error('Alternate phone must be a valid 10-digit number');
       return;
     }
     if (data.pincode?.trim() && !/^\d{6}$/.test(data.pincode.trim())) {
       toast.error('Pincode must be a valid 6-digit number');
       return;
     }
+    setIsSubmitting(true);
     try {
       const payload: any = {
         firstName: data.firstName.trim(),
