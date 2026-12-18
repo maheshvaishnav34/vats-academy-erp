@@ -52,7 +52,7 @@ export const LoginPage: React.FC = () => {
       useBranchStore.getState().setBranches([]);
       initializeBranch(response.user.branch);
 
-      navigate(redirectPath, { replace: true });
+      navigate('/dashboard', { replace: true });
     } catch (err: any) {
       const msg = mapServerErrorsToForm(err, setError);
       setErrorMessage(msg || 'Invalid credentials. Please try again.');
