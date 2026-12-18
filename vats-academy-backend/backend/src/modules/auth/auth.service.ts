@@ -6,6 +6,7 @@
 import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 import { authRepository } from './auth.repository';
+import { prisma } from '../../config/database';
 import {
   RegisterInput,
   LoginInput,
@@ -148,9 +149,18 @@ export class AuthService {
 
     logger.info(`User registered successfully: ${user.email} (ID: ${user.id})`);
 
+    const rolePerms = user.roleId
+      ? await prisma.rolePermission.findMany({
+          where: { roleId: user.roleId },
+          include: { permission: true },
+        })
+      : [];
+    const permissions = rolePerms.map((rp) => rp.permission.slug);
+
     return {
       user: this.sanitizeUser(user),
       tokens,
+      permissions,
     };
   }
 
@@ -190,9 +200,18 @@ export class AuthService {
 
     logger.info(`User logged in: ${user.email} (ID: ${user.id})`);
 
+    const rolePerms = user.roleId
+      ? await prisma.rolePermission.findMany({
+          where: { roleId: user.roleId },
+          include: { permission: true },
+        })
+      : [];
+    const permissions = rolePerms.map((rp) => rp.permission.slug);
+
     return {
       user: this.sanitizeUser(user),
       tokens,
+      permissions,
     };
   }
 
