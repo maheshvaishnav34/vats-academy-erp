@@ -580,7 +580,7 @@ export const DashboardPage: React.FC = () => {
                 </p>
               </div>
               <span className="text-xs font-mono font-bold px-2 py-0.5 bg-emerald-50 text-emerald-700 rounded-md">
-                {formatCurrency(collections)} / period
+                {formatCurrency(metrics?.totalCollections ?? metrics?.todayCollections ?? 0)} / period
               </span>
             </div>
 
@@ -608,7 +608,7 @@ export const DashboardPage: React.FC = () => {
           </div>
 
           <div className="pt-3 border-t border-surface-100 flex items-center justify-between text-xs text-surface-500">
-            <span>• 30-Day Moving Average: {formatCurrency(Math.round(collections / 30))} / day</span>
+            <span>• 30-Day Moving Average: {formatCurrency(Math.round((metrics?.totalCollections ?? metrics?.todayCollections ?? 0) / 30))} / day</span>
             <Link to="/reports" className="text-brandBlue font-bold hover:underline flex items-center gap-1">
               <span>Detailed Breakdown</span>
               <ArrowUpRight className="w-3.5 h-3.5" />
