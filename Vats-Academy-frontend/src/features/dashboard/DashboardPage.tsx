@@ -319,7 +319,7 @@ export const DashboardPage: React.FC = () => {
           <div>
             <span className="text-[10px] font-bold uppercase tracking-wider text-amber-400 block">
               {roleSlug === 'super_admin' && 'Super Admin — Full HQ & System Control'}
-              {roleSlug === 'admin' && 'Admin — Operations & Master Management'}
+              {roleSlug === 'admin' && 'Admin — Assigned Branches Scope (Academics, Admissions & Reports)'}
               {roleSlug === 'branch_manager' && 'Branch Manager — Branch Operations & Team'}
               {roleSlug === 'counsellor' && 'Counsellor — CRM, Leads & Admissions'}
               {roleSlug === 'accountant' && 'Accountant — Fee Collection, Invoices & POS'}

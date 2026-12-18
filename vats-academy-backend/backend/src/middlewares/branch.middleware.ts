@@ -31,10 +31,7 @@ export async function getUserAuthorizedBranches(userId: string): Promise<string[
 
   const isSuperAdmin =
     user.role?.slug === DEFAULT_ROLES.SUPER_ADMIN ||
-    user.role?.slug === DEFAULT_ROLES.ADMIN ||
-    user.userRoles.some(
-      (ur) => ur.role.slug === DEFAULT_ROLES.SUPER_ADMIN || ur.role.slug === DEFAULT_ROLES.ADMIN
-    );
+    user.userRoles.some((ur) => ur.role.slug === DEFAULT_ROLES.SUPER_ADMIN);
 
   if (isSuperAdmin) {
     return null; // Null means unrestricted access to all branches
