@@ -96,6 +96,10 @@ export const StaffUsersPage: React.FC = () => {
       toast.error('Password must be at least 6 characters');
       return;
     }
+    if (editingUser && data.password?.trim() && data.password.trim().length < 6) {
+      toast.error('New password must be at least 6 characters');
+      return;
+    }
     if (!data.roleId || !data.branchId) {
       toast.error('Please select both Role and Branch');
       return;
@@ -110,6 +114,7 @@ export const StaffUsersPage: React.FC = () => {
           phone: data.phone?.trim() || undefined,
           roleId: data.roleId,
           branchId: data.branchId,
+          ...(data.password?.trim() ? { password: data.password.trim() } : {}),
         });
         toast.success('Staff details updated successfully');
         setEditingUser(null);
