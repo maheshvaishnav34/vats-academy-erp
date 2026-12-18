@@ -48,7 +48,8 @@ export const LoginPage: React.FC = () => {
       const response = await authApi.login(data);
       // Initialize auth store
       setAuth(response.user, response.tokens);
-      // Initialize active branch
+      // Reset any stale branch state from previous user before initializing
+      useBranchStore.getState().setBranches([]);
       initializeBranch(response.user.branch);
 
       navigate(redirectPath, { replace: true });

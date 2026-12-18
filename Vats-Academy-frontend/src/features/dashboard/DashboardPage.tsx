@@ -170,7 +170,7 @@ export const DashboardPage: React.FC = () => {
         console.error('Failed to load dashboard:', err);
       })
       .finally(() => setIsLoading(false));
-  }, [roleSlug, currentBranchId, selectedSessionId, fromDate, toDate]);
+  }, [user?.id, roleSlug, currentBranchId, selectedSessionId, fromDate, toDate]);
 
   const handleExportCsv = async () => {
     setIsExporting(true);
