@@ -704,7 +704,7 @@ export const DashboardPage: React.FC = () => {
       )}
 
       {/* Student Dashboard: Saved Colleges, Saved Courses & Saved Comparisons */}
-      {roleSlug === 'student' && (
+      {!['super_admin', 'admin', 'branch_manager', 'counsellor', 'accountant'].includes(roleSlug) && (
         <div className="space-y-4">
           <div className="bg-gradient-to-r from-slate-900 to-slate-800 text-white p-5 rounded-2xl shadow-sm flex flex-wrap items-center justify-between gap-4">
             <div>
