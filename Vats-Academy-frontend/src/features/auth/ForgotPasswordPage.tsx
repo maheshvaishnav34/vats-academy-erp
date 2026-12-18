@@ -58,6 +58,12 @@ export const ForgotPasswordPage: React.FC = () => {
               <p className="mt-1">
                 If an account exists with that email, a password reset token has been sent to your inbox.
               </p>
+              <Link
+                to="/reset-password"
+                className="inline-block mt-3 text-xs font-bold text-emerald-800 underline hover:text-emerald-950"
+              >
+                Enter Reset Token &amp; Set New Password &rarr;
+              </Link>
             </div>
           </div>
         ) : (
