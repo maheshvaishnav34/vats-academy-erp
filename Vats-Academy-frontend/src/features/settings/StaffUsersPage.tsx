@@ -8,7 +8,7 @@ import { Modal } from '../../components/common/Modal';
 import { formatDate } from '../../utils/formatters';
 import { toast } from '../../stores/toastStore';
 import { extractApiError } from '../../api/axiosInstance';
-import { UserPlus, Users, Mail, Phone, Building, Shield, Power, Edit } from 'lucide-react';
+import { UserPlus, Users, Mail, Phone, Building, Shield, Power, Edit, Trash2 } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 
 export const StaffUsersPage: React.FC = () => {
@@ -239,6 +239,24 @@ export const StaffUsersPage: React.FC = () => {
         >
           <Power className="w-3.5 h-3.5" />
           <span>{row.isActive ? 'Deactivate' : 'Activate'}</span>
+        </button>
+        <button
+          disabled={row.role?.slug === 'super_admin'}
+          onClick={async () => {
+            if (!window.confirm(`Are you sure you want to delete ${row.firstName} ${row.lastName}?`)) return;
+            try {
+              await usersApi.delete(row.id);
+              toast.success('Staff member deleted successfully');
+              fetchUsers(pagination.page);
+            } catch (err: any) {
+              toast.error(extractApiError(err));
+            }
+          }}
+          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-rose-200 text-rose-600 hover:bg-rose-50 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+          title={row.role?.slug === 'super_admin' ? 'Protected account' : 'Delete Staff'}
+        >
+          <Trash2 className="w-3.5 h-3.5" />
+          <span>Delete</span>
         </button>
         </div>
       ),
