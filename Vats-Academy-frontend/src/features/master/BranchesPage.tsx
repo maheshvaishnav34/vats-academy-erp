@@ -341,6 +341,22 @@ export const BranchesPage: React.FC = () => {
           >
             <MapPin className="w-3.5 h-3.5" />
           </button>
+          <button
+            onClick={async () => {
+              if (!window.confirm(`Are you sure you want to delete branch "${row.name}"?`)) return;
+              try {
+                await branchesApi.delete(row.id);
+                toast.success(`Branch "${row.name}" deleted`);
+                fetchBranches();
+              } catch (err: any) {
+                toast.error(err?.response?.data?.message || 'Failed to delete branch');
+              }
+            }}
+            className="p-1.5 rounded-lg hover:bg-rose-50 text-surface-600 hover:text-rose-600 transition-colors"
+            title="Delete Branch"
+          >
+            <Trash2 className="w-3.5 h-3.5" />
+          </button>
         </div>
       ),
     },
