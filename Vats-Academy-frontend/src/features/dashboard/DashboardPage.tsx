@@ -283,26 +283,99 @@ export const DashboardPage: React.FC = () => {
         <div className="flex items-center gap-2">
           {roleSlug !== 'student' && (
             <>
-              <button
-                type="button"
-                onClick={() => setQuickAdmissionOpen(true)}
-                className="px-3.5 py-2 bg-amber-400 hover:bg-amber-500 text-brandDark text-xs font-bold rounded-xl transition-all shadow-sm flex items-center gap-1.5 cursor-pointer"
-              >
-                <UserPlus className="w-3.5 h-3.5 text-brandDark" />
-                <span>+ Quick Admission</span>
-              </button>
+              {(roleSlug === 'super_admin' ||
+                roleSlug === 'admin' ||
+                roleSlug === 'branch_manager' ||
+                roleSlug === 'counsellor') && (
+                <button
+                  type="button"
+                  onClick={() => setQuickAdmissionOpen(true)}
+                  className="px-3.5 py-2 bg-amber-400 hover:bg-amber-500 text-brandDark text-xs font-bold rounded-xl transition-all shadow-sm flex items-center gap-1.5 cursor-pointer"
+                >
+                  <UserPlus className="w-3.5 h-3.5 text-brandDark" />
+                  <span>+ Quick Admission</span>
+                </button>
+              )}
 
-              <Link
-                to="/fees/payments"
-                className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl transition-all shadow-sm flex items-center gap-1.5"
-              >
-                <CreditCard className="w-3.5 h-3.5" />
-                <span>Fee POS</span>
-              </Link>
+              {(roleSlug === 'super_admin' ||
+                roleSlug === 'admin' ||
+                roleSlug === 'branch_manager' ||
+                roleSlug === 'accountant') && (
+                <Link
+                  to="/fees/payments"
+                  className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl transition-all shadow-sm flex items-center gap-1.5"
+                >
+                  <CreditCard className="w-3.5 h-3.5" />
+                  <span>Fee POS</span>
+                </Link>
+              )}
             </>
           )}
         </div>
       </div>
+
+      {/* Role-Specific Workflow & Quick Actions */}
+      {roleSlug !== 'student' && (
+        <div className="bg-gradient-to-r from-slate-900 to-slate-800 text-white p-4 rounded-2xl shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span className="text-[10px] font-bold uppercase tracking-wider text-amber-400 block">
+              {roleSlug === 'super_admin' && 'Super Admin — Full HQ & System Control'}
+              {roleSlug === 'admin' && 'Admin — Operations & Master Management'}
+              {roleSlug === 'branch_manager' && 'Branch Manager — Branch Operations & Team'}
+              {roleSlug === 'counsellor' && 'Counsellor — CRM, Leads & Admissions'}
+              {roleSlug === 'accountant' && 'Accountant — Fee Collection, Invoices & POS'}
+            </span>
+            <p className="text-xs text-slate-300 mt-0.5">
+              {roleSlug === 'super_admin' && 'Manage all branches, integrations, RBAC roles, and audit logs.'}
+              {roleSlug === 'admin' && 'Manage universities, courses, staff, and cross-branch reports.'}
+              {roleSlug === 'branch_manager' && 'Monitor your branch admissions, leads, collections, and staff.'}
+              {roleSlug === 'counsellor' && 'Track assigned leads, daily follow-ups, and student admissions.'}
+              {roleSlug === 'accountant' && 'Process fee payments, generate receipts, and manage refunds.'}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {roleSlug === 'super_admin' && (
+              <>
+                <Link to="/settings/institution" className="px-3 py-1.5 bg-white/10 hover:bg-white/20 rounded-lg text-xs font-medium">Institution</Link>
+                <Link to="/settings/integrations" className="px-3 py-1.5 bg-white/10 hover:bg-white/20 rounded-lg text-xs font-medium">Integrations</Link>
+                <Link to="/users/roles" className="px-3 py-1.5 bg-white/10 hover:bg-white/20 rounded-lg text-xs font-medium">Roles & RBAC</Link>
+                <Link to="/settings/audit-logs" className="px-3 py-1.5 bg-white/10 hover:bg-white/20 rounded-lg text-xs font-medium">Audit Logs</Link>
+              </>
+            )}
+            {roleSlug === 'admin' && (
+              <>
+                <Link to="/master/courses" className="px-3 py-1.5 bg-white/10 hover:bg-white/20 rounded-lg text-xs font-medium">Courses</Link>
+                <Link to="/master/branches" className="px-3 py-1.5 bg-white/10 hover:bg-white/20 rounded-lg text-xs font-medium">Branches</Link>
+                <Link to="/users/staff" className="px-3 py-1.5 bg-white/10 hover:bg-white/20 rounded-lg text-xs font-medium">Staff</Link>
+                <Link to="/reports" className="px-3 py-1.5 bg-white/10 hover:bg-white/20 rounded-lg text-xs font-medium">Reports</Link>
+              </>
+            )}
+            {roleSlug === 'branch_manager' && (
+              <>
+                <Link to="/crm/admissions" className="px-3 py-1.5 bg-white/10 hover:bg-white/20 rounded-lg text-xs font-medium">Admissions</Link>
+                <Link to="/crm/leads" className="px-3 py-1.5 bg-white/10 hover:bg-white/20 rounded-lg text-xs font-medium">Leads</Link>
+                <Link to="/fees/invoices" className="px-3 py-1.5 bg-white/10 hover:bg-white/20 rounded-lg text-xs font-medium">Invoices</Link>
+                <Link to="/students" className="px-3 py-1.5 bg-white/10 hover:bg-white/20 rounded-lg text-xs font-medium">Students</Link>
+              </>
+            )}
+            {roleSlug === 'counsellor' && (
+              <>
+                <Link to="/crm/leads" className="px-3 py-1.5 bg-white/10 hover:bg-white/20 rounded-lg text-xs font-medium">My Leads</Link>
+                <Link to="/crm/admissions" className="px-3 py-1.5 bg-white/10 hover:bg-white/20 rounded-lg text-xs font-medium">Admissions</Link>
+                <Link to="/students" className="px-3 py-1.5 bg-white/10 hover:bg-white/20 rounded-lg text-xs font-medium">Students</Link>
+              </>
+            )}
+            {roleSlug === 'accountant' && (
+              <>
+                <Link to="/fees/invoices" className="px-3 py-1.5 bg-white/10 hover:bg-white/20 rounded-lg text-xs font-medium">Invoices</Link>
+                <Link to="/fees/receipts" className="px-3 py-1.5 bg-white/10 hover:bg-white/20 rounded-lg text-xs font-medium">Receipts</Link>
+                <Link to="/fees/refunds" className="px-3 py-1.5 bg-white/10 hover:bg-white/20 rounded-lg text-xs font-medium">Refunds</Link>
+                <Link to="/reports" className="px-3 py-1.5 bg-white/10 hover:bg-white/20 rounded-lg text-xs font-medium">Finance Reports</Link>
+              </>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Real-Time Filter & Export Bar */}
       {roleSlug !== 'student' && (

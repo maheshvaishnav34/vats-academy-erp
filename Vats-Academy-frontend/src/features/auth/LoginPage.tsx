@@ -154,6 +154,38 @@ export const LoginPage: React.FC = () => {
             </button>
           </form>
 
+          {/* 5-Role Quick Access Selector */}
+          <div className="mt-6 pt-5 border-t border-surface-200">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-surface-500 mb-2.5 text-center">
+              Quick Role Access (Click to Auto-Fill)
+            </p>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              {[
+                { label: 'Super Admin', email: 'admin@vatsacademy.com', pass: 'Admin@123!', scope: 'Full HQ' },
+                { label: 'Admin', email: 'admin.staff@vatsacademy.com', pass: 'Admin@123!', scope: 'Operations' },
+                { label: 'Branch Manager', email: 'manager@vatsacademy.com', pass: 'Manager@123!', scope: 'Branch' },
+                { label: 'Counsellor', email: 'counsellor@vatsacademy.com', pass: 'Counsellor@123!', scope: 'CRM & Leads' },
+                { label: 'Accountant', email: 'accountant@vatsacademy.com', pass: 'Accountant@123!', scope: 'Finance & POS' },
+              ].map((r) => (
+                <button
+                  key={r.email}
+                  type="button"
+                  onClick={() => {
+                    setValue('identifier', r.email, { shouldValidate: true });
+                    setValue('password', r.pass, { shouldValidate: true });
+                    setErrorMessage(null);
+                  }}
+                  className="text-left p-2 rounded-lg border border-surface-200 hover:border-brandBlue hover:bg-blue-50/50 transition-all group"
+                >
+                  <div className="text-[11px] font-bold text-surface-800 group-hover:text-brandBlue truncate">
+                    {r.label}
+                  </div>
+                  <div className="text-[10px] text-surface-500 truncate">{r.scope}</div>
+                </button>
+              ))}
+            </div>
+          </div>
+
           <div className="mt-8 pt-6 border-t border-surface-200 text-center">
             <p className="text-xs text-surface-500">
               Need assistance? Contact your Branch Administrator or HQ IT Support at{' '}
