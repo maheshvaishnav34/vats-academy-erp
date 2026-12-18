@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useAuthStore } from '../../stores/authStore';
+import { usePermission } from '../../hooks/usePermission';
 import { useBranchStore } from '../../stores/branchStore';
 import { useUIStore } from '../../stores/uiStore';
 import { reportsApi } from '../../api/reports.api';
@@ -47,6 +48,7 @@ export const DashboardPage: React.FC = () => {
   const [isExporting, setIsExporting] = useState(false);
 
   const roleSlug = user?.role?.slug || 'student';
+  const { can } = usePermission();
 
   useEffect(() => {
     academicsApi.getSessions({ limit: 50 }).then((res) => setSessions(res.items || [])).catch(() => {});
@@ -284,9 +286,8 @@ export const DashboardPage: React.FC = () => {
           {roleSlug !== 'student' && (
             <>
               {(roleSlug === 'super_admin' ||
-                roleSlug === 'admin' ||
-                roleSlug === 'branch_manager' ||
-                roleSlug === 'counsellor') && (
+                ((roleSlug === 'admin' || roleSlug === 'branch_manager' || roleSlug === 'counsellor') &&
+                  can('admissions:create'))) && (
                 <button
                   type="button"
                   onClick={() => setQuickAdmissionOpen(true)}
@@ -298,8 +299,8 @@ export const DashboardPage: React.FC = () => {
               )}
 
               {(roleSlug === 'super_admin' ||
-                roleSlug === 'branch_manager' ||
-                roleSlug === 'accountant') && (
+                ((roleSlug === 'branch_manager' || roleSlug === 'accountant') &&
+                  can('payments:create'))) && (
                 <Link
                   to="/fees/payments"
                   className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl transition-all shadow-sm flex items-center gap-1.5"
