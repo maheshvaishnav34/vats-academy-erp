@@ -54,7 +54,7 @@ export const CoursesPage: React.FC = () => {
   }, [search]);
 
   useEffect(() => {
-    academicsApi.getUniversities({ limit: 100 }).then((res) => setUniversities(res.items || [])).catch(() => {});
+    academicsApi.getUniversities({ limit: 100 }).then((res) => setUniversities(res.items || [])).catch(() => { });
   }, []);
 
   const handleOpenAdd = () => {
@@ -89,7 +89,7 @@ export const CoursesPage: React.FC = () => {
         const stored = JSON.parse(localStorage.getItem('vats_course_notes') || '{}');
         if (notesVal) stored[data.code?.trim() || data.name?.trim() || ''] = notesVal;
         localStorage.setItem('vats_course_notes', JSON.stringify(stored));
-      } catch {}
+      } catch { }
       if (editingCourse) {
         await academicsApi.updateCourse(editingCourse.id, payload);
         if ((data as any).universityId) {
@@ -175,7 +175,7 @@ export const CoursesPage: React.FC = () => {
         try {
           const stored = JSON.parse(localStorage.getItem('vats_course_notes') || '{}');
           localNote = stored[row.code || ''] || stored[row.name || ''] || '';
-        } catch {}
+        } catch { }
         return <span className="text-xs text-surface-500">{(row as any).notes || localNote || '—'}</span>;
       },
     },
@@ -351,7 +351,7 @@ export const CoursesPage: React.FC = () => {
         onClose={() => setDeleteTarget(null)}
         onConfirm={handleDelete}
         title="Delete Course"
-        message={`Are you sure you want to remove "${deleteTarget?.name}"?`}
+        message={`Are you sure you want to remove"${deleteTarget?.name}"?`}
         confirmLabel="Delete"
         isDanger
       />
