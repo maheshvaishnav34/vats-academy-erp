@@ -46,8 +46,9 @@ export const LoginPage: React.FC = () => {
     setErrorMessage(null);
     try {
       const response = await authApi.login(data);
-      // Initialize auth store
-      setAuth(response.user, response.tokens);
+      const perms = (response as any).permissions || (response.user as any)?.permissions;
+      // Initialize auth store with live permissions from backend
+      setAuth(response.user, response.tokens, perms);
       // Reset any stale branch state from previous user before initializing
       useBranchStore.getState().setBranches([]);
       initializeBranch(response.user.branch);
