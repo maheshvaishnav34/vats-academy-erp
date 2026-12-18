@@ -527,6 +527,7 @@ export const RolesMatrixPage: React.FC = () => {
                                   permissionIds: updated.map((p) => p.id),
                                 });
                                 setRolePermissions(updated);
+                                fetchRoles();
                                 toast.success(`Permission ${perm.slug || perm.module} set to ${isAssigned ? 'No' : 'Yes'}`);
                               } catch (err) {
                                 toast.error(extractApiError(err));
