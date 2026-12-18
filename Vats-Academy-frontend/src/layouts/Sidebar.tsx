@@ -280,10 +280,17 @@ export const Sidebar: React.FC = () => {
     },
   ];
 
+  const systemRoles = ['super_admin', 'admin', 'branch_manager', 'counsellor', 'accountant', 'student', 'faculty'];
+  const isCustomRole = !systemRoles.some((r) => hasRole(r));
+
   const filteredSections = sections
     .map((section) => ({
       ...section,
       items: section.items.filter((item) => {
+        if (isCustomRole) {
+          if (!item.permission) return true;
+          return can(item.permission as any);
+        }
         if (item.roles && !item.roles.some((r) => hasRole(r))) return false;
         if (!item.permission) return true;
         return can(item.permission as any);
