@@ -45,6 +45,7 @@ export const DashboardPage: React.FC = () => {
   const [selectedSessionId, setSelectedSessionId] = useState<string>('');
   const [fromDate, setFromDate] = useState<string>('');
   const [toDate, setToDate] = useState<string>('');
+  const [refreshKey, setRefreshKey] = useState(0);
   const [isExporting, setIsExporting] = useState(false);
 
   const roleSlug = user?.role?.slug || 'student';
@@ -172,7 +173,7 @@ export const DashboardPage: React.FC = () => {
         console.error('Failed to load dashboard:', err);
       })
       .finally(() => setIsLoading(false));
-  }, [user?.id, roleSlug, currentBranchId, selectedSessionId, fromDate, toDate]);
+  }, [user?.id, roleSlug, currentBranchId, selectedSessionId, fromDate, toDate, refreshKey]);
 
   const handleExportCsv = async () => {
     setIsExporting(true);
@@ -426,6 +427,26 @@ export const DashboardPage: React.FC = () => {
               title="To Date"
               className="px-2.5 py-1.5 text-xs bg-surface-50 border border-surface-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brandBlue"
             />
+            <button
+              type="button"
+              onClick={() => {
+                const today = new Date().toISOString().split('T')[0];
+                setFromDate(today);
+                setToDate(today);
+              }}
+              className="px-2.5 py-1.5 text-xs font-semibold bg-blue-50 text-brandBlue hover:bg-blue-100 rounded-xl border border-blue-200 transition-colors"
+              title="Show Today's Real-Time Data"
+            >
+              Today
+            </button>
+            <button
+              type="button"
+              onClick={() => setRefreshKey((k) => k + 1)}
+              className="px-2.5 py-1.5 text-xs font-semibold bg-surface-50 text-surface-700 hover:bg-surface-100 rounded-xl border border-surface-200 transition-colors"
+              title="Refresh Live Data"
+            >
+              Refresh
+            </button>
             {(selectedSessionId || fromDate || toDate) && (
               <button
                 type="button"
