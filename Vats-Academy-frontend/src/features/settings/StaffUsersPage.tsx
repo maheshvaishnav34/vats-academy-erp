@@ -386,7 +386,9 @@ export const StaffUsersPage: React.FC = () => {
                 className="w-full px-3 py-2 text-sm bg-surface-50 border border-surface-200 rounded-xl focus:ring-2 focus:ring-brandBlue focus:outline-none"
               >
                 <option value="">Select Role</option>
-                {roles.map((r) => (
+                {roles
+                  .filter((r) => r.slug !== 'super_admin')
+                  .map((r) => (
                   <option key={r.id} value={r.id}>
                     {r.name}
                   </option>
