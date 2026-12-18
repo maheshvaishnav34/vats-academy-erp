@@ -337,15 +337,15 @@ export const DashboardPage: React.FC = () => {
               <>
                 <Link to="/settings/institution" className="px-3 py-1.5 bg-white/10 hover:bg-white/20 rounded-lg text-xs font-medium">Institution</Link>
                 <Link to="/settings/integrations" className="px-3 py-1.5 bg-white/10 hover:bg-white/20 rounded-lg text-xs font-medium">Integrations</Link>
-                <Link to="/users/roles" className="px-3 py-1.5 bg-white/10 hover:bg-white/20 rounded-lg text-xs font-medium">Roles & RBAC</Link>
+                <Link to="/settings/roles" className="px-3 py-1.5 bg-white/10 hover:bg-white/20 rounded-lg text-xs font-medium">Roles & RBAC</Link>
                 <Link to="/settings/audit-logs" className="px-3 py-1.5 bg-white/10 hover:bg-white/20 rounded-lg text-xs font-medium">Audit Logs</Link>
               </>
             )}
             {roleSlug === 'admin' && (
               <>
                 <Link to="/master/courses" className="px-3 py-1.5 bg-white/10 hover:bg-white/20 rounded-lg text-xs font-medium">Courses</Link>
-                <Link to="/master/branches" className="px-3 py-1.5 bg-white/10 hover:bg-white/20 rounded-lg text-xs font-medium">Branches</Link>
-                <Link to="/users/staff" className="px-3 py-1.5 bg-white/10 hover:bg-white/20 rounded-lg text-xs font-medium">Staff</Link>
+                <Link to="/branches" className="px-3 py-1.5 bg-white/10 hover:bg-white/20 rounded-lg text-xs font-medium">Branches</Link>
+                <Link to="/settings/users" className="px-3 py-1.5 bg-white/10 hover:bg-white/20 rounded-lg text-xs font-medium">Staff</Link>
                 <Link to="/reports" className="px-3 py-1.5 bg-white/10 hover:bg-white/20 rounded-lg text-xs font-medium">Reports</Link>
               </>
             )}
