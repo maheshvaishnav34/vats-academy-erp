@@ -552,11 +552,11 @@ export const IntegrationSettingsPage: React.FC = () => {
                 <span>SMTP Email Delivery Configuration</span>
               </h3>
               <span className={`px-2 py-0.5 text-[10px] font-bold rounded-full ${
-                status?.smtp.isConfigured
+                status?.smtp.isConfigured || emailResult?.isMock === false
                   ? 'bg-emerald-100 text-emerald-800'
                   : 'bg-amber-100 text-amber-800'
               }`}>
-                {status?.smtp.isConfigured ? '● LIVE SMTP' : '○ SIMULATION MODE'}
+                {status?.smtp.isConfigured || emailResult?.isMock === false ? '● LIVE SMTP' : '○ SIMULATION MODE'}
               </span>
             </div>
 
