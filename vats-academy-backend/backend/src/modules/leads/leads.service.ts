@@ -154,6 +154,18 @@ export class LeadsService {
         tx,
       );
 
+      // Auto-create initial pending follow-up so new enquiries appear in Follow-Ups Queue immediately
+      await tx.leadFollowUp.create({
+        data: {
+          leadId: lead.id,
+          type: 'call',
+          status: 'pending',
+          scheduledAt: new Date(),
+          notes: dto.notes ? `Initial enquiry: ${dto.notes}` : 'Initial admission enquiry follow-up',
+          createdById: userId,
+        },
+      });
+
       // Record assignment if assigned initially
       if (dto.assignedToId) {
         await leadsRepository.createAssignment(
