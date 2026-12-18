@@ -32,7 +32,10 @@ export const createApp = (): Application => {
       origin: (origin, callback) => {
         // Allow requests with no origin (mobile apps, curl, Postman)
         if (!origin) return callback(null, true);
-        if (APP_CONFIG.ALLOWED_ORIGINS.includes(origin)) {
+        if (
+          APP_CONFIG.ALLOWED_ORIGINS.includes(origin) ||
+          origin.endsWith('.vercel.app')
+        ) {
           return callback(null, true);
         }
         return callback(new Error(`CORS: origin "${origin}" is not allowed`));
