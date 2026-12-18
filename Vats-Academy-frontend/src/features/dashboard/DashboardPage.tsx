@@ -705,7 +705,26 @@ export const DashboardPage: React.FC = () => {
 
       {/* Student Dashboard: Saved Colleges, Saved Courses & Saved Comparisons */}
       {roleSlug === 'student' && (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="space-y-4">
+          <div className="bg-gradient-to-r from-slate-900 to-slate-800 text-white p-5 rounded-2xl shadow-sm flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span className="text-[10px] font-bold uppercase tracking-wider text-amber-400 block">
+                {user?.role?.name || 'Student Portal'} — Active Account
+              </span>
+              <h3 className="text-base font-bold mt-0.5">
+                {user?.firstName} {user?.lastName} ({user?.email})
+              </h3>
+              <p className="text-xs text-slate-300 mt-0.5">
+                Branch: {user?.branch?.name || currentBranchName || 'Main Campus'}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <Link to="/settings/profile" className="px-3 py-1.5 bg-white/10 hover:bg-white/20 rounded-lg text-xs font-medium">My Profile</Link>
+              <Link to="/settings/security" className="px-3 py-1.5 bg-white/10 hover:bg-white/20 rounded-lg text-xs font-medium">Security &amp; Password</Link>
+              <Link to="/settings/notifications" className="px-3 py-1.5 bg-white/10 hover:bg-white/20 rounded-lg text-xs font-medium">Notifications</Link>
+            </div>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="bg-white p-5 rounded-2xl border border-surface-200 shadow-xs space-y-2">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-bold text-surface-900">Saved Colleges</h3>
@@ -762,6 +781,7 @@ export const DashboardPage: React.FC = () => {
               })()}
             </p>
           </div>
+        </div>
         </div>
       )}
     </div>
