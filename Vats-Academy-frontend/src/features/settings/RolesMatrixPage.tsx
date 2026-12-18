@@ -91,6 +91,7 @@ const CORE_ROLE_PILLARS = [
 export const RolesMatrixPage: React.FC = () => {
   const [roles, setRoles] = useState<Role[]>([]);
   const [selectedRole, setSelectedRole] = useState<Role | null>(null);
+  const [editingRole, setEditingRole] = useState<Role | null>(null);
   const [rolePermissions, setRolePermissions] = useState<PermissionItem[]>([]);
   const [allPermissions, setAllPermissions] = useState<PermissionItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -170,6 +171,23 @@ export const RolesMatrixPage: React.FC = () => {
 
     setIsSubmitting(true);
     try {
+      if (editingRole) {
+        await apiClient.put(`/roles/${editingRole.id}/permissions`, {
+          permissionIds: selectedPermIds,
+        });
+        toast.success(`Role "${editingRole.name}" updated successfully!`);
+        setIsCreateModalOpen(false);
+        setEditingRole(null);
+        setNewRoleName('');
+        setNewRoleSlug('');
+        setNewRoleDesc('');
+        setSelectedPermIds([]);
+        await fetchRoles();
+        const updatedPerms = allPermissions.filter((p) => selectedPermIds.includes(p.id));
+        setRolePermissions(updatedPerms);
+        return;
+      }
+
       const createdRole: any = await unwrap(
         apiClient.post('/roles', {
           name: newRoleName.trim(),
@@ -416,7 +434,9 @@ export const RolesMatrixPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => {
+                        setEditingRole(selectedRole);
                         setNewRoleName(selectedRole.name);
+                        setNewRoleSlug(selectedRole.slug);
                         setNewRoleDesc(selectedRole.description || '');
                         setSelectedPermIds(rolePermissions.map((p) => p.id));
                         setIsCreateModalOpen(true);
