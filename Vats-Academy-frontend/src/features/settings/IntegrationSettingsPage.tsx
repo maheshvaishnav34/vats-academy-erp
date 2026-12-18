@@ -75,6 +75,8 @@ export const IntegrationSettingsPage: React.FC = () => {
   const [testPhone, setTestPhone] = useState('919876543210');
   const [testWaMsg, setTestWaMsg] = useState('Test notification from Vats Academy ERP Portal');
   const [testWaTemplate, setTestWaTemplate] = useState('hello_world');
+  const [liveCoords, setLiveCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const [isLocating, setIsLocating] = useState(false);
   const [isSendingWa, setIsSendingWa] = useState(false);
   const [waResult, setWaResult] = useState<any>(null);
 
@@ -766,7 +768,42 @@ export const IntegrationSettingsPage: React.FC = () => {
                         <ExternalLink className="w-3 h-3" />
                         <span>Google Maps</span>
                       </a>
+                      <button
+                        type="button"
+                        disabled={isLocating}
+                        onClick={() => {
+                          if (!navigator.geolocation) {
+                            toast.error('Geolocation is not supported by your browser');
+                            return;
+                          }
+                          setIsLocating(true);
+                          navigator.geolocation.getCurrentPosition(
+                            (pos) => {
+                              setLiveCoords({
+                                lat: Number(pos.coords.latitude.toFixed(6)),
+                                lng: Number(pos.coords.longitude.toFixed(6)),
+                              });
+                              setIsLocating(false);
+                              toast.success('Real-time GPS location loaded on map!');
+                            },
+                            (err) => {
+                              setIsLocating(false);
+                              toast.error(err.message || 'Location permission denied');
+                            },
+                            { enableHighAccuracy: true, timeout: 10000 },
+                          );
+                        }}
+                        className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg text-xs flex items-center gap-1 transition-colors cursor-pointer disabled:opacity-50"
+                      >
+                        <MapPin className="w-3 h-3" />
+                        <span>{isLocating ? 'Locating...' : 'Use My Current Location'}</span>
+                      </button>
                     </div>
+                    {liveCoords && (
+                      <p className="text-[11px] font-mono text-emerald-700 pt-1">
+                        Live GPS: Lat {liveCoords.lat}, Lng {liveCoords.lng}
+                      </p>
+                    )}
                   </div>
                 )}
 
@@ -790,7 +827,11 @@ export const IntegrationSettingsPage: React.FC = () => {
                 <div className="rounded-xl overflow-hidden border border-surface-200 shadow-inner bg-surface-100">
                   <iframe
                     title={`Google Map - ${selectedBranchMap.name}`}
-                    src={selectedBranchMap.mapLinks.embedUrl}
+                    src={
+                      liveCoords
+                        ? `https://maps.google.com/maps?q=${liveCoords.lat},${liveCoords.lng}&z=15&output=embed`
+                        : selectedBranchMap.mapLinks.embedUrl
+                    }
                     className="w-full h-88 border-0"
                     loading="lazy"
                     allowFullScreen
