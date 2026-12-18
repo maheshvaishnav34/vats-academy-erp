@@ -931,10 +931,18 @@ export const IntegrationSettingsPage: React.FC = () => {
 
           {/* Trigger Execution Result Output */}
           <div className="lg:col-span-5 bg-white p-6 rounded-2xl border border-surface-200 shadow-xs space-y-3">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-surface-800 flex items-center gap-1.5">
-              <Sparkles className="w-4 h-4 text-amber-600" />
-              <span>Trigger Output & Audit Verification</span>
-            </h4>
+            <div className="flex items-center justify-between gap-2">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-surface-800 flex items-center gap-1.5">
+                <Sparkles className="w-4 h-4 text-amber-600" />
+                <span>Trigger Output & Audit Verification</span>
+              </h4>
+              <a
+                href="/settings/notification-logs"
+                className="text-[11px] font-bold text-brandBlue hover:underline"
+              >
+                View Dispatch Logs &rarr;
+              </a>
+            </div>
             <p className="text-xs text-surface-500">
               Shows real-time response from notification orchestration engine and database record updates.
             </p>
