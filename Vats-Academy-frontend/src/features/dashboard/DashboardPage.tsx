@@ -352,8 +352,9 @@ export const DashboardPage: React.FC = () => {
             {roleSlug === 'branch_manager' && (
               <>
                 <Link to="/crm/admissions" className="px-3 py-1.5 bg-white/10 hover:bg-white/20 rounded-lg text-xs font-medium">Admissions</Link>
-                <Link to="/crm/leads" className="px-3 py-1.5 bg-white/10 hover:bg-white/20 rounded-lg text-xs font-medium">Leads</Link>
-                <Link to="/fees/invoices" className="px-3 py-1.5 bg-white/10 hover:bg-white/20 rounded-lg text-xs font-medium">Invoices</Link>
+                <Link to="/crm/leads" className="px-3 py-1.5 bg-white/10 hover:bg-white/20 rounded-lg text-xs font-medium">Enquiries</Link>
+                <Link to="/crm/follow-ups" className="px-3 py-1.5 bg-amber-400/20 hover:bg-amber-400/30 text-amber-300 rounded-lg text-xs font-semibold">Follow-Ups Queue</Link>
+                <Link to="/fees/invoices" className="px-3 py-1.5 bg-white/10 hover:bg-white/20 rounded-lg text-xs font-medium">Day-wise Collections</Link>
                 <Link to="/students" className="px-3 py-1.5 bg-white/10 hover:bg-white/20 rounded-lg text-xs font-medium">Students</Link>
               </>
             )}
