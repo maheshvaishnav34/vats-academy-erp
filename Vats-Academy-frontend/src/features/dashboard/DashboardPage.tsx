@@ -298,7 +298,6 @@ export const DashboardPage: React.FC = () => {
               )}
 
               {(roleSlug === 'super_admin' ||
-                roleSlug === 'admin' ||
                 roleSlug === 'branch_manager' ||
                 roleSlug === 'accountant') && (
                 <Link
