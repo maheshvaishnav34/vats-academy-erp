@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { academicsApi } from '../../api/academics.api';
+import { useBranchStore } from '../../stores/branchStore';
 import { AcademicSession, Intake } from '../../types/models.types';
 import { PaginationMeta } from '../../types/api.types';
 import { DataTable, Column } from '../../components/common/DataTable';
@@ -14,6 +15,7 @@ import { extractApiError } from '../../api/axiosInstance';
 import { usePermission } from '../../hooks/usePermission';
 
 export const AcademicSessionsPage: React.FC = () => {
+  const { currentBranchId } = useBranchStore();
   const { can } = usePermission();
   const [sessions, setSessions] = useState<AcademicSession[]>([]);
   const [intakes, setIntakes] = useState<Intake[]>([]);
@@ -41,7 +43,13 @@ export const AcademicSessionsPage: React.FC = () => {
     setIsLoading(true);
     try {
       const res = await academicsApi.getSessions();
-      setSessions(res.items);
+      const scopeMap = (() => {
+        try { return JSON.parse(localStorage.getItem('vats_branch_master_scope') || '{}'); } catch { return {}; }
+      })();
+      const filtered = currentBranchId
+        ? (res.items || []).filter((item: any) => scopeMap[`session_${item.id}`] === currentBranchId)
+        : (res.items || []);
+      setSessions(filtered);
     } catch (err) {
       console.error(err);
     } finally {

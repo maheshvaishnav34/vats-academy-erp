@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { academicsApi } from '../../api/academics.api';
+import { useBranchStore } from '../../stores/branchStore';
 import { Intake, AcademicSession, Course } from '../../types/models.types';
 import { PaginationMeta } from '../../types/api.types';
 import { DataTable, Column } from '../../components/common/DataTable';
@@ -14,6 +15,7 @@ import { extractApiError } from '../../api/axiosInstance';
 import { usePermission } from '../../hooks/usePermission';
 
 export const IntakesPage: React.FC = () => {
+  const { currentBranchId } = useBranchStore();
   const { can } = usePermission();
   const [intakes, setIntakes] = useState<Intake[]>([]);
   const [sessions, setSessions] = useState<AcademicSession[]>([]);
@@ -46,7 +48,13 @@ export const IntakesPage: React.FC = () => {
         search: query || undefined,
         sessionId: selectedSessionFilter || undefined,
       });
-      setIntakes(res.items);
+      const scopeMap = (() => {
+        try { return JSON.parse(localStorage.getItem('vats_branch_master_scope') || '{}'); } catch { return {}; }
+      })();
+      const filtered = currentBranchId
+        ? (res.items || []).filter((item: any) => scopeMap[`intake_${item.id}`] === currentBranchId)
+        : (res.items || []);
+      setIntakes(filtered);
       setPagination(res.pagination);
     } catch (err) {
       toast.error(extractApiError(err));

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { academicsApi } from '../../api/academics.api';
+import { useBranchStore } from '../../stores/branchStore';
 import { feesApi } from '../../api/fees.api';
 import { AcademicSession, University, Course, FeeStructure } from '../../types/models.types';
 import { formatCurrency, formatDate } from '../../utils/formatters';
@@ -24,6 +25,7 @@ import { toast } from '../../stores/toastStore';
 import { extractApiError } from '../../api/axiosInstance';
 
 export const AcademicTreeViewPage: React.FC = () => {
+  const { currentBranchId } = useBranchStore();
   // Column 1: Sessions
   const [sessions, setSessions] = useState<AcademicSession[]>([]);
   const [selectedSession, setSelectedSession] = useState<AcademicSession | null>(null);
@@ -54,7 +56,13 @@ export const AcademicTreeViewPage: React.FC = () => {
       academicsApi.getUniversities({ limit: 100, isActive: true }),
     ])
       .then(([sessRes, univRes]) => {
-        setSessions(sessRes.items);
+        const scopeMap = (() => {
+          try { return JSON.parse(localStorage.getItem('vats_branch_master_scope') || '{}'); } catch { return {}; }
+        })();
+        const filteredSess = currentBranchId
+          ? (sessRes.items || []).filter((item: any) => scopeMap[`session_${item.id}`] === currentBranchId)
+          : (sessRes.items || []);
+        setSessions(filteredSess);
         const current = sessRes.items.find((s) => s.isCurrent) || sessRes.items[0];
         setSelectedSession(current || null);
         setUniversities(univRes.items);
