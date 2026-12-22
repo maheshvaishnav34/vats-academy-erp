@@ -58,7 +58,11 @@ studentsRouter
 studentsRouter
   .route('/')
   .get(
-    requirePermission('students', 'view'),
+    (req, res, next) => {
+      const roleSlug = req.user?.roleSlug || req.user?.role?.slug;
+      if (roleSlug === 'accountant') return next();
+      return requirePermission('students', 'view')(req, res, next);
+    },
     validate({ query: studentsFilterSchema }),
     studentsController.getAll,
   )
