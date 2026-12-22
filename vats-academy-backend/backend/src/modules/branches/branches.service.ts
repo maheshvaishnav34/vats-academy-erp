@@ -92,7 +92,21 @@ export class BranchesService {
       }
     }
 
-    const branch = await branchesRepository.create(dto);
+    const {
+      whatsappNumber: _w,
+      adminWhatsappNumber: _aw,
+      receiptPrefix: _rp,
+      gstEnabled: _gst,
+      fallbackMobile: _fm,
+      defaultIntakeName: _din,
+      timezone: _tz,
+      currency: _cur,
+      latitude: _lat,
+      longitude: _lng,
+      ...branchPayload
+    } = dto as any;
+
+    const branch = await branchesRepository.create(branchPayload);
 
     // Write audit log
     await recordAuditLog({
@@ -150,7 +164,21 @@ export class BranchesService {
       }
     }
 
-    const updated = await branchesRepository.update(id, dto);
+    const {
+      whatsappNumber: _w,
+      adminWhatsappNumber: _aw,
+      receiptPrefix: _rp,
+      gstEnabled: _gst,
+      fallbackMobile: _fm,
+      defaultIntakeName: _din,
+      timezone: _tz,
+      currency: _cur,
+      latitude: _lat,
+      longitude: _lng,
+      ...branchPayload
+    } = dto as any;
+
+    const updated = await branchesRepository.update(id, branchPayload);
 
     await recordAuditLog({
       userId: updaterUserId,
