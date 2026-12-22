@@ -167,7 +167,7 @@ export class LeadsService {
           },
         });
       } catch (followUpErr) {
-        console.warn(`Auto follow-up skipped for lead ${lead.id}: ${(followUpErr as Error).message}`);
+        console.warn('Auto follow-up skipped:', (followUpErr as Error).message);
       }
 
       // Record assignment if assigned initially
