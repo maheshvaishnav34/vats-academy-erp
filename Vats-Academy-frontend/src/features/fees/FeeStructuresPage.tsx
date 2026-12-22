@@ -27,10 +27,10 @@ export const FeeStructuresPage: React.FC = () => {
   useEffect(() => {
     academicsApi.getUniversities({ limit: 100 }).then((res) => {
       setUniversities(filterMasterByBranch(res.items || [], 'univ', currentBranchId, branches));
-    }).catch(() => {});
+    }).catch(() => { });
     academicsApi.getIntakes({ limit: 100 }).then((res) => {
       setIntakes(filterMasterByBranch(res.items || [], 'intake', currentBranchId, branches));
-    }).catch(() => {});
+    }).catch(() => { });
   }, [currentBranchId]);
   const [pagination, setPagination] = useState<PaginationMeta>({
     page: 1,
@@ -93,8 +93,8 @@ export const FeeStructuresPage: React.FC = () => {
       })();
       const items = currentBranchId
         ? (res.items || []).filter((item: any) =>
-            item.branchId ? item.branchId === currentBranchId : scopeMap[`fee_struct_${item.id}`] === currentBranchId,
-          )
+          item.branchId ? item.branchId === currentBranchId : scopeMap[`fee_struct_${item.id}`] === currentBranchId,
+        )
         : (res.items || []);
       setStructures(items);
       setPagination({ ...res.pagination, total: currentBranchId ? items.length : res.pagination.total });

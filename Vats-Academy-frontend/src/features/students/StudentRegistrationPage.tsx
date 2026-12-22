@@ -374,11 +374,10 @@ export const StudentRegistrationPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setMode('quick')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all ${
-              mode === 'quick'
-                ? 'bg-white text-surface-900 shadow-2xs'
-                : 'text-surface-600 hover:text-surface-900'
-            }`}
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all ${mode === 'quick'
+              ? 'bg-white text-surface-900 shadow-2xs'
+              : 'text-surface-600 hover:text-surface-900'
+              }`}
           >
             <Sparkles className="w-3.5 h-3.5 text-amber-500" />
             <span>Short Admission Record</span>
@@ -386,11 +385,10 @@ export const StudentRegistrationPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setMode('full')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all ${
-              mode === 'full'
-                ? 'bg-white text-surface-900 shadow-2xs'
-                : 'text-surface-600 hover:text-surface-900'
-            }`}
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all ${mode === 'full'
+              ? 'bg-white text-surface-900 shadow-2xs'
+              : 'text-surface-600 hover:text-surface-900'
+              }`}
           >
             <Layers className="w-3.5 h-3.5 text-brandBlue" />
             <span>Full Profile Wizard</span>
@@ -428,13 +426,12 @@ export const StudentRegistrationPage: React.FC = () => {
                   className={`flex items-center gap-2.5 ${s.id < currentStep ? 'cursor-pointer' : ''}`}
                 >
                   <div
-                    className={`w-9 h-9 rounded-xl flex items-center justify-center font-bold text-xs transition-colors ${
-                      isDone
-                        ? 'bg-emerald-600 text-white'
-                        : isCurrent
+                    className={`w-9 h-9 rounded-xl flex items-center justify-center font-bold text-xs transition-colors ${isDone
+                      ? 'bg-emerald-600 text-white'
+                      : isCurrent
                         ? 'bg-brandBlue text-white shadow-xs'
                         : 'bg-surface-100 text-surface-400'
-                    }`}
+                      }`}
                   >
                     {isDone ? <Check className="w-4 h-4" /> : <Icon className="w-4 h-4" />}
                   </div>
@@ -443,9 +440,8 @@ export const StudentRegistrationPage: React.FC = () => {
                       Step 0{s.id}
                     </span>
                     <span
-                      className={`text-xs font-semibold ${
-                        isCurrent ? 'text-surface-900' : 'text-surface-500'
-                      }`}
+                      className={`text-xs font-semibold ${isCurrent ? 'text-surface-900' : 'text-surface-500'
+                        }`}
                     >
                       {s.title}
                     </span>
@@ -675,8 +671,8 @@ export const StudentRegistrationPage: React.FC = () => {
                     {!formValues.universityId
                       ? 'Select University first'
                       : colleges.length === 0
-                      ? 'No colleges in this university'
-                      : 'Select College (Optional)'}
+                        ? 'No colleges in this university'
+                        : 'Select College (Optional)'}
                   </option>
                   {colleges.map((c) => (
                     <option key={c.id} value={c.id}>
@@ -714,8 +710,8 @@ export const StudentRegistrationPage: React.FC = () => {
                     {!formValues.academicSessionId
                       ? 'Select Academic Session first'
                       : intakes.length === 0
-                      ? 'No intakes for this session'
-                      : 'Select Intake / Batch (Optional)'}
+                        ? 'No intakes for this session'
+                        : 'Select Intake / Batch (Optional)'}
                   </option>
                   {intakes.map((i) => (
                     <option key={i.id} value={i.id}>
