@@ -143,8 +143,15 @@ export const BranchesPage: React.FC = () => {
         await branchesApi.update(editingBranch.id, data);
         toast.success(`Branch ${data.name || editingBranch.name} updated successfully`);
       } else {
-        await branchesApi.create(data);
-        toast.success(`Branch ${data.name} created successfully`);
+        const createdBranch: any = await branchesApi.create(data);
+        if (createdBranch?.id) {
+          useBranchStore.getState().setBranches([
+            ...useBranchStore.getState().branches.filter((b) => b.id !== createdBranch.id),
+            createdBranch,
+          ]);
+          setActiveBranch(createdBranch);
+        }
+        toast.success(`Branch ${data.name} created successfully — starting fresh with 0 data!`);
       }
       setIsModalOpen(false);
       fetchBranches(pagination.page);

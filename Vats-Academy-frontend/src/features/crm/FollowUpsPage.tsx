@@ -74,15 +74,17 @@ export const FollowUpsPage: React.FC = () => {
       } else if (filterMode === 'overdue') {
         params.overdueFollowUp = 'true';
       }
-      if (selectedBranch) {
-        params.branchId = selectedBranch;
+      const effectiveBranch = selectedBranch || currentBranchId || '';
+      if (effectiveBranch) {
+        params.branchId = effectiveBranch;
       }
       if (search.trim()) {
         params.search = search.trim();
       }
 
       const res = await admissionsApi.getLeads(params);
-      setLeads(res.items || []);
+      const raw = res.items || [];
+      setLeads(effectiveBranch ? raw.filter((l: any) => l.branchId === effectiveBranch) : raw);
     } catch (err) {
       toast.error(extractApiError(err));
       console.error(err);
@@ -90,6 +92,10 @@ export const FollowUpsPage: React.FC = () => {
       setIsLoading(false);
     }
   };
+
+  useEffect(() => {
+    setSelectedBranch(currentBranchId || '');
+  }, [currentBranchId]);
 
   useEffect(() => {
     fetchFollowUps();

@@ -16,8 +16,10 @@ import {
   Eye,
 } from 'lucide-react';
 import { Modal } from '../../components/common/Modal';
+import { useBranchStore } from '../../stores/branchStore';
 
 export const AuditLogsPage: React.FC = () => {
+  const { currentBranchId } = useBranchStore();
   const [logs, setLogs] = useState<any[]>([]);
   const [moduleFilter, setModuleFilter] = useState('');
   const [actionFilter, setActionFilter] = useState('');
@@ -43,11 +45,20 @@ export const AuditLogsPage: React.FC = () => {
             limit: pagination.limit,
             module: moduleFilter || undefined,
             action: actionFilter || undefined,
+            branchId: currentBranchId || undefined,
           },
         }),
       );
-      setLogs(res.items || []);
-      setPagination(res.pagination || pagination);
+      const raw = res.items || [];
+      const items = currentBranchId
+        ? raw.filter((l: any) => (l.branchId || l.user?.branchId) === currentBranchId)
+        : raw;
+      setLogs(items);
+      setPagination(
+        res.pagination
+          ? { ...res.pagination, total: currentBranchId ? items.length : res.pagination.total }
+          : pagination,
+      );
     } catch (err) {
       toast.error(extractApiError(err));
       console.error('Failed to load audit logs:', err);
@@ -58,7 +69,7 @@ export const AuditLogsPage: React.FC = () => {
 
   useEffect(() => {
     fetchLogs(1);
-  }, [moduleFilter, actionFilter]);
+  }, [moduleFilter, actionFilter, currentBranchId]);
 
   const getActionColor = (action: string) => {
     switch (action?.toLowerCase()) {
