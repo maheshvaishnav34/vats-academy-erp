@@ -376,7 +376,6 @@ export class UsersService {
           branchId: branch.id,
           isActive: dto.isActive ?? true,
           isEmailVerified: true,
-          notes: (dto as any).notes ?? null,
         },
         select: {
           id: true,
