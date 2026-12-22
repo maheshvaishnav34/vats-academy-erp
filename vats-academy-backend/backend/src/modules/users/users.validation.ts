@@ -58,6 +58,7 @@ export const createStaffUserSchema = z.object({
   roleId: z.string().min(1, 'Role is required'),
   branchId: z.string().min(1, 'Branch is required'),
   isActive: z.boolean().optional().default(true),
+  notes: z.string().optional().nullable(),
 });
 
 export const updateUserStatusSchema = z.object({
