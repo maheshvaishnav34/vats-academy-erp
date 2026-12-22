@@ -1015,6 +1015,11 @@ export const LeadsPage: React.FC = () => {
               >
                 <option value="">Leave Unassigned (Queue)</option>
                 {(Array.isArray(branchStaff) ? branchStaff : [])
+                  .filter((s: any) => {
+                    const u = s.user || s;
+                    const slug = (u.role?.slug || '').toLowerCase();
+                    return slug === 'counsellor' || slug === 'admission_executive';
+                  })
                   .map((s: any) => {
                     const u = s.user || s;
                     const uid = s.userId || u.id;
