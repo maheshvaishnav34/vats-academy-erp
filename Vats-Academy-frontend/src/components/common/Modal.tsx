@@ -39,7 +39,7 @@ export const Modal: React.FC<ModalProps> = ({
   }[maxWidth];
 
   return (
-    <div className="fixed inset-0 z-[60] overflow-y-auto">
+    <div className="fixed inset-0 z-[60] overflow-y-auto !mt-0">
       {/* Backdrop */}
       <div
         className="fixed inset-0 bg-surface-900/50 backdrop-blur-sm transition-opacity"
