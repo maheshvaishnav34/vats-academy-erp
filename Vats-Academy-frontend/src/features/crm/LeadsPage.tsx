@@ -245,7 +245,7 @@ export const LeadsPage: React.FC = () => {
     if (data.assignedToId) {
       const targetStaff = (Array.isArray(branchStaff) ? branchStaff : []).find(
         (s: any) => (s.userId || s.user?.id || s.id) === data.assignedToId,
-      );
+      ) as any;
       const u = targetStaff?.user || targetStaff;
       let dailyLimit = 10;
       const match = (u?.notes || '').match(/\[EXPERTISE:(.*?)\]/);
