@@ -242,6 +242,27 @@ export const LeadsPage: React.FC = () => {
       toast.error('Pincode must be a valid 6-digit number');
       return;
     }
+    if (data.assignedToId) {
+      const targetStaff = (Array.isArray(branchStaff) ? branchStaff : []).find(
+        (s: any) => (s.userId || s.user?.id || s.id) === data.assignedToId,
+      );
+      const u = targetStaff?.user || targetStaff;
+      let dailyLimit = 10;
+      const match = (u?.notes || '').match(/\[EXPERTISE:(.*?)\]/);
+      if (match) {
+        try {
+          dailyLimit = Number(JSON.parse(match[1]).dailyLimit) || 10;
+        } catch {}
+      }
+      const todayStr = new Date().toISOString().split('T')[0];
+      const todayCount = leads.filter(
+        (l: any) => l.assignedToId === data.assignedToId && String(l.createdAt || '').startsWith(todayStr),
+      ).length;
+      if (todayCount >= dailyLimit) {
+        toast.error(`Selected counsellor has reached their daily enquiry limit (${todayCount}/${dailyLimit})`);
+        return;
+      }
+    }
     setIsSubmitting(true);
     try {
       const payload: any = {
@@ -999,8 +1020,9 @@ export const LeadsPage: React.FC = () => {
                     const selectedCourse = watch('courseId');
                     const isRecommended = Boolean(selectedCourse && expertiseCourses.includes(selectedCourse));
                     const isFull = todayCount >= dailyLimit;
-                    return { uid, fullName, roleLabel, email: u.email, isRecommended, isFull, todayCount, dailyLimit };
+                    return { uid, fullName, roleLabel, email: u.email, isRecommended, isFull, todayCount, dailyLimit, expertiseCourses, selectedCourse };
                   })
+                  .filter((c) => !c.selectedCourse || c.expertiseCourses.includes(c.selectedCourse))
                   .sort((a, b) => Number(b.isRecommended) - Number(a.isRecommended))
                   .map((c) => (
                     <option key={c.uid} value={c.uid} disabled={c.isFull}>
