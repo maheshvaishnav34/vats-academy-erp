@@ -121,7 +121,7 @@ export const AcademicSessionsPage: React.FC = () => {
         } as any);
         toast.success('Academic session updated successfully');
       } else {
-        await academicsApi.createSession({
+        const created: any = await academicsApi.createSession({
           name: data.name?.trim(),
           code: generatedCode,
           year: Number(data.year) || startYear,
@@ -130,6 +130,13 @@ export const AcademicSessionsPage: React.FC = () => {
           isActive: Boolean(data.isCurrent ?? data.isActive ?? true),
           ...(notesVal ? { notes: notesVal } : {}),
         } as any);
+        if (currentBranchId && created?.id) {
+          try {
+            const scopeMap = JSON.parse(localStorage.getItem('vats_branch_master_scope') || '{}');
+            scopeMap[`session_${created.id}`] = currentBranchId;
+            localStorage.setItem('vats_branch_master_scope', JSON.stringify(scopeMap));
+          } catch {}
+        }
         toast.success('Academic session created successfully');
       }
       setEditingSession(null);
@@ -143,7 +150,7 @@ export const AcademicSessionsPage: React.FC = () => {
 
   const onIntakeSubmit = async (data: any) => {
     try {
-      await academicsApi.createIntake({
+      const createdIntake: any = await academicsApi.createIntake({
         name: data.name,
         academicSessionId: data.academicSessionId || data.sessionId,
         startDate: data.startDate,
@@ -151,6 +158,13 @@ export const AcademicSessionsPage: React.FC = () => {
         admissionEndDate: data.endDate,
         capacity: Number(data.capacity) || undefined,
       } as any);
+      if (currentBranchId && createdIntake?.id) {
+        try {
+          const scopeMap = JSON.parse(localStorage.getItem('vats_branch_master_scope') || '{}');
+          scopeMap[`intake_${createdIntake.id}`] = currentBranchId;
+          localStorage.setItem('vats_branch_master_scope', JSON.stringify(scopeMap));
+        } catch {}
+      }
       toast.success('Intake created successfully');
       setIsIntakeModalOpen(false);
       resetIntake();

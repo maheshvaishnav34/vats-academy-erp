@@ -136,7 +136,14 @@ export const IntakesPage: React.FC = () => {
         await academicsApi.updateIntake(editingIntake.id, payload);
         toast.success('Intake updated successfully');
       } else {
-        await academicsApi.createIntake(payload);
+        const created: any = await academicsApi.createIntake(payload);
+        if (currentBranchId && created?.id) {
+          try {
+            const scopeMap = JSON.parse(localStorage.getItem('vats_branch_master_scope') || '{}');
+            scopeMap[`intake_${created.id}`] = currentBranchId;
+            localStorage.setItem('vats_branch_master_scope', JSON.stringify(scopeMap));
+          } catch {}
+        }
         toast.success('Intake created successfully');
       }
       setIsModalOpen(false);

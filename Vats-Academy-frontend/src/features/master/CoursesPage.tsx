@@ -109,6 +109,13 @@ export const CoursesPage: React.FC = () => {
         if ((data as any).universityId && created?.id) {
           localStorage.setItem(`vats_course_university_${created.id}`, (data as any).universityId);
         }
+        if (currentBranchId && created?.id) {
+          try {
+            const scopeMap = JSON.parse(localStorage.getItem('vats_branch_master_scope') || '{}');
+            scopeMap[`course_${created.id}`] = currentBranchId;
+            localStorage.setItem('vats_branch_master_scope', JSON.stringify(scopeMap));
+          } catch {}
+        }
         toast.success('Course created successfully');
       }
       setIsModalOpen(false);

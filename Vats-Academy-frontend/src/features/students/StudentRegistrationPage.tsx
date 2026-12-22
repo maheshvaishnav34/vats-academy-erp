@@ -103,7 +103,7 @@ export const StudentRegistrationPage: React.FC = () => {
 
   const formValues = watch();
 
-  // Load initial dropdowns
+  // Load initial dropdowns (strictly scoped to selected/active branch)
   useEffect(() => {
     branchesApi.getAll({ limit: 100, isActive: true }).then((res) => {
       setBranches(res.items);
@@ -113,45 +113,76 @@ export const StudentRegistrationPage: React.FC = () => {
         setValue('branchId', res.items[0].id);
       }
     }).catch(console.error);
+  }, [currentBranchId]);
+
+  // Reload academic master dropdowns strictly scoped to active/selected branch
+  useEffect(() => {
+    const scopeMap = (() => {
+      try { return JSON.parse(localStorage.getItem('vats_branch_master_scope') || '{}'); } catch { return {}; }
+    })();
+    const activeBranch = formValues.branchId || currentBranchId || '';
 
     academicsApi.getUniversities({ limit: 100, isActive: true }).then((res) => {
-      setUniversities(res.items);
+      const items = activeBranch
+        ? (res.items || []).filter((u: any) => scopeMap[`univ_${u.id}`] === activeBranch)
+        : (res.items || []);
+      setUniversities(items);
     }).catch(console.error);
 
     academicsApi.getCourses({ limit: 100, isActive: true }).then((res) => {
-      setCourses(res.items);
+      const items = activeBranch
+        ? (res.items || []).filter((c: any) => scopeMap[`course_${c.id}`] === activeBranch)
+        : (res.items || []);
+      setCourses(items);
     }).catch(console.error);
 
     academicsApi.getSessions({ limit: 50 }).then((res) => {
-      setSessions(res.items);
-      const current = res.items.find((s) => s.isCurrent) || res.items[0];
-      if (current && !formValues.academicSessionId) {
-        setValue('academicSessionId', current.id);
-      }
+      const items = activeBranch
+        ? (res.items || []).filter((s: any) => scopeMap[`session_${s.id}`] === activeBranch)
+        : (res.items || []);
+      setSessions(items);
+      const current = items.find((s) => s.isCurrent) || items[0];
+      setValue('academicSessionId', current ? current.id : '');
     }).catch(console.error);
-  }, [currentBranchId]);
+  }, [formValues.branchId, currentBranchId]);
 
-  // Dependent dropdown: University -> Colleges
+  // Dependent dropdown: University -> Colleges (branch-scoped)
   useEffect(() => {
+    const scopeMap = (() => {
+      try { return JSON.parse(localStorage.getItem('vats_branch_master_scope') || '{}'); } catch { return {}; }
+    })();
+    const activeBranch = formValues.branchId || currentBranchId || '';
+
     if (formValues.universityId) {
       academicsApi.getColleges({ universityId: formValues.universityId, limit: 100, isActive: true })
-        .then((res) => setColleges(res.items))
+        .then((res) => {
+          const raw = res.items || [];
+          setColleges(activeBranch ? raw.filter((c: any) => scopeMap[`college_${c.id}`] === activeBranch) : raw);
+        })
         .catch(() => setColleges([]));
     } else {
       setColleges([]);
     }
-  }, [formValues.universityId]);
+  }, [formValues.universityId, formValues.branchId, currentBranchId]);
 
-  // Dependent dropdown: Session -> Intakes
+  // Dependent dropdown: Session -> Intakes (branch-scoped)
   useEffect(() => {
+    const scopeMap = (() => {
+      try { return JSON.parse(localStorage.getItem('vats_branch_master_scope') || '{}'); } catch { return {}; }
+    })();
+    const activeBranch = formValues.branchId || currentBranchId || '';
+
     if (formValues.academicSessionId) {
       academicsApi.getIntakes({ sessionId: formValues.academicSessionId, limit: 50 })
-        .then((res) => setIntakes(res.items))
+        .then((res) => {
+          const raw = res.items || [];
+          setIntakes(activeBranch ? raw.filter((i: any) => scopeMap[`intake_${i.id}`] === activeBranch) : raw);
+        })
         .catch(() => setIntakes([]));
     } else {
       setIntakes([]);
     }
-  }, [formValues.academicSessionId]);
+  }, [formValues.academicSessionId, formValues.branchId, currentBranchId]);
 
   const steps = [
     { id: 1, title: 'Bio & Program', icon: User },

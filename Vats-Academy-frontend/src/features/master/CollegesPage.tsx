@@ -86,7 +86,14 @@ export const CollegesPage: React.FC = () => {
         await academicsApi.updateCollege(editingCollege.id, data);
         toast.success('College updated successfully');
       } else {
-        await academicsApi.createCollege(data);
+        const created: any = await academicsApi.createCollege(data);
+        if (currentBranchId && created?.id) {
+          try {
+            const scopeMap = JSON.parse(localStorage.getItem('vats_branch_master_scope') || '{}');
+            scopeMap[`college_${created.id}`] = currentBranchId;
+            localStorage.setItem('vats_branch_master_scope', JSON.stringify(scopeMap));
+          } catch {}
+        }
         toast.success('College created successfully');
       }
       setIsModalOpen(false);

@@ -132,7 +132,14 @@ export const UniversitiesPage: React.FC = () => {
         await academicsApi.updateUniversity(editingUniv.id, data);
         toast.success('University updated successfully');
       } else {
-        await academicsApi.createUniversity(data);
+        const created: any = await academicsApi.createUniversity(data);
+        if (currentBranchId && created?.id) {
+          try {
+            const scopeMap = JSON.parse(localStorage.getItem('vats_branch_master_scope') || '{}');
+            scopeMap[`univ_${created.id}`] = currentBranchId;
+            localStorage.setItem('vats_branch_master_scope', JSON.stringify(scopeMap));
+          } catch {}
+        }
         toast.success('University created successfully');
       }
       setIsModalOpen(false);

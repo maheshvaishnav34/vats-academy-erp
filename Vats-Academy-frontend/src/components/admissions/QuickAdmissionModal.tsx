@@ -81,32 +81,50 @@ export const QuickAdmissionModal: React.FC = () => {
       });
       setSelectedStructure(null);
 
-      // Fetch base academic hierarchy
+      // Fetch base academic hierarchy (strictly scoped to active branch when selected)
+      const scopeMap = (() => {
+        try { return JSON.parse(localStorage.getItem('vats_branch_master_scope') || '{}'); } catch { return {}; }
+      })();
+      const activeBranch = (formData as any).branchId || currentBranchId || '';
+
       academicsApi.getAcademicSessions().then((res) => {
-        setSessions(res.items);
-        const current = res.items.find((s) => s.isCurrent) || res.items[0];
+        const items = activeBranch
+          ? (res.items || []).filter((s: any) => scopeMap[`session_${s.id}`] === activeBranch)
+          : (res.items || []);
+        setSessions(items);
+        const current = items.find((s) => s.isCurrent) || items[0];
         if (current) {
           setFormData((prev) => ({ ...prev, sessionId: current.id }));
         }
       });
 
       academicsApi.getUniversities({ isActive: true, limit: 100 }).then((res) => {
-        setUniversities(res.items);
+        const items = activeBranch
+          ? (res.items || []).filter((u: any) => scopeMap[`univ_${u.id}`] === activeBranch)
+          : (res.items || []);
+        setUniversities(items);
       });
     }
-  }, [quickAdmissionOpen]);
+  }, [quickAdmissionOpen, currentBranchId]);
 
-  // Load Courses when University changes (with fallback to all active courses if none mapped)
+  // Load Courses when University changes (strictly scoped to active branch when selected)
   useEffect(() => {
+    const scopeMap = (() => {
+      try { return JSON.parse(localStorage.getItem('vats_branch_master_scope') || '{}'); } catch { return {}; }
+    })();
+    const activeBranch = (formData as any).branchId || currentBranchId || '';
+    const applyScope = (list: any[]) =>
+      activeBranch ? list.filter((c: any) => scopeMap[`course_${c.id}`] === activeBranch) : list;
+
     if (formData.universityId) {
       academicsApi
         .getUniversityCourses(formData.universityId)
         .then((items) => {
           if (Array.isArray(items) && items.length > 0) {
-            setCourses(items);
+            setCourses(applyScope(items));
           } else {
             academicsApi.getCourses({ isActive: true, limit: 100 }).then((res) => {
-              const all = res.items || [];
+              const all = applyScope(res.items || []);
               const filtered = all.filter(
                 (c: any) => (c.universityId || localStorage.getItem(`vats_course_university_${c.id}`)) === formData.universityId,
               );
@@ -115,25 +133,35 @@ export const QuickAdmissionModal: React.FC = () => {
           }
         })
         .catch(() => {
-          academicsApi.getCourses({ isActive: true, limit: 100 }).then((res) => setCourses(res.items || []));
+          academicsApi.getCourses({ isActive: true, limit: 100 }).then((res) => setCourses(applyScope(res.items || [])));
         });
     } else {
-      academicsApi.getCourses({ isActive: true, limit: 100 }).then((res) => setCourses(res.items || []));
+      academicsApi.getCourses({ isActive: true, limit: 100 }).then((res) => setCourses(applyScope(res.items || [])));
     }
-  }, [formData.universityId]);
+  }, [formData.universityId, currentBranchId]);
 
-  // Load Intakes when Session changes
+  // Load Intakes when Session changes (strictly scoped to active branch when selected)
   useEffect(() => {
+    const scopeMap = (() => {
+      try { return JSON.parse(localStorage.getItem('vats_branch_master_scope') || '{}'); } catch { return {}; }
+    })();
+    const activeBranch = (formData as any).branchId || currentBranchId || '';
+
     if (formData.sessionId) {
       academicsApi.getIntakes({ sessionId: formData.sessionId }).then((res) => {
-        const items = res.items || [];
+        const raw = res.items || [];
+        const items = activeBranch ? raw.filter((i: any) => scopeMap[`intake_${i.id}`] === activeBranch) : raw;
         setIntakes(items);
         if (items.length > 0) {
           setFormData((prev) => ({ ...prev, intakeId: items[0].id }));
+        } else {
+          setFormData((prev) => ({ ...prev, intakeId: '' }));
         }
       });
+    } else {
+      setIntakes([]);
     }
-  }, [formData.sessionId]);
+  }, [formData.sessionId, currentBranchId]);
 
   // Load Fee Structures when Course, Session, or University changes
   useEffect(() => {
