@@ -42,7 +42,13 @@ export const CollegesPage: React.FC = () => {
         limit: pagination.limit,
         search: query || undefined,
       });
-      setColleges(res.items);
+      const scopeMap = (() => {
+        try { return JSON.parse(localStorage.getItem('vats_branch_master_scope') || '{}'); } catch { return {}; }
+      })();
+      const filtered = currentBranchId
+        ? (res.items || []).filter((item: any) => scopeMap[`college_${item.id}`] === currentBranchId)
+        : (res.items || []);
+      setColleges(filtered);
       setPagination(res.pagination);
     } catch (err) {
       console.error(err);

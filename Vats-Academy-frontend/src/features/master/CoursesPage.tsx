@@ -42,7 +42,13 @@ export const CoursesPage: React.FC = () => {
         limit: pagination.limit,
         search: query || undefined,
       });
-      setCourses(res.items);
+      const scopeMap = (() => {
+        try { return JSON.parse(localStorage.getItem('vats_branch_master_scope') || '{}'); } catch { return {}; }
+      })();
+      const filtered = currentBranchId
+        ? (res.items || []).filter((item: any) => scopeMap[`course_${item.id}`] === currentBranchId)
+        : (res.items || []);
+      setCourses(filtered);
       setPagination(res.pagination);
     } catch (err) {
       console.error(err);
