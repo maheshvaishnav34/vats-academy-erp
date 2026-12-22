@@ -149,6 +149,7 @@ export class LeadsService {
           ...(dto.courseId ? { course: { connect: { id: dto.courseId } } } : {}),
           ...(dto.academicSessionId ? { academicSession: { connect: { id: dto.academicSessionId } } } : {}),
           ...(dto.intakeId ? { intake: { connect: { id: dto.intakeId } } } : {}),
+          nextFollowUpDate: new Date(),
           notes: dto.notes || null,
         },
         tx,
