@@ -67,6 +67,16 @@ export const updateBranchSchema = z
       .optional(),
     managerId: z.string().trim().nullable().optional(),
     isActive: z.boolean().optional(),
+    whatsappNumber: z.string().trim().max(20).nullable().optional(),
+    adminWhatsappNumber: z.string().trim().max(20).nullable().optional(),
+    receiptPrefix: z.string().trim().max(30).nullable().optional(),
+    gstEnabled: z.boolean().optional(),
+    fallbackMobile: z.string().trim().max(20).nullable().optional(),
+    defaultIntakeName: z.string().trim().max(100).nullable().optional(),
+    timezone: z.string().trim().max(100).nullable().optional(),
+    currency: z.string().trim().max(10).nullable().optional(),
+    latitude: z.union([z.number(), z.string()]).nullable().optional(),
+    longitude: z.union([z.number(), z.string()]).nullable().optional(),
   })
   .strict();
 
