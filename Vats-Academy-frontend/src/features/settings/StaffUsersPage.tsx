@@ -219,6 +219,18 @@ export const StaffUsersPage: React.FC = () => {
             type="button"
             onClick={() => {
               setEditingUser(row);
+              let parsedCourses: string[] = [];
+              let parsedLimit = 10;
+              const match = ((row as any).notes || '').match(/\[EXPERTISE:(.*?)\]/);
+              if (match) {
+                try {
+                  const p = JSON.parse(match[1]);
+                  parsedCourses = p.courses || [];
+                  parsedLimit = Number(p.dailyLimit) || 10;
+                } catch {}
+              }
+              setExpertiseCourses(parsedCourses);
+              setDailyLimit(parsedLimit);
               reset({
                 firstName: row.firstName,
                 lastName: row.lastName,
