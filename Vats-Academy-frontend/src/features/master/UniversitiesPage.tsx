@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { academicsApi } from '../../api/academics.api';
+import { useBranchStore } from '../../stores/branchStore';
 import { University } from '../../types/models.types';
 import { PaginationMeta } from '../../types/api.types';
 import { DataTable, Column } from '../../components/common/DataTable';
@@ -61,7 +62,16 @@ export const UniversitiesPage: React.FC = () => {
         limit: pagination.limit,
         search: query || undefined,
       });
-      setUniversities(res.items);
+      const branchId = useBranchStore.getState().currentBranchId;
+      let items = res.items;
+      if (branchId) {
+        try {
+          const map = JSON.parse(localStorage.getItem('vats_branch_universities') || '{}');
+          const allowedIds: string[] = map[branchId] || [];
+          items = items.filter((u: any) => allowedIds.includes(u.id));
+        } catch {}
+      }
+      setUniversities(items);
       setPagination(res.pagination);
     } catch (err) {
       console.error(err);
