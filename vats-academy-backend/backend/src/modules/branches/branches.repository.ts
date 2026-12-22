@@ -421,6 +421,7 @@ export class BranchesRepository {
               email: true,
               phone: true,
               isActive: true,
+              notes: true,
               role: {
                 select: {
                   id: true,
