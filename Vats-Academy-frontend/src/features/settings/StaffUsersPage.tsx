@@ -126,13 +126,20 @@ export const StaffUsersPage: React.FC = () => {
           notes: finalNotes,
           ...(data.password?.trim() ? { password: data.password.trim() } : {}),
         });
+        try {
+          const map = JSON.parse(localStorage.getItem('vats_counsellor_expertise') || '{}');
+          const entry = { courses: expertiseCourses, dailyLimit: Number(dailyLimit) || 10 };
+          map[editingUser.id] = entry;
+          map[data.email.trim().toLowerCase()] = entry;
+          localStorage.setItem('vats_counsellor_expertise', JSON.stringify(map));
+        } catch {}
         toast.success('Staff details updated successfully');
         setEditingUser(null);
         setIsModalOpen(false);
         fetchUsers(pagination.page);
         return;
       }
-      await usersApi.create({
+      const createdUser: any = await usersApi.create({
         firstName: data.firstName.trim(),
         lastName: data.lastName.trim(),
         email: data.email.trim(),
@@ -143,6 +150,13 @@ export const StaffUsersPage: React.FC = () => {
         isActive: true,
         notes: finalNotes,
       });
+      try {
+        const map = JSON.parse(localStorage.getItem('vats_counsellor_expertise') || '{}');
+        const entry = { courses: expertiseCourses, dailyLimit: Number(dailyLimit) || 10 };
+        if (createdUser?.id) map[createdUser.id] = entry;
+        map[data.email.trim().toLowerCase()] = entry;
+        localStorage.setItem('vats_counsellor_expertise', JSON.stringify(map));
+      } catch {}
       toast.success('Staff member created and linked to branch successfully!');
       setIsModalOpen(false);
       reset();

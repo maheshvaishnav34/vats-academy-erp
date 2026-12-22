@@ -1005,8 +1005,16 @@ export const LeadsPage: React.FC = () => {
                     const roleLabel = u.role?.name ? ` [${u.role.name}]` : '';
                     let expertiseCourses: string[] = [];
                     let dailyLimit = 10;
+                    try {
+                      const map = JSON.parse(localStorage.getItem('vats_counsellor_expertise') || '{}');
+                      const saved = map[uid] || (u.email ? map[String(u.email).toLowerCase()] : null);
+                      if (saved) {
+                        expertiseCourses = saved.courses || [];
+                        dailyLimit = Number(saved.dailyLimit) || 10;
+                      }
+                    } catch {}
                     const match = (u.notes || '').match(/\[EXPERTISE:(.*?)\]/);
-                    if (match) {
+                    if (match && expertiseCourses.length === 0) {
                       try {
                         const parsed = JSON.parse(match[1]);
                         expertiseCourses = parsed.courses || [];
@@ -1022,6 +1030,7 @@ export const LeadsPage: React.FC = () => {
                     const isFull = todayCount >= dailyLimit;
                     return { uid, fullName, roleLabel, email: u.email, isRecommended, isFull, todayCount, dailyLimit, expertiseCourses, selectedCourse };
                   })
+                  .filter((c) => !c.selectedCourse || c.expertiseCourses.includes(c.selectedCourse))
                   .sort((a, b) => Number(b.isRecommended) - Number(a.isRecommended))
                   .map((c) => (
                     <option key={c.uid} value={c.uid} disabled={c.isFull}>
