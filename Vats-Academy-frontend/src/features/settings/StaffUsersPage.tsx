@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { usersApi, StaffUser } from '../../api/users.api';
+import { academicsApi } from '../../api/academics.api';
 import { useBranchStore } from '../../stores/branchStore';
 import { PaginationMeta } from '../../types/api.types';
 import { DataTable, Column } from '../../components/common/DataTable';
@@ -15,6 +16,9 @@ export const StaffUsersPage: React.FC = () => {
   const { currentBranchId, branches } = useBranchStore();
   const [users, setUsers] = useState<StaffUser[]>([]);
   const [roles, setRoles] = useState<any[]>([]);
+  const [courses, setCourses] = useState<any[]>([]);
+  const [expertiseCourses, setExpertiseCourses] = useState<string[]>([]);
+  const [dailyLimit, setDailyLimit] = useState<number>(10);
   const [roleFilter, setRoleFilter] = useState('');
   const [search, setSearch] = useState('');
   const [pagination, setPagination] = useState<PaginationMeta>({
@@ -63,6 +67,7 @@ export const StaffUsersPage: React.FC = () => {
       .getRoles()
       .then((res) => setRoles(Array.isArray(res) ? res : []))
       .catch(() => setRoles([]));
+    academicsApi.getCourses({ limit: 100 }).then((res: any) => setCourses(res.items || [])).catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -105,6 +110,10 @@ export const StaffUsersPage: React.FC = () => {
       return;
     }
 
+    const expertiseTag = `[EXPERTISE:${JSON.stringify({ courses: expertiseCourses, dailyLimit: Number(dailyLimit) || 10 })}]`;
+    const cleanNotes = (data.notes || '').replace(/\[EXPERTISE:.*?\]/g, '').trim();
+    const finalNotes = cleanNotes ? `${cleanNotes} ${expertiseTag}` : expertiseTag;
+
     try {
       if (editingUser) {
         await usersApi.update(editingUser.id, {
@@ -114,6 +123,7 @@ export const StaffUsersPage: React.FC = () => {
           phone: data.phone?.trim() || undefined,
           roleId: data.roleId,
           branchId: data.branchId,
+          notes: finalNotes,
           ...(data.password?.trim() ? { password: data.password.trim() } : {}),
         });
         toast.success('Staff details updated successfully');
@@ -131,6 +141,7 @@ export const StaffUsersPage: React.FC = () => {
         roleId: data.roleId,
         branchId: data.branchId,
         isActive: true,
+        notes: finalNotes,
       });
       toast.success('Staff member created and linked to branch successfully!');
       setIsModalOpen(false);
@@ -419,6 +430,42 @@ export const StaffUsersPage: React.FC = () => {
               placeholder="e.g. rahul.sharma"
               className="w-full px-3 py-2 text-sm bg-surface-50 border border-surface-200 rounded-xl focus:ring-2 focus:ring-brandBlue focus:outline-none"
             />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 bg-surface-50 rounded-xl border border-surface-200">
+            <div>
+              <label className="block text-xs font-semibold text-surface-700 mb-1">Course Expertise (For Auto-Routing)</label>
+              <div className="max-h-24 overflow-y-auto space-y-1 pr-1">
+                {courses.map((c: any) => (
+                  <label key={c.id} className="flex items-center gap-1.5 text-xs text-surface-700 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={expertiseCourses.includes(c.id)}
+                      onChange={(e) => {
+                        setExpertiseCourses((prev) =>
+                          e.target.checked ? [...prev, c.id] : prev.filter((id) => id !== c.id),
+                        );
+                      }}
+                      className="rounded border-surface-300 text-brandBlue focus:ring-brandBlue"
+                    />
+                    <span className="truncate">{c.name}</span>
+                  </label>
+                ))}
+                {courses.length === 0 && <span className="text-[11px] text-surface-400">No courses loaded</span>}
+              </div>
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-surface-700 mb-1">Daily Enquiry Limit</label>
+              <input
+                type="number"
+                min={1}
+                max={100}
+                value={dailyLimit}
+                onChange={(e) => setDailyLimit(Math.max(1, Number(e.target.value) || 10))}
+                className="w-full px-3 py-2 text-sm bg-white border border-surface-200 rounded-xl focus:ring-2 focus:ring-brandBlue focus:outline-none"
+              />
+              <p className="text-[10px] text-surface-500 mt-1">Default: 10 enquiries/day</p>
+            </div>
           </div>
 
           <div>

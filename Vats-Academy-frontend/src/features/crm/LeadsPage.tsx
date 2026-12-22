@@ -976,17 +976,38 @@ export const LeadsPage: React.FC = () => {
                 className="w-full px-3 py-2 text-sm bg-surface-50 border border-surface-200 rounded-xl focus:ring-2 focus:ring-brandBlue focus:outline-none"
               >
                 <option value="">Leave Unassigned (Queue)</option>
-                {(Array.isArray(branchStaff) ? branchStaff : []).map((s: any) => {
-                  const u = s.user || s;
-                  const uid = s.userId || u.id;
-                  const fullName = `${u.firstName || ''} ${u.lastName || ''}`.trim() || u.email || 'Staff';
-                  const roleLabel = u.role?.name ? ` [${u.role.name}]` : '';
-                  return (
-                    <option key={uid} value={uid}>
-                      {fullName}{roleLabel} ({u.email || 'no-email'})
+                {(Array.isArray(branchStaff) ? branchStaff : [])
+                  .map((s: any) => {
+                    const u = s.user || s;
+                    const uid = s.userId || u.id;
+                    const fullName = `${u.firstName || ''} ${u.lastName || ''}`.trim() || u.email || 'Staff';
+                    const roleLabel = u.role?.name ? ` [${u.role.name}]` : '';
+                    let expertiseCourses: string[] = [];
+                    let dailyLimit = 10;
+                    const match = (u.notes || '').match(/\[EXPERTISE:(.*?)\]/);
+                    if (match) {
+                      try {
+                        const parsed = JSON.parse(match[1]);
+                        expertiseCourses = parsed.courses || [];
+                        dailyLimit = Number(parsed.dailyLimit) || 10;
+                      } catch {}
+                    }
+                    const todayStr = new Date().toISOString().split('T')[0];
+                    const todayCount = leads.filter(
+                      (l: any) => l.assignedToId === uid && String(l.createdAt || '').startsWith(todayStr),
+                    ).length;
+                    const selectedCourse = watch('courseId');
+                    const isRecommended = Boolean(selectedCourse && expertiseCourses.includes(selectedCourse));
+                    const isFull = todayCount >= dailyLimit;
+                    return { uid, fullName, roleLabel, email: u.email, isRecommended, isFull, todayCount, dailyLimit };
+                  })
+                  .sort((a, b) => Number(b.isRecommended) - Number(a.isRecommended))
+                  .map((c) => (
+                    <option key={c.uid} value={c.uid} disabled={c.isFull}>
+                      {c.isRecommended ? '⭐ Recommended: ' : ''}
+                      {c.fullName}{c.roleLabel} {c.isFull ? `(Full ${c.todayCount}/${c.dailyLimit} Today)` : `(${c.todayCount}/${c.dailyLimit} Today)`}
                     </option>
-                  );
-                })}
+                  ))}
               </select>
             </div>
             <div>
