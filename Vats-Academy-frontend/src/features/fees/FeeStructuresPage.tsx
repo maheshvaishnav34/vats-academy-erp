@@ -19,7 +19,7 @@ export const FeeStructuresPage: React.FC = () => {
   const [categories, setCategories] = useState<FeeCategory[]>([]);
   const [courses, setCourses] = useState<Course[]>([]);
   const [sessions, setSessions] = useState<AcademicSession[]>([]);
-  const { branches } = useBranchStore();
+  const { branches, currentBranchId } = useBranchStore();
   const [universities, setUniversities] = useState<any[]>([]);
   const [intakes, setIntakes] = useState<any[]>([]);
 
@@ -81,9 +81,18 @@ export const FeeStructuresPage: React.FC = () => {
         page,
         limit: pagination.limit,
         search: query || undefined,
-      });
-      setStructures(res.items);
-      setPagination(res.pagination);
+        branchId: currentBranchId || undefined,
+      } as any);
+      const scopeMap = (() => {
+        try { return JSON.parse(localStorage.getItem('vats_branch_master_scope') || '{}'); } catch { return {}; }
+      })();
+      const items = currentBranchId
+        ? (res.items || []).filter((item: any) =>
+            item.branchId ? item.branchId === currentBranchId : scopeMap[`fee_struct_${item.id}`] === currentBranchId,
+          )
+        : (res.items || []);
+      setStructures(items);
+      setPagination({ ...res.pagination, total: currentBranchId ? items.length : res.pagination.total });
     } catch (err) {
       console.error(err);
     } finally {
@@ -109,7 +118,7 @@ export const FeeStructuresPage: React.FC = () => {
   useEffect(() => {
     fetchStructures(1, search);
     fetchAuxData();
-  }, [search]);
+  }, [search, currentBranchId]);
 
   const onCategorySubmit = async (data: Partial<FeeCategory>) => {
     try {

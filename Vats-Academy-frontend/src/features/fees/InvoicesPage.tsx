@@ -10,8 +10,10 @@ import { Modal } from '../../components/common/Modal';
 import { formatCurrency, formatDate } from '../../utils/formatters';
 import { Plus, CreditCard, Ban } from 'lucide-react';
 import { useForm } from 'react-hook-form';
+import { useBranchStore } from '../../stores/branchStore';
 
 export const InvoicesPage: React.FC = () => {
+  const { currentBranchId } = useBranchStore();
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [pagination, setPagination] = useState<PaginationMeta>({
     page: 1,
@@ -40,18 +42,26 @@ export const InvoicesPage: React.FC = () => {
         page,
         limit: pagination.limit,
         search: query || undefined,
-      });
+        branchId: currentBranchId || undefined,
+      } as any);
       if (res.items && res.items.length > 0) {
-        setInvoices(res.items);
-        setPagination(res.pagination);
+        const items = currentBranchId
+          ? res.items.filter((inv: any) => (inv.branchId || inv.student?.branchId) === currentBranchId)
+          : res.items;
+        setInvoices(items);
+        setPagination({ ...res.pagination, total: currentBranchId ? items.length : res.pagination.total });
       } else {
         // Fallback: derive invoices from active student fee allocations
         const allocRes = await feesApi.getAllocations({
           page,
           limit: pagination.limit,
           search: query || undefined,
+          branchId: currentBranchId || undefined,
         } as any);
-        const mapped = (allocRes.items || []).map((a: any) => ({
+        const allocItems = currentBranchId
+          ? (allocRes.items || []).filter((a: any) => (a.branchId || a.student?.branchId) === currentBranchId)
+          : (allocRes.items || []);
+        const mapped = allocItems.map((a: any) => ({
           id: a.id,
           invoiceNumber: `INV-${a.allocationCode || a.allocationNumber || a.id.slice(0, 8).toUpperCase()}`,
           student: a.student,
@@ -67,7 +77,7 @@ export const InvoicesPage: React.FC = () => {
           createdAt: a.createdAt,
         }));
         setInvoices(mapped as any);
-        setPagination(allocRes.pagination);
+        setPagination({ ...allocRes.pagination, total: currentBranchId ? mapped.length : allocRes.pagination.total });
       }
     } catch (err) {
       console.error(err);
@@ -78,7 +88,7 @@ export const InvoicesPage: React.FC = () => {
 
   useEffect(() => {
     fetchInvoices(1, search);
-  }, [search]);
+  }, [search, currentBranchId]);
 
   const onCancelInvoice = async (data: { reason: string }) => {
     if (!cancelTarget) return;

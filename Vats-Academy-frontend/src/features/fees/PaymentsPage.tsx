@@ -89,9 +89,13 @@ export const PaymentsPage: React.FC = () => {
       const res = await feesApi.getPayments({
         page,
         limit: pagination.limit,
-      });
-      setPayments(res.items);
-      setPagination(res.pagination);
+        branchId: currentBranchId || undefined,
+      } as any);
+      const items = currentBranchId
+        ? (res.items || []).filter((p: any) => (p.branchId || p.student?.branchId) === currentBranchId)
+        : (res.items || []);
+      setPayments(items);
+      setPagination({ ...res.pagination, total: currentBranchId ? items.length : res.pagination.total });
     } catch (err) {
       console.error(err);
     } finally {
@@ -111,7 +115,7 @@ export const PaymentsPage: React.FC = () => {
       setIsSearchingStudent(true);
       const timer = setTimeout(() => {
         studentsApi
-          .getAll({ search: posSearchTerm.trim(), limit: 8 })
+          .getAll({ search: posSearchTerm.trim(), limit: 8, branchId: currentBranchId || undefined } as any)
           .then((res) => setSearchedStudents(res.items))
           .catch(() => setSearchedStudents([]))
           .finally(() => setIsSearchingStudent(false));

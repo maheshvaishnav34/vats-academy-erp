@@ -59,15 +59,19 @@ export const NotificationLogsPage: React.FC = () => {
   const fetchLogs = async (page = 1) => {
     setIsLoading(true);
     try {
+      const effectiveBranchId = branchFilter || currentBranchId || undefined;
       const res = await notificationsApi.getDispatchLogs({
         page,
         limit: pagination.limit,
         channel: channelFilter || undefined,
         status: statusFilter || undefined,
-        branchId: branchFilter || undefined,
+        branchId: effectiveBranchId,
       });
-      setLogs(res.items);
-      setPagination(res.pagination);
+      const items = effectiveBranchId
+        ? (res.items || []).filter((l: any) => l.branchId === effectiveBranchId)
+        : (res.items || []);
+      setLogs(items);
+      setPagination({ ...res.pagination, total: effectiveBranchId ? items.length : res.pagination.total });
     } catch (err) {
       console.error('Failed to load dispatch logs:', err);
     } finally {
@@ -77,7 +81,7 @@ export const NotificationLogsPage: React.FC = () => {
 
   useEffect(() => {
     fetchLogs(1);
-  }, [channelFilter, statusFilter, branchFilter]);
+  }, [channelFilter, statusFilter, branchFilter, currentBranchId]);
 
   const handleResend = async (id: string) => {
     setResendingId(id);

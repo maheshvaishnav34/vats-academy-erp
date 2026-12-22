@@ -57,10 +57,18 @@ export const FeeAllocationsPage: React.FC = () => {
   const fetchAllocations = async (page = 1) => {
     setIsLoading(true);
     try {
-      const res: any = await feesApi.getAllocations({ page, limit: pagination.limit });
-      setAllocations(Array.isArray(res?.items) ? res.items : Array.isArray(res) ? res : []);
+      const res: any = await feesApi.getAllocations({
+        page,
+        limit: pagination.limit,
+        branchId: currentBranchId || undefined,
+      } as any);
+      const raw = Array.isArray(res?.items) ? res.items : Array.isArray(res) ? res : [];
+      const items = currentBranchId
+        ? raw.filter((item: any) => !item.branchId || item.branchId === currentBranchId ? item.branchId === currentBranchId : false)
+        : raw;
+      setAllocations(items);
       if (res?.pagination) {
-        setPagination(res.pagination);
+        setPagination({ ...res.pagination, total: currentBranchId ? items.length : res.pagination.total });
       }
     } catch (err) {
       console.error(err);
@@ -73,18 +81,21 @@ export const FeeAllocationsPage: React.FC = () => {
   useEffect(() => {
     fetchAllocations(1);
     feesApi
-      .getStructures({ limit: 100 })
-      .then((res) => setStructures(res?.items || (Array.isArray(res) ? res : [])))
+      .getStructures({ limit: 100, branchId: currentBranchId || undefined } as any)
+      .then((res) => {
+        const raw = res?.items || (Array.isArray(res) ? res : []);
+        setStructures(currentBranchId ? raw.filter((s: any) => s.branchId === currentBranchId) : raw);
+      })
       .catch(() => setStructures([]));
     studentsApi
-      .getAll({ limit: 100 })
+      .getAll({ limit: 100, branchId: currentBranchId || undefined } as any)
       .then((res) => setStudents(res?.items || (Array.isArray(res) ? res : [])))
       .catch(() => setStudents([]));
     feesApi
       .getScholarships({ limit: 100 })
       .then((res: any) => setScholarships(res?.items || (Array.isArray(res) ? res : [])))
       .catch(() => setScholarships([]));
-  }, []);
+  }, [currentBranchId]);
 
   const onAllocateSubmit = async (data: {
     studentId: string;

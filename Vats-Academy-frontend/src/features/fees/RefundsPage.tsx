@@ -11,8 +11,10 @@ import { Modal } from '../../components/common/Modal';
 import { formatCurrency, formatDate } from '../../utils/formatters';
 import { Plus, Undo2, Check, X, CreditCard } from 'lucide-react';
 import { useForm } from 'react-hook-form';
+import { useBranchStore } from '../../stores/branchStore';
 
 export const RefundsPage: React.FC = () => {
+  const { currentBranchId } = useBranchStore();
   const [refunds, setRefunds] = useState<Refund[]>([]);
   const [students, setStudents] = useState<Student[]>([]);
   const [studentPayments, setStudentPayments] = useState<any[]>([]);
@@ -87,9 +89,16 @@ export const RefundsPage: React.FC = () => {
   const fetchRefunds = async (page = 1) => {
     setIsLoading(true);
     try {
-      const res = await feesApi.getRefunds({ page, limit: pagination.limit });
-      setRefunds(res.items);
-      setPagination(res.pagination);
+      const res = await feesApi.getRefunds({
+        page,
+        limit: pagination.limit,
+        branchId: currentBranchId || undefined,
+      } as any);
+      const items = currentBranchId
+        ? (res.items || []).filter((r: any) => (r.branchId || r.student?.branchId) === currentBranchId)
+        : (res.items || []);
+      setRefunds(items);
+      setPagination({ ...res.pagination, total: currentBranchId ? items.length : res.pagination.total });
     } catch (err) {
       console.error(err);
     } finally {
@@ -99,8 +108,11 @@ export const RefundsPage: React.FC = () => {
 
   useEffect(() => {
     fetchRefunds(1);
-    studentsApi.getAll({ limit: 100 }).then((res) => setStudents(res.items));
-  }, []);
+    studentsApi
+      .getAll({ limit: 100, branchId: currentBranchId || undefined } as any)
+      .then((res) => setStudents(res.items))
+      .catch(() => setStudents([]));
+  }, [currentBranchId]);
 
   const onRequestSubmit = async (data: any) => {
     try {
