@@ -73,12 +73,18 @@ export class BranchesService {
     creatorUserId: string,
     meta?: { ip?: string; userAgent?: string },
   ) {
-    // Prevent duplicate branch code (including soft-deleted branches)
+    // Prevent duplicate branch code among active branches; free up code if previously soft-deleted
     const existing = await prisma.branch.findUnique({
       where: { code: dto.code },
     });
     if (existing) {
-      throw ApiError.conflict(`Branch with code '${dto.code}' already exists. Please use a different Branch Code.`);
+      if (!existing.deletedAt) {
+        throw ApiError.conflict(`Branch with code '${dto.code}' already exists. Please use a different Branch Code.`);
+      }
+      await prisma.branch.update({
+        where: { id: existing.id },
+        data: { code: `${existing.code}_DEL_${Date.now()}`.slice(0, 20) },
+      });
     }
 
     // Validate branch manager user if provided
@@ -271,6 +277,10 @@ export class BranchesService {
     }
 
     const deleted = await branchesRepository.softDelete(id);
+    await prisma.branch.update({
+      where: { id },
+      data: { code: `${deleted.code}_DEL_${Date.now()}`.slice(0, 20) },
+    });
 
     await recordAuditLog({
       userId: deleterUserId,
