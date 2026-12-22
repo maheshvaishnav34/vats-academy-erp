@@ -1022,7 +1022,7 @@ export const LeadsPage: React.FC = () => {
                     const isFull = todayCount >= dailyLimit;
                     return { uid, fullName, roleLabel, email: u.email, isRecommended, isFull, todayCount, dailyLimit, expertiseCourses, selectedCourse };
                   })
-                  .filter((c) => !c.selectedCourse || c.expertiseCourses.includes(c.selectedCourse))
+                  .filter((c) => !c.selectedCourse || c.expertiseCourses.length === 0 || c.expertiseCourses.includes(c.selectedCourse))
                   .sort((a, b) => Number(b.isRecommended) - Number(a.isRecommended))
                   .map((c) => (
                     <option key={c.uid} value={c.uid} disabled={c.isFull}>
