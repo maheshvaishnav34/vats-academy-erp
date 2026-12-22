@@ -61,7 +61,13 @@ export const AcademicSessionsPage: React.FC = () => {
     setIsLoading(true);
     try {
       const res = await academicsApi.getIntakes();
-      setIntakes(res.items);
+      const scopeMap = (() => {
+        try { return JSON.parse(localStorage.getItem('vats_branch_master_scope') || '{}'); } catch { return {}; }
+      })();
+      const filtered = currentBranchId
+        ? (res.items || []).filter((item: any) => scopeMap[`intake_${item.id}`] === currentBranchId)
+        : (res.items || []);
+      setIntakes(filtered);
     } catch (err) {
       console.error(err);
     } finally {
@@ -72,11 +78,12 @@ export const AcademicSessionsPage: React.FC = () => {
   useEffect(() => {
     if (activeTab === 'sessions') {
       fetchSessions();
+      fetchIntakes();
     } else {
       fetchIntakes();
       fetchSessions();
     }
-  }, [activeTab]);
+  }, [activeTab, currentBranchId]);
 
   const onSessionSubmit = async (data: Partial<AcademicSession>) => {
     if (!data.name?.trim()) {

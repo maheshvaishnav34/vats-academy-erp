@@ -132,11 +132,31 @@ export const LeadsPage: React.FC = () => {
     academicsApi.getUniversities({ limit: 100, isActive: true }).then((res) => setUniversities(res.items)).catch(console.error);
   }, []);
 
-  // Fetch Dashboard Metrics
+  // Fetch Dashboard Metrics (strictly scoped to currentBranchId when selected)
   const fetchMetrics = async () => {
     try {
-      const data = await admissionsApi.getDashboardMetrics();
-      setMetrics(data);
+      if (currentBranchId) {
+        const res = await admissionsApi.getLeads({ branchId: currentBranchId, limit: 200 });
+        const branchLeads = (res.items || []).filter((l: any) => l.branchId === currentBranchId);
+        const total = branchLeads.length;
+        const newCount = branchLeads.filter((l: any) => (l.status || '').toLowerCase() === 'new').length;
+        const counsellingCount = branchLeads.filter((l: any) => (l.status || '').toLowerCase() === 'counselling').length;
+        const appCount = branchLeads.filter((l: any) => ['applied', 'under_review', 'approved', 'admitted'].includes((l.status || '').toLowerCase())).length;
+        const pendingReview = branchLeads.filter((l: any) => (l.status || '').toLowerCase() === 'under_review').length;
+        const admittedCount = branchLeads.filter((l: any) => ['admitted', 'enrolled'].includes((l.status || '').toLowerCase())).length;
+        setMetrics({
+          totalLeads: total,
+          newLeads: newCount,
+          inCounselling: counsellingCount,
+          totalApplications: appCount,
+          pendingReview,
+          conversionRate: total > 0 ? Number(((admittedCount / total) * 100).toFixed(2)) : 0,
+          admittedCount,
+        } as any);
+      } else {
+        const data = await admissionsApi.getDashboardMetrics();
+        setMetrics(data);
+      }
     } catch (err) {
       console.warn('Could not load admissions dashboard metrics:', err);
     }

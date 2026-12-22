@@ -101,6 +101,7 @@ export const DashboardPage: React.FC = () => {
           setRecentPayments([]);
         } else {
           const filteredPays = (payData.items || []).filter((p: any) => {
+            if (currentBranchId && (p.branchId || p.student?.branchId) !== currentBranchId) return false;
             const d = (p.paidAt || p.createdAt || '').slice(0, 10);
             if (fromDate && d && d < fromDate) return false;
             if (toDate && d && d > toDate) return false;

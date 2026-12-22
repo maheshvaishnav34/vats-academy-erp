@@ -62,38 +62,49 @@ export const AcademicTreeViewPage: React.FC = () => {
         const filteredSess = currentBranchId
           ? (sessRes.items || []).filter((item: any) => scopeMap[`session_${item.id}`] === currentBranchId)
           : (sessRes.items || []);
+        const filteredUniv = currentBranchId
+          ? (univRes.items || []).filter((item: any) => scopeMap[`univ_${item.id}`] === currentBranchId)
+          : (univRes.items || []);
         setSessions(filteredSess);
-        const current = sessRes.items.find((s) => s.isCurrent) || sessRes.items[0];
+        const current = filteredSess.find((s) => s.isCurrent) || filteredSess[0];
         setSelectedSession(current || null);
-        setUniversities(univRes.items);
-        if (univRes.items.length > 0) {
-          setSelectedUniversity(univRes.items[0]);
+        setUniversities(filteredUniv);
+        setSelectedUniversity(filteredUniv[0] || null);
+        if (filteredUniv.length === 0) {
+          setCourses([]);
+          setSelectedCourse(null);
         }
       })
       .finally(() => setIsLoading(false));
-  }, []);
+  }, [currentBranchId]);
 
-  // When University changes, load its courses
+  // When University changes, load its courses (branch-scoped)
   useEffect(() => {
     if (selectedUniversity) {
+      const scopeMap = (() => {
+        try { return JSON.parse(localStorage.getItem('vats_branch_master_scope') || '{}'); } catch { return {}; }
+      })();
+      const applyScope = (list: any[]) =>
+        currentBranchId ? list.filter((c: any) => scopeMap[`course_${c.id}`] === currentBranchId) : list;
       academicsApi
         .getUniversityCourses(selectedUniversity.id)
         .then((items) => {
-          setCourses(items);
-          if (items.length > 0) {
-            setSelectedCourse(items[0]);
-          } else {
-            setSelectedCourse(null);
-          }
+          const scoped = applyScope(Array.isArray(items) ? items : []);
+          setCourses(scoped);
+          setSelectedCourse(scoped[0] || null);
         })
         .catch(() => {
           academicsApi.getCourses({ limit: 100 }).then((res) => {
-            setCourses(res.items);
-            if (res.items.length > 0) setSelectedCourse(res.items[0]);
+            const scoped = applyScope(res.items || []);
+            setCourses(scoped);
+            setSelectedCourse(scoped[0] || null);
           });
         });
+    } else {
+      setCourses([]);
+      setSelectedCourse(null);
     }
-  }, [selectedUniversity]);
+  }, [selectedUniversity, currentBranchId]);
 
   // When Course + Session changes, load fee structure versions
   useEffect(() => {

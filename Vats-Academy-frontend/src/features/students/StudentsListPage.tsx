@@ -98,8 +98,25 @@ export const StudentsListPage: React.FC = () => {
   const fetchMetrics = async () => {
     setIsMetricsLoading(true);
     try {
-      const data = await studentsApi.getDashboardMetrics();
-      setMetrics(data);
+      if (currentBranchId) {
+        const res = await studentsApi.getAll({ branchId: currentBranchId, limit: 200 });
+        const branchStudents = (res.items || []).filter((s: any) => s.branchId === currentBranchId);
+        const total = branchStudents.length;
+        const active = branchStudents.filter((s: any) => ['active', 'enrolled'].includes((s.status || '').toLowerCase())).length;
+        const inactive = branchStudents.filter((s: any) => ['inactive', 'suspended', 'dropped'].includes((s.status || '').toLowerCase())).length;
+        const completed = branchStudents.filter((s: any) => ['completed', 'graduated'].includes((s.status || '').toLowerCase())).length;
+        setMetrics({
+          totalStudents: total,
+          activeStudents: active,
+          inactiveStudents: inactive,
+          suspendedStudents: 0,
+          completedStudents: completed,
+          byBranch: total > 0 ? [{ branchId: currentBranchId, count: total }] : [],
+        } as any);
+      } else {
+        const data = await studentsApi.getDashboardMetrics();
+        setMetrics(data);
+      }
     } catch (err) {
       console.error('Failed to load dashboard metrics:', err);
     } finally {
