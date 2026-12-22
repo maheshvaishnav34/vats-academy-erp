@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { academicsApi } from '../../api/academics.api';
+import { useBranchStore } from '../../stores/branchStore';
 import { College, University } from '../../types/models.types';
 import { PaginationMeta } from '../../types/api.types';
 import { DataTable, Column } from '../../components/common/DataTable';
@@ -13,6 +14,7 @@ import { extractApiError } from '../../api/axiosInstance';
 import { usePermission } from '../../hooks/usePermission';
 
 export const CollegesPage: React.FC = () => {
+  const { currentBranchId } = useBranchStore();
   const { can } = usePermission();
   const [colleges, setColleges] = useState<College[]>([]);
   const [universities, setUniversities] = useState<University[]>([]);
@@ -52,7 +54,7 @@ export const CollegesPage: React.FC = () => {
   useEffect(() => {
     fetchColleges(1, search);
     academicsApi.getUniversities({ limit: 100 }).then((res) => setUniversities(res.items));
-  }, [search]);
+  }, [search, currentBranchId]);
 
   const handleOpenAdd = () => {
     setEditingCollege(null);

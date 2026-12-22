@@ -14,6 +14,7 @@ import { extractApiError } from '../../api/axiosInstance';
 import { usePermission } from '../../hooks/usePermission';
 
 export const CoursesPage: React.FC = () => {
+  const { currentBranchId } = useBranchStore();
   const { can } = usePermission();
   const [courses, setCourses] = useState<Course[]>([]);
   const [universities, setUniversities] = useState<University[]>([]);
@@ -41,16 +42,7 @@ export const CoursesPage: React.FC = () => {
         limit: pagination.limit,
         search: query || undefined,
       });
-      const branchId = useBranchStore.getState().currentBranchId;
-      let items = res.items;
-      if (branchId) {
-        try {
-          const map = JSON.parse(localStorage.getItem('vats_branch_courses') || '{}');
-          const allowedIds: string[] = map[branchId] || [];
-          items = items.filter((c: any) => allowedIds.includes(c.id));
-        } catch {}
-      }
-      setCourses(items);
+      setCourses(res.items);
       setPagination(res.pagination);
     } catch (err) {
       console.error(err);
@@ -61,7 +53,7 @@ export const CoursesPage: React.FC = () => {
 
   useEffect(() => {
     fetchCourses(1, search);
-  }, [search]);
+  }, [search, currentBranchId]);
 
   useEffect(() => {
     academicsApi.getUniversities({ limit: 100 }).then((res) => setUniversities(res.items || [])).catch(() => { });
