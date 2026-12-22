@@ -73,10 +73,12 @@ export class BranchesService {
     creatorUserId: string,
     meta?: { ip?: string; userAgent?: string },
   ) {
-    // Prevent duplicate branch code (case-insensitive check)
-    const existing = await branchesRepository.findByCode(dto.code);
+    // Prevent duplicate branch code (including soft-deleted branches)
+    const existing = await prisma.branch.findUnique({
+      where: { code: dto.code },
+    });
     if (existing) {
-      throw ApiError.conflict(`Branch with code '${dto.code}' already exists.`);
+      throw ApiError.conflict(`Branch with code '${dto.code}' already exists. Please use a different Branch Code.`);
     }
 
     // Validate branch manager user if provided
