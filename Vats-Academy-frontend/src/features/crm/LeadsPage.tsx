@@ -293,6 +293,7 @@ export const LeadsPage: React.FC = () => {
           const todayStr = new Date().toISOString().split('T')[0];
           const match = (Array.isArray(branchStaff) ? branchStaff : []).find((s: any) => {
             const u = s.user || s;
+            if (u.role?.slug && u.role.slug !== 'counsellor') return false;
             const uid = s.userId || u.id;
             const saved = map[uid] || (u.email ? map[String(u.email).toLowerCase()] : null);
             const courses: string[] = saved?.courses || [];
@@ -1017,8 +1018,7 @@ export const LeadsPage: React.FC = () => {
                 {(Array.isArray(branchStaff) ? branchStaff : [])
                   .filter((s: any) => {
                     const u = s.user || s;
-                    const slug = (u.role?.slug || '').toLowerCase();
-                    return slug === 'counsellor' || slug === 'admission_executive';
+                    return !u.role?.slug || u.role.slug === 'counsellor';
                   })
                   .map((s: any) => {
                     const u = s.user || s;
