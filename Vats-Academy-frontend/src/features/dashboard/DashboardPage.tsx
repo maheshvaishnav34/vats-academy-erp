@@ -672,58 +672,7 @@ export const DashboardPage: React.FC = () => {
         </div>
       </div>
 
-      {/* ─── WIREFRAME PAGE 4: BRANCH-WISE QUICK CARDS (SUPER-ADMIN/ADMIN VIEW) ─── */}
-      {(roleSlug === 'super_admin' || roleSlug === 'admin') && (
-        <div className="space-y-3">
-          <div className="flex items-center justify-between">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-surface-500 flex items-center gap-1.5">
-              <Building className="w-4 h-4 text-brandBlue" />
-              <span>Branch-Wise Operational Metrics</span>
-            </h3>
-            <Link to="/branches" className="text-xs font-semibold text-brandBlue hover:underline">
-              Manage Branches
-            </Link>
-          </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {branchSummaries.map((b) => (
-              <div
-                key={b.id}
-                className="bg-white p-4 rounded-xl border border-surface-200/90 shadow-2xs hover:border-brandBlue transition-all"
-              >
-                <div className="flex items-center justify-between pb-2 border-b border-surface-100">
-                  <div className="flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                    <h4 className="text-xs font-extrabold text-surface-900">{b.name}</h4>
-                  </div>
-                  <span className="px-2 py-0.5 text-[10px] font-mono font-bold bg-surface-100 text-surface-600 rounded">
-                    {b.code}
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-3 gap-2 pt-3 text-center">
-                  <div>
-                    <span className="text-[10px] font-bold text-surface-400 uppercase">Admissions</span>
-                    <p className="text-sm font-black text-brandDark mt-0.5">{b.admissions}</p>
-                  </div>
-                  <div>
-                    <span className="text-[10px] font-bold text-surface-400 uppercase">Collections</span>
-                    <p className="text-sm font-black text-emerald-600 font-mono mt-0.5">
-                      {formatCurrency(b.collections)}
-                    </p>
-                  </div>
-                  <div>
-                    <span className="text-[10px] font-bold text-surface-400 uppercase">Pending</span>
-                    <p className="text-sm font-black text-rose-600 font-mono mt-0.5">
-                      {formatCurrency(b.pending)}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
 
       {/* Student Dashboard: Saved Colleges, Saved Courses & Saved Comparisons */}
       {!['super_admin', 'admin', 'branch_manager', 'counsellor', 'accountant'].includes(roleSlug) && (
