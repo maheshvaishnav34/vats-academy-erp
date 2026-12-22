@@ -67,8 +67,14 @@ export const StaffUsersPage: React.FC = () => {
       .getRoles()
       .then((res) => setRoles(Array.isArray(res) ? res : []))
       .catch(() => setRoles([]));
-    academicsApi.getCourses({ limit: 100 }).then((res: any) => setCourses(res.items || [])).catch(() => {});
-  }, []);
+    academicsApi.getCourses({ limit: 100 }).then((res: any) => {
+      const scopeMap = (() => {
+        try { return JSON.parse(localStorage.getItem('vats_branch_master_scope') || '{}'); } catch { return {}; }
+      })();
+      const raw = res.items || [];
+      setCourses(currentBranchId ? raw.filter((c: any) => scopeMap[`course_${c.id}`] === currentBranchId) : raw);
+    }).catch(() => {});
+  }, [currentBranchId]);
 
   useEffect(() => {
     fetchUsers(1, search, roleFilter);

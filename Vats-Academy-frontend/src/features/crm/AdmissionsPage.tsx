@@ -150,10 +150,19 @@ export const AdmissionsPage: React.FC = () => {
   }, [search, statusFilter, selectedBranch, selectedCourse, currentBranchId]);
 
   useEffect(() => {
-    academicsApi.getCourses({ limit: 100 }).then((res) => setCourses(res.items || [])).catch(() => {});
-    academicsApi.getIntakes({ limit: 100 }).then((res) => setIntakes(res.items || [])).catch(() => {});
+    const scopeMap = (() => {
+      try { return JSON.parse(localStorage.getItem('vats_branch_master_scope') || '{}'); } catch { return {}; }
+    })();
+    academicsApi.getCourses({ limit: 100 }).then((res) => {
+      const raw = res.items || [];
+      setCourses(currentBranchId ? raw.filter((c: any) => scopeMap[`course_${c.id}`] === currentBranchId) : raw);
+    }).catch(() => {});
+    academicsApi.getIntakes({ limit: 100 }).then((res) => {
+      const raw = res.items || [];
+      setIntakes(currentBranchId ? raw.filter((i: any) => scopeMap[`intake_${i.id}`] === currentBranchId) : raw);
+    }).catch(() => {});
     branchesApi.getAll({ limit: 100 }).then((res) => setBranches(res.items || [])).catch(() => {});
-  }, []);
+  }, [currentBranchId]);
 
   /* ─── Documents Fetching ────────────────────────────────────── */
   const loadDocuments = async (admissionId: string) => {

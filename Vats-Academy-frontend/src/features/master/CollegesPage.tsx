@@ -59,7 +59,15 @@ export const CollegesPage: React.FC = () => {
 
   useEffect(() => {
     fetchColleges(1, search);
-    academicsApi.getUniversities({ limit: 100 }).then((res) => setUniversities(res.items));
+    academicsApi.getUniversities({ limit: 100 }).then((res) => {
+      const scopeMap = (() => {
+        try { return JSON.parse(localStorage.getItem('vats_branch_master_scope') || '{}'); } catch { return {}; }
+      })();
+      const filtered = currentBranchId
+        ? (res.items || []).filter((u: any) => scopeMap[`univ_${u.id}`] === currentBranchId)
+        : (res.items || []);
+      setUniversities(filtered);
+    });
   }, [search, currentBranchId]);
 
   const handleOpenAdd = () => {

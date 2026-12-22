@@ -127,10 +127,22 @@ export const LeadsPage: React.FC = () => {
         branchesApi.getBranchUsers(items[0].id).then((uRes) => setBranchStaff(uRes.items || [])).catch(() => setBranchStaff([]));
       }
     }).catch(console.error);
-    academicsApi.getCourses({ limit: 100, isActive: true }).then((res) => setCourses(res.items)).catch(console.error);
-    academicsApi.getSessions({ limit: 50 }).then((res) => setSessions(res.items)).catch(console.error);
-    academicsApi.getUniversities({ limit: 100, isActive: true }).then((res) => setUniversities(res.items)).catch(console.error);
-  }, []);
+    const scopeMap = (() => {
+      try { return JSON.parse(localStorage.getItem('vats_branch_master_scope') || '{}'); } catch { return {}; }
+    })();
+    academicsApi.getCourses({ limit: 100, isActive: true }).then((res) => {
+      const raw = res.items || [];
+      setCourses(currentBranchId ? raw.filter((c: any) => scopeMap[`course_${c.id}`] === currentBranchId) : raw);
+    }).catch(console.error);
+    academicsApi.getSessions({ limit: 50 }).then((res) => {
+      const raw = res.items || [];
+      setSessions(currentBranchId ? raw.filter((s: any) => scopeMap[`session_${s.id}`] === currentBranchId) : raw);
+    }).catch(console.error);
+    academicsApi.getUniversities({ limit: 100, isActive: true }).then((res) => {
+      const raw = res.items || [];
+      setUniversities(currentBranchId ? raw.filter((u: any) => scopeMap[`univ_${u.id}`] === currentBranchId) : raw);
+    }).catch(console.error);
+  }, [currentBranchId]);
 
   // Fetch Dashboard Metrics (strictly scoped to currentBranchId when selected)
   const fetchMetrics = async () => {

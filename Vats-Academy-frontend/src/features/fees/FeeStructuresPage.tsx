@@ -24,9 +24,18 @@ export const FeeStructuresPage: React.FC = () => {
   const [intakes, setIntakes] = useState<any[]>([]);
 
   useEffect(() => {
-    academicsApi.getUniversities({ limit: 100 }).then((res) => setUniversities(res.items || [])).catch(() => {});
-    academicsApi.getIntakes({ limit: 100 }).then((res) => setIntakes(res.items || [])).catch(() => {});
-  }, []);
+    const scopeMap = (() => {
+      try { return JSON.parse(localStorage.getItem('vats_branch_master_scope') || '{}'); } catch { return {}; }
+    })();
+    academicsApi.getUniversities({ limit: 100 }).then((res) => {
+      const raw = res.items || [];
+      setUniversities(currentBranchId ? raw.filter((u: any) => scopeMap[`univ_${u.id}`] === currentBranchId) : raw);
+    }).catch(() => {});
+    academicsApi.getIntakes({ limit: 100 }).then((res) => {
+      const raw = res.items || [];
+      setIntakes(currentBranchId ? raw.filter((i: any) => scopeMap[`intake_${i.id}`] === currentBranchId) : raw);
+    }).catch(() => {});
+  }, [currentBranchId]);
   const [pagination, setPagination] = useState<PaginationMeta>({
     page: 1,
     limit: 10,
@@ -107,9 +116,12 @@ export const FeeStructuresPage: React.FC = () => {
         academicsApi.getCourses({ limit: 100 }),
         academicsApi.getSessions({ limit: 100 }),
       ]);
+      const scopeMap = (() => {
+        try { return JSON.parse(localStorage.getItem('vats_branch_master_scope') || '{}'); } catch { return {}; }
+      })();
       setCategories(cats || []);
-      setCourses(crs.items || []);
-      setSessions(sess.items || []);
+      setCourses(currentBranchId ? (crs.items || []).filter((c: any) => scopeMap[`course_${c.id}`] === currentBranchId) : (crs.items || []));
+      setSessions(currentBranchId ? (sess.items || []).filter((s: any) => scopeMap[`session_${s.id}`] === currentBranchId) : (sess.items || []));
     } catch (err) {
       console.error(err);
     }

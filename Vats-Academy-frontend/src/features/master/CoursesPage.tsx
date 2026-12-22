@@ -62,8 +62,16 @@ export const CoursesPage: React.FC = () => {
   }, [search, currentBranchId]);
 
   useEffect(() => {
-    academicsApi.getUniversities({ limit: 100 }).then((res) => setUniversities(res.items || [])).catch(() => { });
-  }, []);
+    academicsApi.getUniversities({ limit: 100 }).then((res) => {
+      const scopeMap = (() => {
+        try { return JSON.parse(localStorage.getItem('vats_branch_master_scope') || '{}'); } catch { return {}; }
+      })();
+      const filtered = currentBranchId
+        ? (res.items || []).filter((u: any) => scopeMap[`univ_${u.id}`] === currentBranchId)
+        : (res.items || []);
+      setUniversities(filtered);
+    }).catch(() => { });
+  }, [currentBranchId]);
 
   const handleOpenAdd = () => {
     setEditingCourse(null);

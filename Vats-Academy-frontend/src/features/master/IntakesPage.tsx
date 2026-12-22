@@ -70,8 +70,17 @@ export const IntakesPage: React.FC = () => {
         academicsApi.getSessions({ limit: 100 }),
         academicsApi.getCourses({ limit: 100 }),
       ]);
-      setSessions(sessRes.items || []);
-      setCourses(crsRes.items || []);
+      const scopeMap = (() => {
+        try { return JSON.parse(localStorage.getItem('vats_branch_master_scope') || '{}'); } catch { return {}; }
+      })();
+      const filteredSess = currentBranchId
+        ? (sessRes.items || []).filter((s: any) => scopeMap[`session_${s.id}`] === currentBranchId)
+        : (sessRes.items || []);
+      const filteredCrs = currentBranchId
+        ? (crsRes.items || []).filter((c: any) => scopeMap[`course_${c.id}`] === currentBranchId)
+        : (crsRes.items || []);
+      setSessions(filteredSess);
+      setCourses(filteredCrs);
     } catch (err) {
       console.error('Failed to load auxiliary academic data:', err);
     }
@@ -79,7 +88,7 @@ export const IntakesPage: React.FC = () => {
 
   useEffect(() => {
     fetchAuxData();
-  }, []);
+  }, [currentBranchId]);
 
   useEffect(() => {
     fetchIntakes(1, search);
