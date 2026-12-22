@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { feesApi } from '../../api/fees.api';
 import { academicsApi } from '../../api/academics.api';
 import { useBranchStore } from '../../stores/branchStore';
+import { filterMasterByBranch } from '../../utils/branchScope';
 import { extractApiError } from '../../api/axiosInstance';
 import { toast } from '../../stores/toastStore';
 import { FeeStructure, FeeCategory, Course, AcademicSession } from '../../types/models.types';
@@ -24,16 +25,11 @@ export const FeeStructuresPage: React.FC = () => {
   const [intakes, setIntakes] = useState<any[]>([]);
 
   useEffect(() => {
-    const scopeMap = (() => {
-      try { return JSON.parse(localStorage.getItem('vats_branch_master_scope') || '{}'); } catch { return {}; }
-    })();
     academicsApi.getUniversities({ limit: 100 }).then((res) => {
-      const raw = res.items || [];
-      setUniversities(currentBranchId ? raw.filter((u: any) => scopeMap[`univ_${u.id}`] === currentBranchId) : raw);
+      setUniversities(filterMasterByBranch(res.items || [], 'univ', currentBranchId, branches));
     }).catch(() => {});
     academicsApi.getIntakes({ limit: 100 }).then((res) => {
-      const raw = res.items || [];
-      setIntakes(currentBranchId ? raw.filter((i: any) => scopeMap[`intake_${i.id}`] === currentBranchId) : raw);
+      setIntakes(filterMasterByBranch(res.items || [], 'intake', currentBranchId, branches));
     }).catch(() => {});
   }, [currentBranchId]);
   const [pagination, setPagination] = useState<PaginationMeta>({
@@ -116,12 +112,9 @@ export const FeeStructuresPage: React.FC = () => {
         academicsApi.getCourses({ limit: 100 }),
         academicsApi.getSessions({ limit: 100 }),
       ]);
-      const scopeMap = (() => {
-        try { return JSON.parse(localStorage.getItem('vats_branch_master_scope') || '{}'); } catch { return {}; }
-      })();
       setCategories(cats || []);
-      setCourses(currentBranchId ? (crs.items || []).filter((c: any) => scopeMap[`course_${c.id}`] === currentBranchId) : (crs.items || []));
-      setSessions(currentBranchId ? (sess.items || []).filter((s: any) => scopeMap[`session_${s.id}`] === currentBranchId) : (sess.items || []));
+      setCourses(filterMasterByBranch(crs.items || [], 'course', currentBranchId, branches));
+      setSessions(filterMasterByBranch(sess.items || [], 'session', currentBranchId, branches));
     } catch (err) {
       console.error(err);
     }

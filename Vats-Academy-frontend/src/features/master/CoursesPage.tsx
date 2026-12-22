@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { academicsApi } from '../../api/academics.api';
 import { useBranchStore } from '../../stores/branchStore';
+import { filterMasterByBranch, tagMasterToBranch } from '../../utils/branchScope';
 import { Course, University } from '../../types/models.types';
 import { PaginationMeta } from '../../types/api.types';
 import { DataTable, Column } from '../../components/common/DataTable';
@@ -14,7 +15,7 @@ import { extractApiError } from '../../api/axiosInstance';
 import { usePermission } from '../../hooks/usePermission';
 
 export const CoursesPage: React.FC = () => {
-  const { currentBranchId } = useBranchStore();
+  const { currentBranchId, branches } = useBranchStore();
   const { can } = usePermission();
   const [courses, setCourses] = useState<Course[]>([]);
   const [universities, setUniversities] = useState<University[]>([]);
@@ -42,13 +43,7 @@ export const CoursesPage: React.FC = () => {
         limit: pagination.limit,
         search: query || undefined,
       });
-      const scopeMap = (() => {
-        try { return JSON.parse(localStorage.getItem('vats_branch_master_scope') || '{}'); } catch { return {}; }
-      })();
-      const filtered = currentBranchId
-        ? (res.items || []).filter((item: any) => scopeMap[`course_${item.id}`] === currentBranchId)
-        : (res.items || []);
-      setCourses(filtered);
+      setCourses(filterMasterByBranch(res.items || [], 'course', currentBranchId, branches));
       setPagination(res.pagination);
     } catch (err) {
       console.error(err);
@@ -63,13 +58,7 @@ export const CoursesPage: React.FC = () => {
 
   useEffect(() => {
     academicsApi.getUniversities({ limit: 100 }).then((res) => {
-      const scopeMap = (() => {
-        try { return JSON.parse(localStorage.getItem('vats_branch_master_scope') || '{}'); } catch { return {}; }
-      })();
-      const filtered = currentBranchId
-        ? (res.items || []).filter((u: any) => scopeMap[`univ_${u.id}`] === currentBranchId)
-        : (res.items || []);
-      setUniversities(filtered);
+      setUniversities(filterMasterByBranch(res.items || [], 'univ', currentBranchId, branches));
     }).catch(() => { });
   }, [currentBranchId]);
 
@@ -118,11 +107,7 @@ export const CoursesPage: React.FC = () => {
           localStorage.setItem(`vats_course_university_${created.id}`, (data as any).universityId);
         }
         if (currentBranchId && created?.id) {
-          try {
-            const scopeMap = JSON.parse(localStorage.getItem('vats_branch_master_scope') || '{}');
-            scopeMap[`course_${created.id}`] = currentBranchId;
-            localStorage.setItem('vats_branch_master_scope', JSON.stringify(scopeMap));
-          } catch {}
+          tagMasterToBranch('course', created.id, currentBranchId);
         }
         toast.success('Course created successfully');
       }

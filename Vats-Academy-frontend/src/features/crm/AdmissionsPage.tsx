@@ -13,6 +13,7 @@ import { StatusBadge } from '../../components/common/StatusBadge';
 import { Modal } from '../../components/common/Modal';
 import { formatDate, formatDateTime } from '../../utils/formatters';
 import { useBranchStore } from '../../stores/branchStore';
+import { filterMasterByBranch } from '../../utils/branchScope';
 import { useUIStore } from '../../stores/uiStore';
 import {
   Plus,
@@ -39,7 +40,7 @@ import {
 import { useForm } from 'react-hook-form';
 
 export const AdmissionsPage: React.FC = () => {
-  const { currentBranchId } = useBranchStore();
+  const { currentBranchId, branches: storeBranches } = useBranchStore();
   const { setQuickAdmissionOpen } = useUIStore();
   const [admissions, setAdmissions] = useState<Admission[]>([]);
   const [courses, setCourses] = useState<Course[]>([]);
@@ -150,16 +151,12 @@ export const AdmissionsPage: React.FC = () => {
   }, [search, statusFilter, selectedBranch, selectedCourse, currentBranchId]);
 
   useEffect(() => {
-    const scopeMap = (() => {
-      try { return JSON.parse(localStorage.getItem('vats_branch_master_scope') || '{}'); } catch { return {}; }
-    })();
+    const branchList = branches.length > 0 ? branches : storeBranches;
     academicsApi.getCourses({ limit: 100 }).then((res) => {
-      const raw = res.items || [];
-      setCourses(currentBranchId ? raw.filter((c: any) => scopeMap[`course_${c.id}`] === currentBranchId) : raw);
+      setCourses(filterMasterByBranch(res.items || [], 'course', currentBranchId, branchList));
     }).catch(() => {});
     academicsApi.getIntakes({ limit: 100 }).then((res) => {
-      const raw = res.items || [];
-      setIntakes(currentBranchId ? raw.filter((i: any) => scopeMap[`intake_${i.id}`] === currentBranchId) : raw);
+      setIntakes(filterMasterByBranch(res.items || [], 'intake', currentBranchId, branchList));
     }).catch(() => {});
     branchesApi.getAll({ limit: 100 }).then((res) => setBranches(res.items || [])).catch(() => {});
   }, [currentBranchId]);

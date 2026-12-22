@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { usersApi, StaffUser } from '../../api/users.api';
 import { academicsApi } from '../../api/academics.api';
 import { useBranchStore } from '../../stores/branchStore';
+import { filterMasterByBranch } from '../../utils/branchScope';
 import { PaginationMeta } from '../../types/api.types';
 import { DataTable, Column } from '../../components/common/DataTable';
 import { StatusBadge } from '../../components/common/StatusBadge';
@@ -68,11 +69,7 @@ export const StaffUsersPage: React.FC = () => {
       .then((res) => setRoles(Array.isArray(res) ? res : []))
       .catch(() => setRoles([]));
     academicsApi.getCourses({ limit: 100 }).then((res: any) => {
-      const scopeMap = (() => {
-        try { return JSON.parse(localStorage.getItem('vats_branch_master_scope') || '{}'); } catch { return {}; }
-      })();
-      const raw = res.items || [];
-      setCourses(currentBranchId ? raw.filter((c: any) => scopeMap[`course_${c.id}`] === currentBranchId) : raw);
+      setCourses(filterMasterByBranch(res.items || [], 'course', currentBranchId, branches));
     }).catch(() => {});
   }, [currentBranchId]);
 

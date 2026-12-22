@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useUIStore } from '../../stores/uiStore';
 import { useBranchStore } from '../../stores/branchStore';
+import { filterMasterByBranch } from '../../utils/branchScope';
 import { academicsApi } from '../../api/academics.api';
 import { studentsApi } from '../../api/students.api';
 import { feesApi } from '../../api/fees.api';
@@ -29,7 +30,7 @@ import {
 
 export const QuickAdmissionModal: React.FC = () => {
   const { quickAdmissionOpen, setQuickAdmissionOpen, quickAdmissionLeadData } = useUIStore();
-  const { currentBranchId, currentBranchName } = useBranchStore();
+  const { currentBranchId, currentBranchName, branches: storeBranches } = useBranchStore();
   const navigate = useNavigate();
 
   // Academic Dropdown Data
@@ -81,16 +82,11 @@ export const QuickAdmissionModal: React.FC = () => {
       });
       setSelectedStructure(null);
 
-      // Fetch base academic hierarchy (strictly scoped to active branch when selected)
-      const scopeMap = (() => {
-        try { return JSON.parse(localStorage.getItem('vats_branch_master_scope') || '{}'); } catch { return {}; }
-      })();
+      // Fetch base academic hierarchy (legacy records belong to Head Office / HQ)
       const activeBranch = (formData as any).branchId || currentBranchId || '';
 
       academicsApi.getAcademicSessions().then((res) => {
-        const items = activeBranch
-          ? (res.items || []).filter((s: any) => scopeMap[`session_${s.id}`] === activeBranch)
-          : (res.items || []);
+        const items = filterMasterByBranch(res.items || [], 'session', activeBranch, storeBranches);
         setSessions(items);
         const current = items.find((s) => s.isCurrent) || items[0];
         if (current) {
@@ -99,22 +95,16 @@ export const QuickAdmissionModal: React.FC = () => {
       });
 
       academicsApi.getUniversities({ isActive: true, limit: 100 }).then((res) => {
-        const items = activeBranch
-          ? (res.items || []).filter((u: any) => scopeMap[`univ_${u.id}`] === activeBranch)
-          : (res.items || []);
-        setUniversities(items);
+        setUniversities(filterMasterByBranch(res.items || [], 'univ', activeBranch, storeBranches));
       });
     }
   }, [quickAdmissionOpen, currentBranchId]);
 
-  // Load Courses when University changes (strictly scoped to active branch when selected)
+  // Load Courses when University changes (legacy records belong to Head Office / HQ)
   useEffect(() => {
-    const scopeMap = (() => {
-      try { return JSON.parse(localStorage.getItem('vats_branch_master_scope') || '{}'); } catch { return {}; }
-    })();
     const activeBranch = (formData as any).branchId || currentBranchId || '';
     const applyScope = (list: any[]) =>
-      activeBranch ? list.filter((c: any) => scopeMap[`course_${c.id}`] === activeBranch) : list;
+      filterMasterByBranch(list, 'course', activeBranch, storeBranches);
 
     if (formData.universityId) {
       academicsApi
@@ -140,17 +130,13 @@ export const QuickAdmissionModal: React.FC = () => {
     }
   }, [formData.universityId, currentBranchId]);
 
-  // Load Intakes when Session changes (strictly scoped to active branch when selected)
+  // Load Intakes when Session changes (legacy records belong to Head Office / HQ)
   useEffect(() => {
-    const scopeMap = (() => {
-      try { return JSON.parse(localStorage.getItem('vats_branch_master_scope') || '{}'); } catch { return {}; }
-    })();
     const activeBranch = (formData as any).branchId || currentBranchId || '';
 
     if (formData.sessionId) {
       academicsApi.getIntakes({ sessionId: formData.sessionId }).then((res) => {
-        const raw = res.items || [];
-        const items = activeBranch ? raw.filter((i: any) => scopeMap[`intake_${i.id}`] === activeBranch) : raw;
+        const items = filterMasterByBranch(res.items || [], 'intake', activeBranch, storeBranches);
         setIntakes(items);
         if (items.length > 0) {
           setFormData((prev) => ({ ...prev, intakeId: items[0].id }));

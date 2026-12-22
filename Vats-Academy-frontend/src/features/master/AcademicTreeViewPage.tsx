@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { academicsApi } from '../../api/academics.api';
 import { useBranchStore } from '../../stores/branchStore';
+import { filterMasterByBranch } from '../../utils/branchScope';
 import { feesApi } from '../../api/fees.api';
 import { AcademicSession, University, Course, FeeStructure } from '../../types/models.types';
 import { formatCurrency, formatDate } from '../../utils/formatters';
@@ -25,7 +26,7 @@ import { toast } from '../../stores/toastStore';
 import { extractApiError } from '../../api/axiosInstance';
 
 export const AcademicTreeViewPage: React.FC = () => {
-  const { currentBranchId } = useBranchStore();
+  const { currentBranchId, branches } = useBranchStore();
   // Column 1: Sessions
   const [sessions, setSessions] = useState<AcademicSession[]>([]);
   const [selectedSession, setSelectedSession] = useState<AcademicSession | null>(null);
@@ -56,15 +57,8 @@ export const AcademicTreeViewPage: React.FC = () => {
       academicsApi.getUniversities({ limit: 100, isActive: true }),
     ])
       .then(([sessRes, univRes]) => {
-        const scopeMap = (() => {
-          try { return JSON.parse(localStorage.getItem('vats_branch_master_scope') || '{}'); } catch { return {}; }
-        })();
-        const filteredSess = currentBranchId
-          ? (sessRes.items || []).filter((item: any) => scopeMap[`session_${item.id}`] === currentBranchId)
-          : (sessRes.items || []);
-        const filteredUniv = currentBranchId
-          ? (univRes.items || []).filter((item: any) => scopeMap[`univ_${item.id}`] === currentBranchId)
-          : (univRes.items || []);
+        const filteredSess = filterMasterByBranch(sessRes.items || [], 'session', currentBranchId, branches);
+        const filteredUniv = filterMasterByBranch(univRes.items || [], 'univ', currentBranchId, branches);
         setSessions(filteredSess);
         const current = filteredSess.find((s) => s.isCurrent) || filteredSess[0];
         setSelectedSession(current || null);
@@ -81,11 +75,8 @@ export const AcademicTreeViewPage: React.FC = () => {
   // When University changes, load its courses (branch-scoped)
   useEffect(() => {
     if (selectedUniversity) {
-      const scopeMap = (() => {
-        try { return JSON.parse(localStorage.getItem('vats_branch_master_scope') || '{}'); } catch { return {}; }
-      })();
       const applyScope = (list: any[]) =>
-        currentBranchId ? list.filter((c: any) => scopeMap[`course_${c.id}`] === currentBranchId) : list;
+        filterMasterByBranch(list, 'course', currentBranchId, branches);
       academicsApi
         .getUniversityCourses(selectedUniversity.id)
         .then((items) => {

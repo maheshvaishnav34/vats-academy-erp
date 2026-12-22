@@ -20,6 +20,7 @@ import { StatusBadge } from '../../components/common/StatusBadge';
 import { Modal } from '../../components/common/Modal';
 import { formatDate, formatDateTime } from '../../utils/formatters';
 import { useBranchStore } from '../../stores/branchStore';
+import { filterMasterByBranch } from '../../utils/branchScope';
 import { useUIStore } from '../../stores/uiStore';
 import {
   Plus,
@@ -49,7 +50,7 @@ import { extractApiError } from '../../api/axiosInstance';
 
 export const LeadsPage: React.FC = () => {
   const navigate = useNavigate();
-  const { currentBranchId, currentBranchName } = useBranchStore();
+  const { currentBranchId, currentBranchName, branches: storeBranches } = useBranchStore();
   const { openQuickAdmissionWithLead } = useUIStore();
 
   // Data & Views
@@ -127,20 +128,15 @@ export const LeadsPage: React.FC = () => {
         branchesApi.getBranchUsers(items[0].id).then((uRes) => setBranchStaff(uRes.items || [])).catch(() => setBranchStaff([]));
       }
     }).catch(console.error);
-    const scopeMap = (() => {
-      try { return JSON.parse(localStorage.getItem('vats_branch_master_scope') || '{}'); } catch { return {}; }
-    })();
+    const branchList = branches.length > 0 ? branches : storeBranches;
     academicsApi.getCourses({ limit: 100, isActive: true }).then((res) => {
-      const raw = res.items || [];
-      setCourses(currentBranchId ? raw.filter((c: any) => scopeMap[`course_${c.id}`] === currentBranchId) : raw);
+      setCourses(filterMasterByBranch(res.items || [], 'course', currentBranchId, branchList));
     }).catch(console.error);
     academicsApi.getSessions({ limit: 50 }).then((res) => {
-      const raw = res.items || [];
-      setSessions(currentBranchId ? raw.filter((s: any) => scopeMap[`session_${s.id}`] === currentBranchId) : raw);
+      setSessions(filterMasterByBranch(res.items || [], 'session', currentBranchId, branchList));
     }).catch(console.error);
     academicsApi.getUniversities({ limit: 100, isActive: true }).then((res) => {
-      const raw = res.items || [];
-      setUniversities(currentBranchId ? raw.filter((u: any) => scopeMap[`univ_${u.id}`] === currentBranchId) : raw);
+      setUniversities(filterMasterByBranch(res.items || [], 'univ', currentBranchId, branchList));
     }).catch(console.error);
   }, [currentBranchId]);
 

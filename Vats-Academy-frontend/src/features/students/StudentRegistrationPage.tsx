@@ -9,6 +9,7 @@ import { Branch } from '../../types/auth.types';
 import { University, College, Course, AcademicSession, Intake, FeeStructure } from '../../types/models.types';
 import { formatCurrency } from '../../utils/formatters';
 import { useBranchStore } from '../../stores/branchStore';
+import { filterMasterByBranch } from '../../utils/branchScope';
 import {
   ArrowLeft,
   ArrowRight,
@@ -31,7 +32,7 @@ import { extractApiError } from '../../api/axiosInstance';
 
 export const StudentRegistrationPage: React.FC = () => {
   const navigate = useNavigate();
-  const { currentBranchId } = useBranchStore();
+  const { currentBranchId, branches: storeBranches } = useBranchStore();
 
   // Mode: Quick Admission (Short Record) vs Full Multi-Step Wizard
   const [mode, setMode] = useState<'quick' | 'full'>('full');
@@ -115,74 +116,58 @@ export const StudentRegistrationPage: React.FC = () => {
     }).catch(console.error);
   }, [currentBranchId]);
 
-  // Reload academic master dropdowns strictly scoped to active/selected branch
+  // Reload academic master dropdowns scoped to active/selected branch (legacy records belong to HQ)
   useEffect(() => {
-    const scopeMap = (() => {
-      try { return JSON.parse(localStorage.getItem('vats_branch_master_scope') || '{}'); } catch { return {}; }
-    })();
     const activeBranch = formValues.branchId || currentBranchId || '';
+    const branchList = branches.length > 0 ? branches : storeBranches;
 
     academicsApi.getUniversities({ limit: 100, isActive: true }).then((res) => {
-      const items = activeBranch
-        ? (res.items || []).filter((u: any) => scopeMap[`univ_${u.id}`] === activeBranch)
-        : (res.items || []);
-      setUniversities(items);
+      setUniversities(filterMasterByBranch(res.items || [], 'univ', activeBranch, branchList));
     }).catch(console.error);
 
     academicsApi.getCourses({ limit: 100, isActive: true }).then((res) => {
-      const items = activeBranch
-        ? (res.items || []).filter((c: any) => scopeMap[`course_${c.id}`] === activeBranch)
-        : (res.items || []);
-      setCourses(items);
+      setCourses(filterMasterByBranch(res.items || [], 'course', activeBranch, branchList));
     }).catch(console.error);
 
     academicsApi.getSessions({ limit: 50 }).then((res) => {
-      const items = activeBranch
-        ? (res.items || []).filter((s: any) => scopeMap[`session_${s.id}`] === activeBranch)
-        : (res.items || []);
+      const items = filterMasterByBranch(res.items || [], 'session', activeBranch, branchList);
       setSessions(items);
       const current = items.find((s) => s.isCurrent) || items[0];
       setValue('academicSessionId', current ? current.id : '');
     }).catch(console.error);
-  }, [formValues.branchId, currentBranchId]);
+  }, [formValues.branchId, currentBranchId, branches.length]);
 
   // Dependent dropdown: University -> Colleges (branch-scoped)
   useEffect(() => {
-    const scopeMap = (() => {
-      try { return JSON.parse(localStorage.getItem('vats_branch_master_scope') || '{}'); } catch { return {}; }
-    })();
     const activeBranch = formValues.branchId || currentBranchId || '';
+    const branchList = branches.length > 0 ? branches : storeBranches;
 
     if (formValues.universityId) {
       academicsApi.getColleges({ universityId: formValues.universityId, limit: 100, isActive: true })
         .then((res) => {
-          const raw = res.items || [];
-          setColleges(activeBranch ? raw.filter((c: any) => scopeMap[`college_${c.id}`] === activeBranch) : raw);
+          setColleges(filterMasterByBranch(res.items || [], 'college', activeBranch, branchList));
         })
         .catch(() => setColleges([]));
     } else {
       setColleges([]);
     }
-  }, [formValues.universityId, formValues.branchId, currentBranchId]);
+  }, [formValues.universityId, formValues.branchId, currentBranchId, branches.length]);
 
   // Dependent dropdown: Session -> Intakes (branch-scoped)
   useEffect(() => {
-    const scopeMap = (() => {
-      try { return JSON.parse(localStorage.getItem('vats_branch_master_scope') || '{}'); } catch { return {}; }
-    })();
     const activeBranch = formValues.branchId || currentBranchId || '';
+    const branchList = branches.length > 0 ? branches : storeBranches;
 
     if (formValues.academicSessionId) {
       academicsApi.getIntakes({ sessionId: formValues.academicSessionId, limit: 50 })
         .then((res) => {
-          const raw = res.items || [];
-          setIntakes(activeBranch ? raw.filter((i: any) => scopeMap[`intake_${i.id}`] === activeBranch) : raw);
+          setIntakes(filterMasterByBranch(res.items || [], 'intake', activeBranch, branchList));
         })
         .catch(() => setIntakes([]));
     } else {
       setIntakes([]);
     }
-  }, [formValues.academicSessionId, formValues.branchId, currentBranchId]);
+  }, [formValues.academicSessionId, formValues.branchId, currentBranchId, branches.length]);
 
   const steps = [
     { id: 1, title: 'Bio & Program', icon: User },

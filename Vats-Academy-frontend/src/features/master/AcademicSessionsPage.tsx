@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { academicsApi } from '../../api/academics.api';
 import { useBranchStore } from '../../stores/branchStore';
+import { filterMasterByBranch, tagMasterToBranch } from '../../utils/branchScope';
 import { AcademicSession, Intake } from '../../types/models.types';
 import { PaginationMeta } from '../../types/api.types';
 import { DataTable, Column } from '../../components/common/DataTable';
@@ -15,7 +16,7 @@ import { extractApiError } from '../../api/axiosInstance';
 import { usePermission } from '../../hooks/usePermission';
 
 export const AcademicSessionsPage: React.FC = () => {
-  const { currentBranchId } = useBranchStore();
+  const { currentBranchId, branches } = useBranchStore();
   const { can } = usePermission();
   const [sessions, setSessions] = useState<AcademicSession[]>([]);
   const [intakes, setIntakes] = useState<Intake[]>([]);
@@ -43,13 +44,7 @@ export const AcademicSessionsPage: React.FC = () => {
     setIsLoading(true);
     try {
       const res = await academicsApi.getSessions();
-      const scopeMap = (() => {
-        try { return JSON.parse(localStorage.getItem('vats_branch_master_scope') || '{}'); } catch { return {}; }
-      })();
-      const filtered = currentBranchId
-        ? (res.items || []).filter((item: any) => scopeMap[`session_${item.id}`] === currentBranchId)
-        : (res.items || []);
-      setSessions(filtered);
+      setSessions(filterMasterByBranch(res.items || [], 'session', currentBranchId, branches));
     } catch (err) {
       console.error(err);
     } finally {
@@ -61,13 +56,7 @@ export const AcademicSessionsPage: React.FC = () => {
     setIsLoading(true);
     try {
       const res = await academicsApi.getIntakes();
-      const scopeMap = (() => {
-        try { return JSON.parse(localStorage.getItem('vats_branch_master_scope') || '{}'); } catch { return {}; }
-      })();
-      const filtered = currentBranchId
-        ? (res.items || []).filter((item: any) => scopeMap[`intake_${item.id}`] === currentBranchId)
-        : (res.items || []);
-      setIntakes(filtered);
+      setIntakes(filterMasterByBranch(res.items || [], 'intake', currentBranchId, branches));
     } catch (err) {
       console.error(err);
     } finally {
@@ -137,13 +126,7 @@ export const AcademicSessionsPage: React.FC = () => {
           isActive: Boolean(data.isCurrent ?? data.isActive ?? true),
           ...(notesVal ? { notes: notesVal } : {}),
         } as any);
-        if (currentBranchId && created?.id) {
-          try {
-            const scopeMap = JSON.parse(localStorage.getItem('vats_branch_master_scope') || '{}');
-            scopeMap[`session_${created.id}`] = currentBranchId;
-            localStorage.setItem('vats_branch_master_scope', JSON.stringify(scopeMap));
-          } catch {}
-        }
+        tagMasterToBranch('session', created?.id, currentBranchId);
         toast.success('Academic session created successfully');
       }
       setEditingSession(null);
@@ -165,13 +148,7 @@ export const AcademicSessionsPage: React.FC = () => {
         admissionEndDate: data.endDate,
         capacity: Number(data.capacity) || undefined,
       } as any);
-      if (currentBranchId && createdIntake?.id) {
-        try {
-          const scopeMap = JSON.parse(localStorage.getItem('vats_branch_master_scope') || '{}');
-          scopeMap[`intake_${createdIntake.id}`] = currentBranchId;
-          localStorage.setItem('vats_branch_master_scope', JSON.stringify(scopeMap));
-        } catch {}
-      }
+      tagMasterToBranch('intake', createdIntake?.id, currentBranchId);
       toast.success('Intake created successfully');
       setIsIntakeModalOpen(false);
       resetIntake();
