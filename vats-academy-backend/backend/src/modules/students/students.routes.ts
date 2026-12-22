@@ -7,6 +7,7 @@ import { Router } from 'express';
 import { studentsController } from './students.controller';
 import { requireAuth } from '../auth/auth.middleware';
 import { requirePermission } from '../../middlewares/rbac.middleware';
+import { prisma } from '../../config/database';
 import { validate } from '../../middlewares/validate.middleware';
 import {
   createStudentSchema,
@@ -58,11 +59,14 @@ studentsRouter
 studentsRouter
   .route('/')
   .get(
-    (req, res, next) => {
-      const u = req.user as any;
-      if (u?.roleSlug === 'accountant' || u?.role?.slug === 'accountant' || u?.roles?.includes('accountant')) {
-        return next();
-      }
+    async (req, res, next) => {
+      try {
+        const u = await prisma.user.findUnique({
+          where: { id: req.user!.sub },
+          include: { role: true },
+        });
+        if (u?.role?.slug === 'accountant') return next();
+      } catch {}
       return requirePermission('students', 'view')(req, res, next);
     },
     validate({ query: studentsFilterSchema }),
