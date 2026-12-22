@@ -284,7 +284,24 @@ export const LeadsPage: React.FC = () => {
         courseId: data.courseId || null,
         academicSessionId: data.academicSessionId || null,
         intakeId: data.intakeId || null,
-        assignedToId: data.assignedToId || null,
+        assignedToId: (() => {
+          if (data.assignedToId) return data.assignedToId;
+          if (!data.courseId) return null;
+          const map = (() => {
+            try { return JSON.parse(localStorage.getItem('vats_counsellor_expertise') || '{}'); } catch { return {}; }
+          })();
+          const todayStr = new Date().toISOString().split('T')[0];
+          const match = (Array.isArray(branchStaff) ? branchStaff : []).find((s: any) => {
+            const u = s.user || s;
+            const uid = s.userId || u.id;
+            const saved = map[uid] || (u.email ? map[String(u.email).toLowerCase()] : null);
+            const courses: string[] = saved?.courses || [];
+            const limit = Number(saved?.dailyLimit) || 10;
+            const count = leads.filter((l: any) => l.assignedToId === uid && String(l.createdAt || '').startsWith(todayStr)).length;
+            return courses.includes(data.courseId) && count < limit;
+          }) as any;
+          return match ? (match.userId || match.user?.id || match.id) : null;
+        })(),
         notes: data.notes?.trim() || null,
       };
 
