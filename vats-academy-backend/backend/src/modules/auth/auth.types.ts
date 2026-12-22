@@ -75,6 +75,7 @@ export interface SanitizedUser {
 export interface AuthResponseData {
   user: SanitizedUser;
   tokens: AuthTokens;
+  permissions?: string[];
 }
 
 export interface ClientMetadata {
