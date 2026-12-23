@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { academicsApi } from '../../api/academics.api';
 import { useBranchStore } from '../../stores/branchStore';
-import { filterMasterByBranch, tagMasterToBranch } from '../../utils/branchScope';
+import { filterMasterByBranch, tagMasterToBranch, encodeBranchNote } from '../../utils/branchScope';
 import { College, University } from '../../types/models.types';
 import { PaginationMeta } from '../../types/api.types';
 import { DataTable, Column } from '../../components/common/DataTable';
@@ -79,11 +79,12 @@ export const CollegesPage: React.FC = () => {
 
   const onSubmit = async (data: Partial<College>) => {
     try {
+      const payload = { ...data, notes: encodeBranchNote((data as any).notes, currentBranchId) };
       if (editingCollege) {
-        await academicsApi.updateCollege(editingCollege.id, data);
+        await academicsApi.updateCollege(editingCollege.id, payload);
         toast.success('College updated successfully');
       } else {
-        const created: any = await academicsApi.createCollege(data);
+        const created: any = await academicsApi.createCollege(payload);
         tagMasterToBranch('college', created?.id, currentBranchId);
         toast.success('College created successfully');
       }

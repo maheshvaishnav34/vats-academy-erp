@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { academicsApi } from '../../api/academics.api';
 import { useBranchStore } from '../../stores/branchStore';
-import { filterMasterByBranch, tagMasterToBranch } from '../../utils/branchScope';
+import { filterMasterByBranch, tagMasterToBranch, encodeBranchNote } from '../../utils/branchScope';
 import { Course, University } from '../../types/models.types';
 import { PaginationMeta } from '../../types/api.types';
 import { DataTable, Column } from '../../components/common/DataTable';
@@ -102,7 +102,7 @@ export const CoursesPage: React.FC = () => {
         }
         toast.success('Course updated successfully');
       } else {
-        const created: any = await academicsApi.createCourse(payload);
+        const created: any = await academicsApi.createCourse({ ...payload, notes: encodeBranchNote((payload as any).notes, currentBranchId) } as any);
         if ((data as any).universityId && created?.id) {
           localStorage.setItem(`vats_course_university_${created.id}`, (data as any).universityId);
         }
