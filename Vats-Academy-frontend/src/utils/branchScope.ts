@@ -5,6 +5,8 @@
 //  "Vats Academy – Head Office" (code: HQ).
 // ============================================================
 
+import { useAuthStore } from '../stores/authStore';
+
 export type MasterScopeType =
   | 'univ'
   | 'college'
@@ -41,18 +43,23 @@ export function isMasterInActiveBranch(
   branches: Array<{ id: string; code?: string; name?: string }> = [],
   itemBranchId?: string | null,
 ): boolean {
-  if (!currentBranchId) return true; // All Branches (Consolidated)
+  const currentUser = useAuthStore.getState().user;
+  const rawRole = currentUser?.role as any;
+  const userRole = (typeof rawRole === 'string' ? rawRole : rawRole?.slug || rawRole?.name || '').toLowerCase();
+  const isSuperAdmin = userRole === 'super_admin' || userRole === 'superadmin';
+  const effectiveBranchId = currentBranchId || (!isSuperAdmin ? currentUser?.branchId : null);
+  if (!effectiveBranchId) return true; // All Branches (Consolidated)
   if (itemBranchId) {
-    return itemBranchId === currentBranchId;
+    return itemBranchId === effectiveBranchId;
   }
   const scopeMap = readScopeMap();
   const assignedBranchId = scopeMap[`${type}_${id}`];
   if (assignedBranchId) {
-    return assignedBranchId === currentBranchId;
+    return assignedBranchId === effectiveBranchId;
   }
   // Legacy/untagged records belong to Vats Academy – Head Office (HQ)
   const hqId = getHeadOfficeBranchId(branches);
-  return Boolean(hqId && currentBranchId === hqId);
+  return Boolean(hqId && effectiveBranchId === hqId);
 }
 
 export function filterMasterByBranch<T extends { id: string; branchId?: string | null }>(
@@ -61,7 +68,6 @@ export function filterMasterByBranch<T extends { id: string; branchId?: string |
   currentBranchId: string | null | undefined,
   branches: Array<{ id: string; code?: string; name?: string }> = [],
 ): T[] {
-  if (!currentBranchId) return items;
   return items.filter((item) =>
     isMasterInActiveBranch(type, item.id, currentBranchId, branches, item.branchId),
   );
