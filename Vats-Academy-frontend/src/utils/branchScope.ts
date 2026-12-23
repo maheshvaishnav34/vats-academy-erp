@@ -46,9 +46,8 @@ export function isMasterInActiveBranch(
   if (assignedBranchId) {
     return assignedBranchId === currentBranchId;
   }
-  // Legacy/untagged records belong to Vats Academy – Head Office (HQ)
-  const hqId = getHeadOfficeBranchId(branches);
-  return Boolean(hqId && currentBranchId === hqId);
+  // Records created by other users/browsers (untagged in local scopeMap) remain visible
+  return true;
 }
 
 export function filterMasterByBranch<T extends { id: string }>(
