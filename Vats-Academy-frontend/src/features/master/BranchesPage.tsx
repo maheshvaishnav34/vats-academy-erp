@@ -254,11 +254,18 @@ export const BranchesPage: React.FC = () => {
             const parsed = JSON.parse(raw);
             if (parsed?.institutionName) branchInstName = parsed.institutionName;
           }
+          if (!branchInstName) {
+            const globalRaw = localStorage.getItem('vats_institution_settings');
+            if (globalRaw) {
+              const parsedGlobal = JSON.parse(globalRaw);
+              if (parsedGlobal?.institutionName) branchInstName = parsedGlobal.institutionName;
+            }
+          }
         } catch {}
-        return branchInstName ? (
-          <span className="text-xs font-semibold text-brandBlue">{branchInstName}</span>
-        ) : (
-          <span className="text-[11px] text-surface-400 italic">Global Default</span>
+        return (
+          <span className="text-xs font-semibold text-brandBlue">
+            {branchInstName || 'Vats Academy'}
+          </span>
         );
       },
     },
@@ -283,7 +290,16 @@ export const BranchesPage: React.FC = () => {
               <span className="text-[11px] text-surface-400 font-mono">{row.manager.email}</span>
             </div>
           ) : (
-            <span className="text-xs text-surface-400 italic">Unassigned</span>
+            <button
+              type="button"
+              onClick={() => {
+                setStaffModalBranch(row);
+                loadBranchStaff(row.id);
+              }}
+              className="text-xs text-brandBlue hover:underline font-medium"
+            >
+              + Assign Manager
+            </button>
           )}
         </div>
       ),
