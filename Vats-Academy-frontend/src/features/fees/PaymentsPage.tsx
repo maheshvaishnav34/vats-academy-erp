@@ -820,16 +820,28 @@ export const PaymentsPage: React.FC = () => {
 
       {/* ─── TAB 2: TRANSACTION LEDGER ─── */}
       {activeTab === 'LEDGER' && (() => {
+        const isSuccessStatus = (st?: string) =>
+          ['SUCCESS', 'SUCCESSFUL', 'CONFIRMED', 'PAID', 'VERIFIED'].includes((st || '').toUpperCase());
+        const isPendingStatus = (st?: string) =>
+          ['PENDING', 'PROCESSING', 'INITIATED'].includes((st || '').toUpperCase());
+
         const filteredPayments = payments.filter((p: any) => {
           const modeOk = ledgerModeFilter === 'ALL' || (p.method || '').toUpperCase() === ledgerModeFilter;
-          const statusOk = ledgerStatusFilter === 'ALL' || (p.status || '').toUpperCase() === ledgerStatusFilter;
+          const statusOk =
+            ledgerStatusFilter === 'ALL'
+              ? true
+              : ledgerStatusFilter === 'SUCCESS'
+              ? isSuccessStatus(p.status)
+              : ledgerStatusFilter === 'PENDING'
+              ? isPendingStatus(p.status)
+              : (p.status || '').toUpperCase() === ledgerStatusFilter;
           return modeOk && statusOk;
         });
         const confirmedTotal = filteredPayments
-          .filter((p: any) => p.status === 'SUCCESS')
+          .filter((p: any) => isSuccessStatus(p.status))
           .reduce((sum: number, p: any) => sum + Number(p.amount || 0), 0);
         const pendingTotal = filteredPayments
-          .filter((p: any) => p.status === 'PENDING')
+          .filter((p: any) => isPendingStatus(p.status))
           .reduce((sum: number, p: any) => sum + Number(p.amount || 0), 0);
 
         return (
