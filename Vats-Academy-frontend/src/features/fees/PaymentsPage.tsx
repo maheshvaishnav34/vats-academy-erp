@@ -823,7 +823,7 @@ export const PaymentsPage: React.FC = () => {
         const isSuccessStatus = (st?: string) =>
           ['SUCCESS', 'SUCCESSFUL', 'CONFIRMED', 'PAID', 'VERIFIED'].includes((st || '').toUpperCase());
         const isPendingStatus = (st?: string) =>
-          ['PENDING', 'PROCESSING', 'INITIATED'].includes((st || '').toUpperCase());
+          ['PENDING', 'PENDING_VERIFICATION', 'PROCESSING', 'INITIATED'].includes((st || '').toUpperCase());
 
         const filteredPayments = payments.filter((p: any) => {
           const modeOk = ledgerModeFilter === 'ALL' || (p.method || '').toUpperCase() === ledgerModeFilter;
