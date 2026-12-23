@@ -1135,18 +1135,28 @@ export const LeadDetailPage: React.FC = () => {
               {branchStaff
                 .filter((s) => {
                   const u = s.user || s;
-                  return !u.role?.slug || u.role.slug === 'counsellor';
+                  if (u.role?.slug && u.role.slug !== 'counsellor') return false;
+                  if (!lead?.courseId) return true;
+                  try {
+                    const map = JSON.parse(localStorage.getItem('vats_counsellor_expertise') || '{}');
+                    const uid = s.userId || u.id;
+                    const saved = map[uid] || (u.email ? map[String(u.email).toLowerCase()] : null);
+                    const courses: string[] = saved?.courses || [];
+                    return courses.includes(lead.courseId);
+                  } catch {
+                    return true;
+                  }
                 })
                 .map((s) => {
-                const userId = s.userId || s.user?.id || s.id;
-                const name = s.user ? `${s.user.firstName} ${s.user.lastName}` : s.name || s.email;
-                const email = s.user?.email || s.email;
-                return (
-                  <option key={userId} value={userId}>
-                    {name} ({email})
-                  </option>
-                );
-              })}
+                  const userId = s.userId || s.user?.id || s.id;
+                  const name = s.user ? `${s.user.firstName} ${s.user.lastName}` : s.name || s.email;
+                  const email = s.user?.email || s.email;
+                  return (
+                    <option key={userId} value={userId}>
+                      {lead?.courseId ? '⭐ ' : ''}{name} ({email})
+                    </option>
+                  );
+                })}
             </select>
           </div>
 
