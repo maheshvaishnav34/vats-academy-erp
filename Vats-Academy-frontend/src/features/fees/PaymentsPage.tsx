@@ -88,7 +88,7 @@ export const PaymentsPage: React.FC = () => {
     try {
       const res = await feesApi.getPayments({
         page,
-        limit: pagination.limit,
+        limit: 200,
         branchId: currentBranchId || undefined,
       } as any);
       const items = currentBranchId
@@ -824,6 +824,8 @@ export const PaymentsPage: React.FC = () => {
           ['SUCCESS', 'SUCCESSFUL', 'CONFIRMED', 'PAID', 'VERIFIED'].includes((st || '').toUpperCase());
         const isPendingStatus = (st?: string) =>
           ['PENDING', 'PENDING_VERIFICATION', 'PROCESSING', 'INITIATED'].includes((st || '').toUpperCase());
+        const isFailedStatus = (st?: string) =>
+          ['FAILED', 'BOUNCED', 'REJECTED', 'CANCELLED'].includes((st || '').toUpperCase());
 
         const filteredPayments = payments.filter((p: any) => {
           const modeOk = ledgerModeFilter === 'ALL' || (p.method || '').toUpperCase() === ledgerModeFilter;
@@ -834,6 +836,8 @@ export const PaymentsPage: React.FC = () => {
               ? isSuccessStatus(p.status)
               : ledgerStatusFilter === 'PENDING'
               ? isPendingStatus(p.status)
+              : ledgerStatusFilter === 'FAILED'
+              ? isFailedStatus(p.status)
               : (p.status || '').toUpperCase() === ledgerStatusFilter;
           return modeOk && statusOk;
         });
