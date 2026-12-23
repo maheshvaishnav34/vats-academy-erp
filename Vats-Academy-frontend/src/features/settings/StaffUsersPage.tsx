@@ -238,8 +238,16 @@ export const StaffUsersPage: React.FC = () => {
               setEditingUser(row);
               let parsedCourses: string[] = [];
               let parsedLimit = 10;
+              try {
+                const map = JSON.parse(localStorage.getItem('vats_counsellor_expertise') || '{}');
+                const saved = map[row.id] || (row.email ? map[row.email.toLowerCase()] : null);
+                if (saved) {
+                  parsedCourses = saved.courses || [];
+                  parsedLimit = Number(saved.dailyLimit) || 10;
+                }
+              } catch {}
               const match = ((row as any).notes || '').match(/\[EXPERTISE:(.*?)\]/);
-              if (match) {
+              if (match && parsedCourses.length === 0) {
                 try {
                   const p = JSON.parse(match[1]);
                   parsedCourses = p.courses || [];
@@ -357,7 +365,7 @@ export const StaffUsersPage: React.FC = () => {
       <Modal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        title="Add New Staff / Counsellor"
+        title={editingUser ? 'Edit Staff / Counsellor' : 'Add New Staff / Counsellor'}
       >
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
@@ -513,7 +521,7 @@ export const StaffUsersPage: React.FC = () => {
               type="submit"
               className="px-4 py-2 text-xs font-semibold text-white bg-brandBlue hover:bg-brandBlueHover rounded-lg shadow-sm"
             >
-              Create Account
+              {editingUser ? 'Save Changes' : 'Create Account'}
             </button>
           </div>
         </form>
