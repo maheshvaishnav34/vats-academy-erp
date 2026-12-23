@@ -35,7 +35,7 @@ export const BranchesPage: React.FC = () => {
   const [branches, setBranches] = useState<Branch[]>([]);
   const [pagination, setPagination] = useState<PaginationMeta>({
     page: 1,
-    limit: 10,
+    limit: 100,
     total: 0,
     totalPages: 1,
     hasNextPage: false,

@@ -21,7 +21,7 @@ export const CollegesPage: React.FC = () => {
   const [universities, setUniversities] = useState<University[]>([]);
   const [pagination, setPagination] = useState<PaginationMeta>({
     page: 1,
-    limit: 10,
+    limit: 100,
     total: 0,
     totalPages: 1,
     hasNextPage: false,

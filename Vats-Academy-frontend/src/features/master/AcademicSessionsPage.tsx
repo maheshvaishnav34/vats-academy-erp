@@ -23,7 +23,7 @@ export const AcademicSessionsPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'sessions' | 'intakes'>('sessions');
   const [pagination, setPagination] = useState<PaginationMeta>({
     page: 1,
-    limit: 10,
+    limit: 100,
     total: 0,
     totalPages: 1,
     hasNextPage: false,
