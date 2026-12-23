@@ -93,7 +93,7 @@ export const FeeStructuresPage: React.FC = () => {
       })();
       const items = currentBranchId
         ? (res.items || []).filter((item: any) =>
-          item.branchId ? item.branchId === currentBranchId : (!scopeMap[`fee_struct_${item.id}`] || scopeMap[`fee_struct_${item.id}`] === currentBranchId),
+          item.branchId ? item.branchId === currentBranchId : scopeMap[`fee_struct_${item.id}`] === currentBranchId,
         )
         : (res.items || []);
       setStructures(items);
