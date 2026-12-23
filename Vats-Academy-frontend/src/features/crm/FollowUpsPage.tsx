@@ -10,6 +10,7 @@ import { StatusBadge } from '../../components/common/StatusBadge';
 import { Modal } from '../../components/common/Modal';
 import { formatDate, formatDateTime } from '../../utils/formatters';
 import { useBranchStore } from '../../stores/branchStore';
+import { useAuthStore } from '../../stores/authStore';
 import {
   Calendar,
   Phone,
@@ -83,8 +84,18 @@ export const FollowUpsPage: React.FC = () => {
       }
 
       const res = await admissionsApi.getLeads(params);
-      const raw = res.items || [];
-      setLeads(effectiveBranch ? raw.filter((l: any) => l.branchId === effectiveBranch) : raw);
+      let raw = res.items || [];
+      if (effectiveBranch) {
+        raw = raw.filter((l: any) => l.branchId === effectiveBranch);
+      }
+      const currentUser = useAuthStore.getState().user;
+      const rawRoles = (currentUser as any)?.roles || (currentUser?.role ? [currentUser.role] : []);
+      const roles = rawRoles.map((r: any) => (typeof r === 'string' ? r : r?.name || r?.slug || '')).map((s: string) => s.toLowerCase());
+      const counsellorOnly = roles.includes('counsellor') && !roles.some((r: string) => ['super_admin', 'superadmin', 'admin', 'branch_manager'].includes(r));
+      if (counsellorOnly && currentUser?.id) {
+        raw = raw.filter((l: any) => (l.assignedToId || l.assignedTo?.id) === currentUser.id);
+      }
+      setLeads(raw);
     } catch (err) {
       toast.error(extractApiError(err));
       console.error(err);

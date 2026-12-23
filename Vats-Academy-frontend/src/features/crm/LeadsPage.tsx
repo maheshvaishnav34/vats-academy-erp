@@ -20,6 +20,7 @@ import { StatusBadge } from '../../components/common/StatusBadge';
 import { Modal } from '../../components/common/Modal';
 import { formatDate, formatDateTime } from '../../utils/formatters';
 import { useBranchStore } from '../../stores/branchStore';
+import { useAuthStore } from '../../stores/authStore';
 import { filterMasterByBranch } from '../../utils/branchScope';
 import { useUIStore } from '../../stores/uiStore';
 import {
@@ -145,7 +146,14 @@ export const LeadsPage: React.FC = () => {
     try {
       if (currentBranchId) {
         const res = await admissionsApi.getLeads({ branchId: currentBranchId, limit: 200 });
-        const branchLeads = (res.items || []).filter((l: any) => l.branchId === currentBranchId);
+        let branchLeads = (res.items || []).filter((l: any) => l.branchId === currentBranchId);
+        const currentUser = useAuthStore.getState().user;
+        const rawRoles = (currentUser as any)?.roles || (currentUser?.role ? [currentUser.role] : []);
+      const roles = rawRoles.map((r: any) => (typeof r === 'string' ? r : r?.name || r?.slug || '')).map((s: string) => s.toLowerCase());
+        const counsellorOnly = roles.includes('counsellor') && !roles.some((r: string) => ['super_admin', 'superadmin', 'admin', 'branch_manager'].includes(r));
+        if (counsellorOnly && currentUser?.id) {
+          branchLeads = branchLeads.filter((l: any) => (l.assignedToId || l.assignedTo?.id) === currentUser.id);
+        }
         const total = branchLeads.length;
         const newCount = branchLeads.filter((l: any) => (l.status || '').toLowerCase() === 'new').length;
         const counsellingCount = branchLeads.filter((l: any) => (l.status || '').toLowerCase() === 'counselling').length;
@@ -226,7 +234,14 @@ export const LeadsPage: React.FC = () => {
         courseId: courseFilter || undefined,
         academicSessionId: sessionFilter || undefined,
       });
-      setLeads(res.items);
+      const currentUser = useAuthStore.getState().user;
+      const rawRoles = (currentUser as any)?.roles || (currentUser?.role ? [currentUser.role] : []);
+      const roles = rawRoles.map((r: any) => (typeof r === 'string' ? r : r?.name || r?.slug || '')).map((s: string) => s.toLowerCase());
+      const counsellorOnly = roles.includes('counsellor') && !roles.some((r: string) => ['super_admin', 'superadmin', 'admin', 'branch_manager'].includes(r));
+      const finalItems = counsellorOnly && currentUser?.id
+        ? (res.items || []).filter((l: any) => (l.assignedToId || l.assignedTo?.id) === currentUser.id)
+        : (res.items || []);
+      setLeads(finalItems);
       setPagination(res.pagination);
     } catch (err) {
       console.error('Failed to fetch leads:', err);
