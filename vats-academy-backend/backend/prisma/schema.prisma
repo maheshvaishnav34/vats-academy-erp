@@ -624,9 +624,6 @@ model University {
   leads             Lead[]
   admissions        Admission[]
 
-  branchId String? @db.VarChar(100)
-
-  @@index([branchId])
   @@index([code])
   @@index([type])
   @@index([isActive])
@@ -660,9 +657,6 @@ model College {
   leads          Lead[]
   admissions     Admission[]
 
-  branchId String? @db.VarChar(100)
-
-  @@index([branchId])
   @@index([universityId])
   @@index([code])
   @@index([isActive])
@@ -698,9 +692,6 @@ model Course {
   feeStructures     FeeStructure[]
 
   @@index([code])
-  branchId String? @db.VarChar(100)
-
-  @@index([branchId])
   @@index([level])
   @@index([category])
   @@index([isActive])
@@ -775,9 +766,6 @@ model AcademicSession {
   feeStructures  FeeStructure[]
   feeAllocations StudentFeeAllocation[]
 
-  branchId String? @db.VarChar(100)
-
-  @@index([branchId])
   @@index([code])
   @@index([year])
   @@index([isActive])
