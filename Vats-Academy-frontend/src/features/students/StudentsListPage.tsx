@@ -99,7 +99,7 @@ export const StudentsListPage: React.FC = () => {
     setIsMetricsLoading(true);
     try {
       if (currentBranchId) {
-        const res = await studentsApi.getAll({ branchId: currentBranchId, limit: 200 });
+        const res = await studentsApi.getAll({ branchId: currentBranchId, limit: 100 });
         const branchStudents = (res.items || []).filter((s: any) => s.branchId === currentBranchId);
         const total = branchStudents.length;
         const active = branchStudents.filter((s: any) => ['active', 'enrolled'].includes((s.status || '').toLowerCase())).length;
