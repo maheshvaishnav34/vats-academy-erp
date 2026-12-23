@@ -674,7 +674,7 @@ export const AdmissionsPage: React.FC = () => {
                 className="w-full px-3 py-2 text-sm bg-surface-50 border border-surface-200 rounded-xl focus:ring-2 focus:ring-brandBlue focus:outline-none"
               >
                 <option value="">Select course...</option>
-                {courses.map((c) => (
+                {filterMasterByBranch(courses, 'course', currentBranchId, storeBranches).map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name} ({c.code})
                   </option>
