@@ -92,7 +92,10 @@ export const PaymentsPage: React.FC = () => {
         branchId: currentBranchId || undefined,
       } as any);
       const items = currentBranchId
-        ? (res.items || []).filter((p: any) => (p.branchId || p.student?.branchId) === currentBranchId)
+        ? (res.items || []).filter((p: any) => {
+            const itemBranchId = p.branchId || p.student?.branchId;
+            return !itemBranchId || itemBranchId === currentBranchId;
+          })
         : (res.items || []);
       setPayments(items);
       setPagination({ ...res.pagination, total: currentBranchId ? items.length : res.pagination.total });
