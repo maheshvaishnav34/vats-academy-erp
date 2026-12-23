@@ -39,18 +39,23 @@ export function isMasterInActiveBranch(
   id: string,
   currentBranchId: string | null | undefined,
   branches: Array<{ id: string; code?: string; name?: string }> = [],
+  itemBranchId?: string | null,
 ): boolean {
   if (!currentBranchId) return true; // All Branches (Consolidated)
+  if (itemBranchId) {
+    return itemBranchId === currentBranchId;
+  }
   const scopeMap = readScopeMap();
   const assignedBranchId = scopeMap[`${type}_${id}`];
   if (assignedBranchId) {
     return assignedBranchId === currentBranchId;
   }
-  // Records created by other users/browsers (untagged in local scopeMap) remain visible
-  return true;
+  // Legacy/untagged records belong to Vats Academy – Head Office (HQ)
+  const hqId = getHeadOfficeBranchId(branches);
+  return Boolean(hqId && currentBranchId === hqId);
 }
 
-export function filterMasterByBranch<T extends { id: string }>(
+export function filterMasterByBranch<T extends { id: string; branchId?: string | null }>(
   items: T[],
   type: MasterScopeType,
   currentBranchId: string | null | undefined,
@@ -58,7 +63,7 @@ export function filterMasterByBranch<T extends { id: string }>(
 ): T[] {
   if (!currentBranchId) return items;
   return items.filter((item) =>
-    isMasterInActiveBranch(type, item.id, currentBranchId, branches),
+    isMasterInActiveBranch(type, item.id, currentBranchId, branches, item.branchId),
   );
 }
 
