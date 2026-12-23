@@ -106,10 +106,14 @@ export const StudentsListPage: React.FC = () => {
         const inactive = branchStudents.filter((s: any) => ['inactive', 'suspended', 'dropped'].includes((s.status || '').toLowerCase())).length;
         const completed = branchStudents.filter((s: any) => ['completed', 'graduated'].includes((s.status || '').toLowerCase())).length;
         setMetrics({
+          total,
           totalStudents: total,
+          active,
           activeStudents: active,
+          inactive,
           inactiveStudents: inactive,
           suspendedStudents: 0,
+          completed,
           completedStudents: completed,
           byBranch: total > 0 ? [{ branchId: currentBranchId, count: total }] : [],
         } as any);
