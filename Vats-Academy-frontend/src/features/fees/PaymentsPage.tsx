@@ -88,7 +88,7 @@ export const PaymentsPage: React.FC = () => {
     try {
       const res = await feesApi.getPayments({
         page,
-        limit: 200,
+        limit: 100,
         branchId: currentBranchId || undefined,
       } as any);
       const items = currentBranchId
