@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { feesApi } from '../../api/fees.api';
 import { academicsApi } from '../../api/academics.api';
 import { useBranchStore } from '../../stores/branchStore';
+import { useAuthStore } from '../../stores/authStore';
 import { filterMasterByBranch } from '../../utils/branchScope';
 import { extractApiError } from '../../api/axiosInstance';
 import { toast } from '../../stores/toastStore';
@@ -91,13 +92,18 @@ export const FeeStructuresPage: React.FC = () => {
       const scopeMap = (() => {
         try { return JSON.parse(localStorage.getItem('vats_branch_master_scope') || '{}'); } catch { return {}; }
       })();
-      const items = currentBranchId
+      const currentUser = useAuthStore.getState().user;
+      const rawRole = currentUser?.role as any;
+      const userRole = (typeof rawRole === 'string' ? rawRole : rawRole?.slug || rawRole?.name || '').toLowerCase();
+      const isSuperAdmin = userRole === 'super_admin' || userRole === 'superadmin';
+      const effectiveBranchId = currentBranchId || (!isSuperAdmin ? currentUser?.branchId : null);
+      const items = effectiveBranchId
         ? (res.items || []).filter((item: any) =>
-          item.branchId ? item.branchId === currentBranchId : scopeMap[`fee_struct_${item.id}`] === currentBranchId,
+          item.branchId ? item.branchId === effectiveBranchId : scopeMap[`fee_struct_${item.id}`] === effectiveBranchId,
         )
         : (res.items || []);
       setStructures(items);
-      setPagination({ ...res.pagination, total: currentBranchId ? items.length : res.pagination.total });
+      setPagination({ ...res.pagination, total: effectiveBranchId ? items.length : res.pagination.total });
     } catch (err) {
       console.error(err);
     } finally {
