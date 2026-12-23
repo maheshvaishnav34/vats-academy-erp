@@ -183,11 +183,18 @@ export const FeeStructuresPage: React.FC = () => {
         periodicity: item.periodicity || 'ANNUAL',
       }));
 
+      const currentUser = useAuthStore.getState().user;
+      const rawRole = currentUser?.role as any;
+      const userRole = (typeof rawRole === 'string' ? rawRole : rawRole?.slug || rawRole?.name || '').toLowerCase();
+      const isSuperAdmin = userRole === 'super_admin' || userRole === 'superadmin';
+      const effectiveBranchId = currentBranchId || (!isSuperAdmin ? currentUser?.branchId : null);
+
       const payload = {
         name: data.name.trim(),
         code: data.code?.trim() || `${data.name.replace(/[^a-zA-Z0-9]/g, '_').toUpperCase().slice(0, 20)}_${Date.now().toString().slice(-4)}`,
         courseId: data.courseId || courses[0]?.id,
         academicSessionId: data.academicSessionId || sessions[0]?.id,
+        branchId: effectiveBranchId || undefined,
         version: Number((data as any).version) || 1,
         isActive: (data as any).isActive !== undefined ? Boolean((data as any).isActive) : true,
         items: formattedItems,
