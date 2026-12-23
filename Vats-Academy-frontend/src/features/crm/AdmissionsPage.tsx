@@ -76,7 +76,7 @@ export const AdmissionsPage: React.FC = () => {
   const [rejectDocTarget, setRejectDocTarget] = useState<ApplicationDocument | null>(null);
 
   // Forms
-  const { register: regCreate, handleSubmit: handleCreateSubmit, reset: resetCreate, watch: watchCreate, setValue: setValueCreate } = useForm<{
+  const { register: regCreate, handleSubmit: handleCreateSubmit, reset: resetCreate } = useForm<{
     branchId: string;
     courseId: string;
     intakeId?: string;
@@ -150,19 +150,9 @@ export const AdmissionsPage: React.FC = () => {
     fetchAdmissions(1);
   }, [search, statusFilter, selectedBranch, selectedCourse, currentBranchId]);
 
-  const [allCourses, setAllCourses] = useState<any[]>([]);
-  const selectedModalBranchId = watchCreate('branchId') || currentBranchId || branches[0]?.id || '';
-  const modalBranchCourses = filterMasterByBranch(
-    allCourses,
-    'course',
-    selectedModalBranchId,
-    branches.length > 0 ? branches : storeBranches,
-  );
-
   useEffect(() => {
     const branchList = branches.length > 0 ? branches : storeBranches;
     academicsApi.getCourses({ limit: 100 }).then((res) => {
-      setAllCourses(res.items || []);
       setCourses(filterMasterByBranch(res.items || [], 'course', currentBranchId, branchList));
     }).catch(() => {});
     academicsApi.getIntakes({ limit: 100 }).then((res) => {
@@ -657,10 +647,7 @@ export const AdmissionsPage: React.FC = () => {
             <div>
               <label className="block text-xs font-semibold text-surface-700 mb-1">Branch *</label>
               <select
-                {...regCreate('branchId', {
-                  required: true,
-                  onChange: () => setValueCreate('courseId', ''),
-                })}
+                {...regCreate('branchId', { required: true })}
                 defaultValue={currentBranchId || branches[0]?.id || ''}
                 className="w-full px-3 py-2 text-sm bg-surface-50 border border-surface-200 rounded-xl focus:ring-2 focus:ring-brandBlue focus:outline-none"
               >
@@ -678,10 +665,8 @@ export const AdmissionsPage: React.FC = () => {
                 {...regCreate('courseId', { required: true })}
                 className="w-full px-3 py-2 text-sm bg-surface-50 border border-surface-200 rounded-xl focus:ring-2 focus:ring-brandBlue focus:outline-none"
               >
-                <option value="">
-                  {modalBranchCourses.length > 0 ? 'Select course...' : 'No courses in this branch'}
-                </option>
-                {modalBranchCourses.map((c) => (
+                <option value="">Select course...</option>
+                {courses.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name} ({c.code})
                   </option>

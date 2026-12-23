@@ -24,7 +24,7 @@ export const IntakesPage: React.FC = () => {
   const [selectedSessionFilter, setSelectedSessionFilter] = useState<string>('');
   const [pagination, setPagination] = useState<PaginationMeta>({
     page: 1,
-    limit: 100,
+    limit: 10,
     total: 0,
     totalPages: 1,
     hasNextPage: false,
