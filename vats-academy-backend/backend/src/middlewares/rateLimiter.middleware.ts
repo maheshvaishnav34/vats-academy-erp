@@ -23,7 +23,7 @@ export const globalRateLimiter = rateLimit({
 /* ─── Strict limiter for auth endpoints ───────────────── */
 export const authRateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 10,                   // 10 login attempts per window
+  max: 200,                  // 200 login attempts per window
   standardHeaders: true,
   legacyHeaders: false,
   skip: () => process.env['NODE_ENV'] === 'test',
