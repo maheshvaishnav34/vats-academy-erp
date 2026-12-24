@@ -7,6 +7,8 @@ import { Lead, LeadFollowUp, CounsellingSession, LeadAssignment, Course, Intake 
 import { StatusBadge } from '../../components/common/StatusBadge';
 import { Modal } from '../../components/common/Modal';
 import { formatDate, formatDateTime, getStatusColor } from '../../utils/formatters';
+import { filterMasterByBranch } from '../../utils/branchScope';
+import { useBranchStore } from '../../stores/branchStore';
 import {
   ArrowLeft,
   Phone,
@@ -1204,7 +1206,7 @@ export const LeadDetailPage: React.FC = () => {
               defaultValue={lead.courseId || lead.interestedCourseId || ''}
               className="w-full px-3 py-2 text-sm bg-surface-50 border border-surface-200 rounded-xl focus:ring-2 focus:ring-brandBlue focus:outline-none"
             >
-              {courses.map((c) => (
+              {filterMasterByBranch(courses, 'course', lead?.branchId || useBranchStore.getState().currentBranchId, useBranchStore.getState().branches).map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name} ({c.code})
                 </option>
