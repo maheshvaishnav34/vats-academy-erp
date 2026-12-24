@@ -1149,13 +1149,29 @@ export const LeadDetailPage: React.FC = () => {
               className="w-full px-3 py-2 text-sm bg-surface-50 border border-surface-200 rounded-xl focus:ring-2 focus:ring-brandBlue focus:outline-none"
             >
               <option value="">Select a staff member...</option>
-              {branchStaff
-                .filter((s) => {
+              {(() => {
+                const counsellors = branchStaff.filter((s) => {
                   const u = s.user || s;
                   const slug = (u.role?.slug || u.role?.name || '').toLowerCase();
                   return slug === 'counsellor' || slug.includes('counsellor');
-                })
-                .map((s) => {
+                });
+                const courseId = lead?.courseId || lead?.interestedCourseId;
+                const matched = courseId
+                  ? counsellors.filter((s) => {
+                      try {
+                        const u = s.user || s;
+                        const map = JSON.parse(localStorage.getItem('vats_counsellor_expertise') || '{}');
+                        const uid = s.userId || u.id;
+                        const saved = map[uid] || (u.email ? map[String(u.email).toLowerCase()] : null);
+                        const courses: string[] = saved?.courses || [];
+                        return courses.includes(courseId);
+                      } catch {
+                        return false;
+                      }
+                    })
+                  : [];
+                const finalStaff = matched.length > 0 ? matched : counsellors;
+                return finalStaff.map((s) => {
                   const userId = s.userId || s.user?.id || s.id;
                   const name = s.user ? `${s.user.firstName} ${s.user.lastName}` : s.name || s.email;
                   const email = s.user?.email || s.email;
@@ -1164,7 +1180,8 @@ export const LeadDetailPage: React.FC = () => {
                       {lead?.courseId ? '⭐ ' : ''}{name} ({email})
                     </option>
                   );
-                })}
+                });
+              })()}
             </select>
           </div>
 
