@@ -1170,7 +1170,7 @@ export const LeadDetailPage: React.FC = () => {
                       }
                     })
                   : [];
-                const finalStaff = matched.length > 0 ? matched : counsellors;
+                const finalStaff = counsellors;
                 return finalStaff.map((s) => {
                   const userId = s.userId || s.user?.id || s.id;
                   const name = s.user ? `${s.user.firstName} ${s.user.lastName}` : s.name || s.email;
