@@ -634,7 +634,15 @@ export const AdmissionsPage: React.FC = () => {
               <label className="block text-xs font-semibold text-surface-700 mb-1">Phone Number *</label>
               <input
                 type="tel"
-                {...regCreate('phone', { required: true })}
+                inputMode="numeric"
+                maxLength={10}
+                onInput={(e) => {
+                  e.currentTarget.value = e.currentTarget.value.replace(/\D/g, '').slice(0, 10);
+                }}
+                {...regCreate('phone', {
+                  required: 'Phone number is required',
+                  pattern: { value: /^\d{10}$/, message: 'Enter valid 10-digit mobile number' },
+                })}
                 placeholder="e.g. 9876543210"
                 className="w-full px-3 py-2 text-sm bg-surface-50 border border-surface-200 rounded-xl focus:ring-2 focus:ring-brandBlue focus:outline-none"
               />
