@@ -100,8 +100,9 @@ export const DashboardPage: React.FC = () => {
       branchesApi.getAll({ limit: 10, isActive: true }).catch(() => ({ items: [] })),
       (fromDate || toDate || roleSlug !== 'student') ? studentsApi.getAll({ limit: 100, branchId: currentBranchId || undefined } as any).catch(() => ({ items: [] })) : Promise.resolve(null),
       roleSlug !== 'student' ? admissionsApi.getLeads({ limit: 100, branchId: currentBranchId || undefined } as any).catch(() => ({ items: [] })) : Promise.resolve(null),
+      roleSlug !== 'student' ? feesApi.getAllocations({ limit: 100, branchId: currentBranchId || undefined } as any).catch(() => ({ items: [] })) : Promise.resolve(null),
     ])
-      .then(([dashData, payData, branchData, studentData, leadData]) => {
+      .then(([dashData, payData, branchData, studentData, leadData, allocData]) => {
         const todayStr = new Date().toISOString().split('T')[0];
         if (fromDate && fromDate > todayStr) {
           setMetrics({
@@ -149,9 +150,13 @@ export const DashboardPage: React.FC = () => {
             const liveCollected = filteredPays
               .filter((p: any) => ['SUCCESS', 'SUCCESSFUL', 'CONFIRMED', 'PAID', 'VERIFIED'].includes((p.status || '').toUpperCase()))
               .reduce((sum: number, p: any) => sum + Number(p.amount || 0), 0);
-            const livePending = filteredPays
+            const pendingCheques = filteredPays
               .filter((p: any) => ['PENDING', 'PENDING_VERIFICATION', 'PROCESSING', 'INITIATED'].includes((p.status || '').toUpperCase()))
               .reduce((sum: number, p: any) => sum + Number(p.amount || 0), 0);
+            const totalAllocated = (allocData?.items || [])
+              .filter((a: any) => !currentBranchId || (a.branchId || a.student?.branchId) === currentBranchId)
+              .reduce((sum: number, a: any) => sum + Number(a.netAmount ?? a.totalAmount ?? a.amount ?? 0), 0);
+            const livePending = Math.max(0, totalAllocated - liveCollected) + pendingCheques;
             setMetrics({
               ...(dashData || {}),
               totalStudents: roleSlug === 'branch_manager' ? liveStudents : (dashData?.totalStudents || liveStudents),
