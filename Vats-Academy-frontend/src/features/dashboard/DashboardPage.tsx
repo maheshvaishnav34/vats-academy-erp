@@ -93,7 +93,7 @@ export const DashboardPage: React.FC = () => {
 
     Promise.all([
       fetcher,
-      feesApi.getPayments({ limit: (fromDate || toDate) ? 100 : 6 }).catch(() => ({ items: [] })),
+      feesApi.getPayments({ limit: (fromDate || toDate) ? 100 : 20, branchId: currentBranchId || undefined } as any).catch(() => ({ items: [] })),
       branchesApi.getAll({ limit: 10, isActive: true }).catch(() => ({ items: [] })),
       (fromDate || toDate) ? studentsApi.getAll({ limit: 200, branchId: currentBranchId || undefined } as any).catch(() => ({ items: [] })) : Promise.resolve(null),
     ])
