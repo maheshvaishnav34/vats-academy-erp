@@ -10,6 +10,7 @@ import { formatDate, formatDateTime, getStatusColor } from '../../utils/formatte
 import { filterMasterByBranch } from '../../utils/branchScope';
 import { useBranchStore } from '../../stores/branchStore';
 import { usersApi } from '../../api/users.api';
+import { useAuthStore } from '../../stores/authStore';
 import {
   ArrowLeft,
   Phone,
@@ -115,11 +116,15 @@ export const LeadDetailPage: React.FC = () => {
             setBranchStaff(list);
           } else {
             const uRes = await usersApi.getAll({ branchId: data.branchId, limit: 100 } as any).catch(() => ({ items: [] }));
-            setBranchStaff((uRes.items || []).filter((u: any) => (u.branchId || u.branch?.id) === data.branchId));
+            const uList = (uRes.items || []).filter((u: any) => (u.branchId || u.branch?.id) === data.branchId);
+            const me = useAuthStore.getState().user as any;
+            setBranchStaff(uList.length > 0 ? uList : (me?.id ? [{ userId: me.id, user: me }] : []));
           }
         }).catch(async () => {
           const uRes = await usersApi.getAll({ branchId: data.branchId, limit: 100 } as any).catch(() => ({ items: [] }));
-          setBranchStaff((uRes.items || []).filter((u: any) => (u.branchId || u.branch?.id) === data.branchId));
+          const uList = (uRes.items || []).filter((u: any) => (u.branchId || u.branch?.id) === data.branchId);
+          const me = useAuthStore.getState().user as any;
+          setBranchStaff(uList.length > 0 ? uList : (me?.id ? [{ userId: me.id, user: me }] : []));
         });
       }
     } catch (err) {
