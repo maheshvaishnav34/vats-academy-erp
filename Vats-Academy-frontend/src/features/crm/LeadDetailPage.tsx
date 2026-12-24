@@ -1137,17 +1137,9 @@ export const LeadDetailPage: React.FC = () => {
               {branchStaff
                 .filter((s) => {
                   const u = s.user || s;
-                  if (u.role?.slug && u.role.slug !== 'counsellor') return false;
-                  if (!lead?.courseId) return true;
-                  try {
-                    const map = JSON.parse(localStorage.getItem('vats_counsellor_expertise') || '{}');
-                    const uid = s.userId || u.id;
-                    const saved = map[uid] || (u.email ? map[String(u.email).toLowerCase()] : null);
-                    const courses: string[] = saved?.courses || [];
-                    return courses.includes(lead.courseId);
-                  } catch {
-                    return true;
-                  }
+                  const slug = (u.role?.slug || u.role?.name || '').toLowerCase();
+                  if (slug && !['counsellor', 'admission_executive', 'telecaller', 'branch_manager'].includes(slug) && !slug.includes('counsellor')) return false;
+                  return true;
                 })
                 .map((s) => {
                   const userId = s.userId || s.user?.id || s.id;
