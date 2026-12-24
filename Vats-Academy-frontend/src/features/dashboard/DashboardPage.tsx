@@ -88,8 +88,10 @@ export const DashboardPage: React.FC = () => {
       fetcher = reportsApi.getCounsellorDashboard();
     } else if (roleSlug === 'accountant') {
       fetcher = reportsApi.getAccountantDashboard();
-    } else {
+    } else if (roleSlug === 'student') {
       fetcher = reportsApi.getStudentDashboard();
+    } else {
+      fetcher = reportsApi.getBranchDashboard(filterParams);
     }
 
     Promise.all([

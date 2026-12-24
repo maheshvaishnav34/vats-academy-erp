@@ -161,7 +161,6 @@ export const Sidebar: React.FC = () => {
           path: '/fees/structures',
           icon: Layers,
           permission: 'fee-structures:view',
-          roles: ['super_admin', 'branch_manager', 'accountant'],
         },
         {
           name: 'Fee Allocations',
