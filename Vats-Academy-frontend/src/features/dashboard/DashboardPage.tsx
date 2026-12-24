@@ -156,6 +156,7 @@ export const DashboardPage: React.FC = () => {
               ...(dashData || {}),
               totalStudents: roleSlug === 'branch_manager' ? liveStudents : (dashData?.totalStudents || liveStudents),
               totalAdmissions: roleSlug === 'branch_manager' ? liveStudents : (dashData?.totalAdmissions || liveStudents),
+              totalLeads: roleSlug === 'branch_manager' ? liveLeads : (dashData?.totalLeads || liveLeads),
               activeLeads: roleSlug === 'branch_manager' ? liveLeads : (dashData?.activeLeads || liveLeads),
               totalEnquiries: roleSlug === 'branch_manager' ? liveLeads : (dashData?.totalEnquiries || liveLeads),
               totalCollected: roleSlug === 'branch_manager' ? liveCollected : (dashData?.totalCollected || liveCollected),
