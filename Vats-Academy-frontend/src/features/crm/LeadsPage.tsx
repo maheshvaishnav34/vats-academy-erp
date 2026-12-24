@@ -565,7 +565,7 @@ export const LeadsPage: React.FC = () => {
           <div>
             <span className="text-[10px] font-bold uppercase tracking-wider text-surface-400 block">Total Enquiries</span>
             <span className="text-xl font-black text-surface-900 mt-0.5 block">
-              {metrics ? metrics.totalLeads.toLocaleString() : '—'}
+              {metrics ? (metrics.totalLeads ?? 0).toLocaleString() : '—'}
             </span>
             <span className="text-[10px] text-surface-400">Captured in pipeline</span>
           </div>
@@ -579,7 +579,7 @@ export const LeadsPage: React.FC = () => {
           <div>
             <span className="text-[10px] font-bold uppercase tracking-wider text-surface-400 block">New Enquiries</span>
             <span className="text-xl font-black text-sky-600 mt-0.5 block">
-              {metrics ? metrics.newLeads.toLocaleString() : '—'}
+              {metrics ? (metrics.newLeads ?? 0).toLocaleString() : '—'}
             </span>
             <span className="text-[10px] text-sky-600 font-medium">Awaiting contact</span>
           </div>
@@ -593,7 +593,7 @@ export const LeadsPage: React.FC = () => {
           <div>
             <span className="text-[10px] font-bold uppercase tracking-wider text-surface-400 block">In Counselling</span>
             <span className="text-xl font-black text-purple-600 mt-0.5 block">
-              {metrics ? metrics.counselledLeads.toLocaleString() : '—'}
+              {metrics ? (metrics.counselledLeads ?? 0).toLocaleString() : '—'}
             </span>
             <span className="text-[10px] text-purple-600 font-medium">Active guidance</span>
           </div>
@@ -607,7 +607,7 @@ export const LeadsPage: React.FC = () => {
           <div>
             <span className="text-[10px] font-bold uppercase tracking-wider text-surface-400 block">Applications</span>
             <span className="text-xl font-black text-indigo-600 mt-0.5 block">
-              {metrics ? metrics.totalApplications.toLocaleString() : '—'}
+              {metrics ? (metrics.totalApplications ?? 0).toLocaleString() : '—'}
             </span>
             <span className="text-[10px] text-indigo-600 font-medium">Forms submitted</span>
           </div>
@@ -621,7 +621,7 @@ export const LeadsPage: React.FC = () => {
           <div>
             <span className="text-[10px] font-bold uppercase tracking-wider text-surface-400 block">Pending Review</span>
             <span className="text-xl font-black text-amber-600 mt-0.5 block">
-              {metrics ? metrics.pendingReviewApplications.toLocaleString() : '—'}
+              {metrics ? (metrics.pendingReviewApplications ?? 0).toLocaleString() : '—'}
             </span>
             <span className="text-[10px] text-amber-600 font-medium">Verification queue</span>
           </div>
