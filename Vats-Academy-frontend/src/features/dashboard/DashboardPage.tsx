@@ -138,17 +138,34 @@ export const DashboardPage: React.FC = () => {
                   return true;
                 }).length
               : dashData?.totalAdmissions ?? 0;
+            const filteredLeadsCount = (leadData?.items || [])
+              .filter((l: any) => !currentBranchId || l.branchId === currentBranchId)
+              .filter((l: any) => !selectedSessionId || (l.academicSessionId || l.sessionId) === selectedSessionId)
+              .filter((l: any) => roleSlug !== 'counsellor' || !user?.id || (l.assignedToId || l.assignedTo?.id) === user.id)
+              .filter((l: any) => {
+                const ld = (l.createdAt || '').slice(0, 10);
+                if (fromDate && ld && ld < fromDate) return false;
+                if (toDate && ld && ld > toDate) return false;
+                return true;
+              }).length;
             setMetrics({
               ...(dashData || {}),
               totalStudents: filteredStudentsCount,
               totalAdmissions: filteredStudentsCount,
+              totalLeads: filteredLeadsCount,
+              activeLeads: filteredLeadsCount,
+              totalEnquiries: filteredLeadsCount,
               totalCollected: rangeCollected,
               totalCollections: rangeCollected,
             });
           } else if (roleSlug !== 'student') {
-            const liveStudents = (studentData?.items || []).filter((s: any) => !currentBranchId || s.branchId === currentBranchId).length;
+            const liveStudents = (studentData?.items || [])
+              .filter((s: any) => !currentBranchId || s.branchId === currentBranchId)
+              .filter((s: any) => !selectedSessionId || (s.academicSessionId || s.sessionId) === selectedSessionId)
+              .length;
             const liveLeads = (leadData?.items || [])
               .filter((l: any) => !currentBranchId || l.branchId === currentBranchId)
+              .filter((l: any) => !selectedSessionId || (l.academicSessionId || l.sessionId) === selectedSessionId)
               .filter((l: any) => roleSlug !== 'counsellor' || !user?.id || (l.assignedToId || l.assignedTo?.id) === user.id)
               .length;
             const liveCollected = filteredPays
