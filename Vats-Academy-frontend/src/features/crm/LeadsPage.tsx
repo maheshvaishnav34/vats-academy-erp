@@ -21,6 +21,7 @@ import { Modal } from '../../components/common/Modal';
 import { formatDate, formatDateTime } from '../../utils/formatters';
 import { useBranchStore } from '../../stores/branchStore';
 import { useAuthStore } from '../../stores/authStore';
+import { usersApi } from '../../api/users.api';
 import { filterMasterByBranch } from '../../utils/branchScope';
 import { useUIStore } from '../../stores/uiStore';
 import {
@@ -88,6 +89,27 @@ export const LeadsPage: React.FC = () => {
   const [intakes, setIntakes] = useState<Intake[]>([]);
   const [branchStaff, setBranchStaff] = useState<SanitizedUser[]>([]);
 
+  const loadBranchStaff = async (bId: string) => {
+    try {
+      const res = await branchesApi.getBranchUsers(bId);
+      const list = res.items || (Array.isArray(res) ? res : []);
+      if (list.length > 0) {
+        setBranchStaff(list);
+        return;
+      }
+    } catch {}
+    try {
+      const uRes = await usersApi.getAll({ branchId: bId, limit: 100 } as any);
+      const uList = (uRes.items || []).filter((u: any) => (u.branchId || u.branch?.id) === bId);
+      if (uList.length > 0) {
+        setBranchStaff(uList as any);
+        return;
+      }
+    } catch {}
+    const me = useAuthStore.getState().user as any;
+    setBranchStaff(me?.id ? [{ userId: me.id, user: me } as any] : []);
+  };
+
   // Capture Lead Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -126,7 +148,7 @@ export const LeadsPage: React.FC = () => {
       setBranches(items);
       if (!currentBranchId && items.length > 0) {
         setValue('branchId', items[0].id);
-        branchesApi.getBranchUsers(items[0].id).then((uRes) => setBranchStaff(uRes.items || [])).catch(() => setBranchStaff([]));
+        loadBranchStaff(items[0].id);
       }
     }).catch(console.error);
     const branchList = branches.length > 0 ? branches : storeBranches;
@@ -187,7 +209,7 @@ export const LeadsPage: React.FC = () => {
     if (currentBranchId) {
       setBranchFilter(currentBranchId);
       setValue('branchId', currentBranchId);
-      branchesApi.getBranchUsers(currentBranchId).then((res) => setBranchStaff(res.items || [])).catch(() => setBranchStaff([]));
+      loadBranchStaff(currentBranchId);
     }
   }, [currentBranchId]);
 
@@ -214,7 +236,7 @@ export const LeadsPage: React.FC = () => {
 
   useEffect(() => {
     if (formValues.branchId && formValues.branchId !== currentBranchId) {
-      branchesApi.getBranchUsers(formValues.branchId).then((res) => setBranchStaff(res.items || [])).catch(() => setBranchStaff([]));
+      loadBranchStaff(formValues.branchId);
     }
   }, [formValues.branchId]);
 
