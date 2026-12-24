@@ -1148,8 +1148,7 @@ export const LeadDetailPage: React.FC = () => {
                 .filter((s) => {
                   const u = s.user || s;
                   const slug = (u.role?.slug || u.role?.name || '').toLowerCase();
-                  if (slug && !['counsellor', 'admission_executive', 'telecaller', 'branch_manager'].includes(slug) && !slug.includes('counsellor')) return false;
-                  return true;
+                  return slug === 'counsellor' || slug.includes('counsellor');
                 })
                 .map((s) => {
                   const userId = s.userId || s.user?.id || s.id;
