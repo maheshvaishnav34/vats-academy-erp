@@ -35,10 +35,19 @@ import { Link } from 'react-router-dom';
 
 export const DashboardPage: React.FC = () => {
   const { user, isSuperAdmin } = useAuthStore();
-  const { currentBranchId, currentBranchName } = useBranchStore();
   const { currentBranchId: storeBranchId, currentBranchName: storeBranchName } = useBranchStore();
-  const currentBranchId = storeBranchId || (!isSuperAdmin ? (user as any)?.branchId : null);
-  const currentBranchName = storeBranchId ? storeBranchName : (!isSuperAdmin ? ((user as any)?.branch?.name || storeBranchName) : storeBranchName);
+  const userBranchId =
+    (user as any)?.branchId ||
+    (user as any)?.branch?.id ||
+    (user as any)?.branches?.[0]?.branchId ||
+    (user as any)?.branches?.[0]?.id ||
+    null;
+  const currentBranchId = storeBranchId || (!isSuperAdmin ? userBranchId : null);
+  const currentBranchName = storeBranchId
+    ? storeBranchName
+    : !isSuperAdmin
+    ? ((user as any)?.branch?.name || (user as any)?.branches?.[0]?.name || storeBranchName)
+    : storeBranchName;
   const { setQuickAdmissionOpen } = useUIStore();
   const [metrics, setMetrics] = useState<any>(null);
   const [recentPayments, setRecentPayments] = useState<Payment[]>([]);
