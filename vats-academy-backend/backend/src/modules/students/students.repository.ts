@@ -457,6 +457,16 @@ export class StudentsRepository {
         },
       });
 
+      // 3. Migrate student's fee allocations and invoices to the new branch
+      await tx.feeAllocation.updateMany({
+        where: { studentId },
+        data: { branchId: toBranchId },
+      });
+      await tx.invoice.updateMany({
+        where: { studentId },
+        data: { branchId: toBranchId },
+      });
+
       return { transferRecord, student: updatedStudent };
     });
   }
