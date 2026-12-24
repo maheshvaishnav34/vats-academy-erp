@@ -1010,11 +1010,16 @@ export const LeadsPage: React.FC = () => {
                 {...register('branchId', { required: true })}
                 className="w-full px-3 py-2 text-sm bg-surface-50 border border-surface-200 rounded-xl focus:ring-2 focus:ring-brandBlue focus:outline-none"
               >
-                {branches.map((b) => (
-                  <option key={b.id} value={b.id}>
-                    {b.name} ({b.code})
-                  </option>
-                ))}
+                {(() => {
+                  const u = useAuthStore.getState().user as any;
+                  const fallbackBranch = u?.branchId ? [{ id: u.branchId, name: u.branch?.name || 'Assigned Branch', code: u.branch?.code || 'BR' }] : [];
+                  const list = branches.length > 0 ? branches : (storeBranches.length > 0 ? storeBranches : fallbackBranch);
+                  return list.map((b: any) => (
+                    <option key={b.id} value={b.id}>
+                      {b.name} ({b.code})
+                    </option>
+                  ));
+                })()}
               </select>
             </div>
           </div>
