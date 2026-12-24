@@ -95,7 +95,7 @@ export const DashboardPage: React.FC = () => {
       fetcher,
       feesApi.getPayments({ limit: (fromDate || toDate) ? 100 : 20, branchId: currentBranchId || undefined } as any).catch(() => ({ items: [] })),
       branchesApi.getAll({ limit: 10, isActive: true }).catch(() => ({ items: [] })),
-      (fromDate || toDate) ? studentsApi.getAll({ limit: 200, branchId: currentBranchId || undefined } as any).catch(() => ({ items: [] })) : Promise.resolve(null),
+      (fromDate || toDate || roleSlug === 'branch_manager') ? studentsApi.getAll({ limit: 100, branchId: currentBranchId || undefined } as any).catch(() => ({ items: [] })) : Promise.resolve(null),
     ])
       .then(([dashData, payData, branchData, studentData]) => {
         const todayStr = new Date().toISOString().split('T')[0];
