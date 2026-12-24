@@ -145,7 +145,7 @@ export const LeadsPage: React.FC = () => {
   const fetchMetrics = async () => {
     try {
       if (currentBranchId) {
-        const res = await admissionsApi.getLeads({ branchId: currentBranchId, limit: 200 });
+        const res = await admissionsApi.getLeads({ branchId: currentBranchId, limit: 100 });
         let branchLeads = (res.items || []).filter((l: any) => l.branchId === currentBranchId);
         const currentUser = useAuthStore.getState().user;
         const rawRoles = (currentUser as any)?.roles || (currentUser?.role ? [currentUser.role] : []);
