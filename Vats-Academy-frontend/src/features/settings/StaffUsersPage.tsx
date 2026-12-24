@@ -54,7 +54,11 @@ export const StaffUsersPage: React.FC = () => {
         roleId: role || undefined,
         branchId: currentBranchId || undefined,
       });
-      setUsers(Array.isArray(res?.items) ? res.items : []);
+      const raw = Array.isArray(res?.items) ? res.items : [];
+      const branchUsers = currentBranchId
+        ? raw.filter((u: any) => (u.branchId || u.branch?.id) === currentBranchId)
+        : raw;
+      setUsers(branchUsers);
       if (res?.pagination) setPagination(res.pagination);
     } catch (err) {
       toast.error(extractApiError(err));
