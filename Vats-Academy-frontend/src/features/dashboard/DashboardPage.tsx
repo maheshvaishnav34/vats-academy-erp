@@ -147,7 +147,10 @@ export const DashboardPage: React.FC = () => {
             });
           } else if (roleSlug !== 'student') {
             const liveStudents = (studentData?.items || []).filter((s: any) => !currentBranchId || s.branchId === currentBranchId).length;
-            const liveLeads = (leadData?.items || []).filter((l: any) => !currentBranchId || l.branchId === currentBranchId).length;
+            const liveLeads = (leadData?.items || [])
+              .filter((l: any) => !currentBranchId || l.branchId === currentBranchId)
+              .filter((l: any) => roleSlug !== 'counsellor' || !user?.id || (l.assignedToId || l.assignedTo?.id) === user.id)
+              .length;
             const liveCollected = filteredPays
               .filter((p: any) => ['SUCCESS', 'SUCCESSFUL', 'CONFIRMED', 'PAID', 'VERIFIED'].includes((p.status || '').toUpperCase()))
               .reduce((sum: number, p: any) => sum + Number(p.amount || 0), 0);
@@ -166,9 +169,9 @@ export const DashboardPage: React.FC = () => {
               ...(dashData || {}),
               totalStudents: roleSlug === 'branch_manager' ? liveStudents : (dashData?.totalStudents || liveStudents),
               totalAdmissions: roleSlug === 'branch_manager' ? liveStudents : (dashData?.totalAdmissions || liveStudents),
-              totalLeads: roleSlug === 'branch_manager' ? liveLeads : (dashData?.totalLeads || liveLeads),
-              activeLeads: roleSlug === 'branch_manager' ? liveLeads : (dashData?.activeLeads || liveLeads),
-              totalEnquiries: roleSlug === 'branch_manager' ? liveLeads : (dashData?.totalEnquiries || liveLeads),
+              totalLeads: (roleSlug === 'branch_manager' || roleSlug === 'counsellor') ? liveLeads : (dashData?.totalLeads || liveLeads),
+              activeLeads: (roleSlug === 'branch_manager' || roleSlug === 'counsellor') ? liveLeads : (dashData?.activeLeads || liveLeads),
+              totalEnquiries: (roleSlug === 'branch_manager' || roleSlug === 'counsellor') ? liveLeads : (dashData?.totalEnquiries || liveLeads),
               totalCollected: roleSlug === 'branch_manager' ? liveCollected : (dashData?.totalCollected || liveCollected),
               totalCollections: roleSlug === 'branch_manager' ? liveCollected : (dashData?.totalCollections || liveCollected),
               totalOutstanding: Math.max(livePending, invoicePending, Number(dashData?.totalOutstanding || dashData?.totalPending || 0)),
