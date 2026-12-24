@@ -101,8 +101,9 @@ export const DashboardPage: React.FC = () => {
       (fromDate || toDate || roleSlug !== 'student') ? studentsApi.getAll({ limit: 100, branchId: currentBranchId || undefined } as any).catch(() => ({ items: [] })) : Promise.resolve(null),
       roleSlug !== 'student' ? admissionsApi.getLeads({ limit: 100, branchId: currentBranchId || undefined } as any).catch(() => ({ items: [] })) : Promise.resolve(null),
       roleSlug !== 'student' ? feesApi.getAllocations({ limit: 100, branchId: currentBranchId || undefined } as any).catch(() => ({ items: [] })) : Promise.resolve(null),
+      roleSlug !== 'student' ? feesApi.getInvoices({ limit: 100, branchId: currentBranchId || undefined } as any).catch(() => ({ items: [] })) : Promise.resolve(null),
     ])
-      .then(([dashData, payData, branchData, studentData, leadData, allocData]) => {
+      .then(([dashData, payData, branchData, studentData, leadData, allocData, invData]) => {
         const todayStr = new Date().toISOString().split('T')[0];
         if (fromDate && fromDate > todayStr) {
           setMetrics({
@@ -156,6 +157,10 @@ export const DashboardPage: React.FC = () => {
             const totalAllocated = (allocData?.items || [])
               .filter((a: any) => !currentBranchId || (a.branchId || a.student?.branchId) === currentBranchId)
               .reduce((sum: number, a: any) => sum + Number(a.netAmount ?? a.totalAmount ?? a.amount ?? 0), 0);
+            const invoicePending = (invData?.items || [])
+              .filter((inv: any) => !currentBranchId || (inv.branchId || inv.student?.branchId) === currentBranchId)
+              .filter((inv: any) => !['PAID', 'CANCELLED', 'VOID'].includes((inv.status || '').toUpperCase()))
+              .reduce((sum: number, inv: any) => sum + Math.max(0, Number(inv.totalAmount ?? inv.amount ?? 0) - Number(inv.paidAmount ?? 0)), 0);
             const livePending = Math.max(0, totalAllocated - liveCollected) + pendingCheques;
             setMetrics({
               ...(dashData || {}),
@@ -166,7 +171,7 @@ export const DashboardPage: React.FC = () => {
               totalEnquiries: roleSlug === 'branch_manager' ? liveLeads : (dashData?.totalEnquiries || liveLeads),
               totalCollected: roleSlug === 'branch_manager' ? liveCollected : (dashData?.totalCollected || liveCollected),
               totalCollections: roleSlug === 'branch_manager' ? liveCollected : (dashData?.totalCollections || liveCollected),
-              totalPending: Math.max(livePending, Number(dashData?.totalPending || 0)),
+              totalPending: Math.max(livePending, invoicePending, Number(dashData?.totalPending || 0)),
             });
           } else {
             setMetrics(dashData);
