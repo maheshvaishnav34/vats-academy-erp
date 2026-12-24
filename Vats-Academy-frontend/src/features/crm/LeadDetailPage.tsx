@@ -1175,9 +1175,10 @@ export const LeadDetailPage: React.FC = () => {
                   const userId = s.userId || s.user?.id || s.id;
                   const name = s.user ? `${s.user.firstName} ${s.user.lastName}` : s.name || s.email;
                   const email = s.user?.email || s.email;
+                  const isMatched = matched.includes(s);
                   return (
                     <option key={userId} value={userId}>
-                      {lead?.courseId ? '⭐ ' : ''}{name} ({email})
+                      {isMatched ? '⭐ ' : ''}{name} ({email})
                     </option>
                   );
                 });
