@@ -61,7 +61,7 @@ export const DashboardPage: React.FC = () => {
   const [refreshKey, setRefreshKey] = useState(0);
   const [isExporting, setIsExporting] = useState(false);
 
-  const roleSlug = user?.role?.slug || 'student';
+  const roleSlug = ((user?.role as any)?.slug || (user?.role as any)?.name || 'student').toLowerCase().replace(/[\s-]+/g, '_');
   const { can } = usePermission();
 
   useEffect(() => {
@@ -94,10 +94,10 @@ export const DashboardPage: React.FC = () => {
 
     Promise.all([
       fetcher,
-      feesApi.getPayments({ limit: (fromDate || toDate || roleSlug === 'branch_manager') ? 100 : 20, branchId: currentBranchId || undefined } as any).catch(() => ({ items: [] })),
+      feesApi.getPayments({ limit: (fromDate || toDate || roleSlug !== 'student') ? 100 : 20, branchId: currentBranchId || undefined } as any).catch(() => ({ items: [] })),
       branchesApi.getAll({ limit: 10, isActive: true }).catch(() => ({ items: [] })),
-      (fromDate || toDate || roleSlug === 'branch_manager') ? studentsApi.getAll({ limit: 100, branchId: currentBranchId || undefined } as any).catch(() => ({ items: [] })) : Promise.resolve(null),
-      roleSlug === 'branch_manager' ? admissionsApi.getLeads({ limit: 100, branchId: currentBranchId || undefined } as any).catch(() => ({ items: [] })) : Promise.resolve(null),
+      (fromDate || toDate || roleSlug !== 'student') ? studentsApi.getAll({ limit: 100, branchId: currentBranchId || undefined } as any).catch(() => ({ items: [] })) : Promise.resolve(null),
+      roleSlug !== 'student' ? admissionsApi.getLeads({ limit: 100, branchId: currentBranchId || undefined } as any).catch(() => ({ items: [] })) : Promise.resolve(null),
     ])
       .then(([dashData, payData, branchData, studentData, leadData]) => {
         const todayStr = new Date().toISOString().split('T')[0];
@@ -141,24 +141,24 @@ export const DashboardPage: React.FC = () => {
               totalCollected: rangeCollected,
               totalCollections: rangeCollected,
             });
-          } else if (roleSlug === 'branch_manager') {
-            const bmStudents = (studentData?.items || []).filter((s: any) => !currentBranchId || s.branchId === currentBranchId).length;
-            const bmLeads = (leadData?.items || []).filter((l: any) => !currentBranchId || l.branchId === currentBranchId).length;
-            const bmCollected = filteredPays
+          } else if (roleSlug !== 'student') {
+            const liveStudents = (studentData?.items || []).filter((s: any) => !currentBranchId || s.branchId === currentBranchId).length;
+            const liveLeads = (leadData?.items || []).filter((l: any) => !currentBranchId || l.branchId === currentBranchId).length;
+            const liveCollected = filteredPays
               .filter((p: any) => ['SUCCESS', 'SUCCESSFUL', 'CONFIRMED', 'PAID', 'VERIFIED'].includes((p.status || '').toUpperCase()))
               .reduce((sum: number, p: any) => sum + Number(p.amount || 0), 0);
-            const bmPending = filteredPays
+            const livePending = filteredPays
               .filter((p: any) => ['PENDING', 'PENDING_VERIFICATION', 'PROCESSING', 'INITIATED'].includes((p.status || '').toUpperCase()))
               .reduce((sum: number, p: any) => sum + Number(p.amount || 0), 0);
             setMetrics({
               ...(dashData || {}),
-              totalStudents: bmStudents,
-              totalAdmissions: bmStudents,
-              activeLeads: bmLeads,
-              totalEnquiries: bmLeads,
-              totalCollected: bmCollected,
-              totalCollections: bmCollected,
-              totalPending: bmPending,
+              totalStudents: roleSlug === 'branch_manager' ? liveStudents : (dashData?.totalStudents || liveStudents),
+              totalAdmissions: roleSlug === 'branch_manager' ? liveStudents : (dashData?.totalAdmissions || liveStudents),
+              activeLeads: roleSlug === 'branch_manager' ? liveLeads : (dashData?.activeLeads || liveLeads),
+              totalEnquiries: roleSlug === 'branch_manager' ? liveLeads : (dashData?.totalEnquiries || liveLeads),
+              totalCollected: roleSlug === 'branch_manager' ? liveCollected : (dashData?.totalCollected || liveCollected),
+              totalCollections: roleSlug === 'branch_manager' ? liveCollected : (dashData?.totalCollections || liveCollected),
+              totalPending: roleSlug === 'branch_manager' ? livePending : (dashData?.totalPending || livePending),
             });
           } else {
             setMetrics(dashData);
