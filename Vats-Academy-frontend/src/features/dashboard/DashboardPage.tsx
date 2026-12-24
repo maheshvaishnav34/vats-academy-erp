@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useAuthStore } from '../../stores/authStore';
 import { usePermission } from '../../hooks/usePermission';
 import { useBranchStore } from '../../stores/branchStore';
+import { admissionsApi } from '../../api/admissions.api';
 import { useUIStore } from '../../stores/uiStore';
 import { reportsApi } from '../../api/reports.api';
 import { studentsApi } from '../../api/students.api';
@@ -93,11 +94,12 @@ export const DashboardPage: React.FC = () => {
 
     Promise.all([
       fetcher,
-      feesApi.getPayments({ limit: (fromDate || toDate) ? 100 : 20, branchId: currentBranchId || undefined } as any).catch(() => ({ items: [] })),
+      feesApi.getPayments({ limit: (fromDate || toDate || roleSlug === 'branch_manager') ? 100 : 20, branchId: currentBranchId || undefined } as any).catch(() => ({ items: [] })),
       branchesApi.getAll({ limit: 10, isActive: true }).catch(() => ({ items: [] })),
       (fromDate || toDate || roleSlug === 'branch_manager') ? studentsApi.getAll({ limit: 100, branchId: currentBranchId || undefined } as any).catch(() => ({ items: [] })) : Promise.resolve(null),
+      roleSlug === 'branch_manager' ? admissionsApi.getLeads({ limit: 100, branchId: currentBranchId || undefined } as any).catch(() => ({ items: [] })) : Promise.resolve(null),
     ])
-      .then(([dashData, payData, branchData, studentData]) => {
+      .then(([dashData, payData, branchData, studentData, leadData]) => {
         const todayStr = new Date().toISOString().split('T')[0];
         if (fromDate && fromDate > todayStr) {
           setMetrics({
@@ -138,6 +140,25 @@ export const DashboardPage: React.FC = () => {
               totalAdmissions: filteredStudentsCount,
               totalCollected: rangeCollected,
               totalCollections: rangeCollected,
+            });
+          } else if (roleSlug === 'branch_manager') {
+            const bmStudents = (studentData?.items || []).filter((s: any) => !currentBranchId || s.branchId === currentBranchId).length;
+            const bmLeads = (leadData?.items || []).filter((l: any) => !currentBranchId || l.branchId === currentBranchId).length;
+            const bmCollected = filteredPays
+              .filter((p: any) => ['SUCCESS', 'SUCCESSFUL', 'CONFIRMED', 'PAID', 'VERIFIED'].includes((p.status || '').toUpperCase()))
+              .reduce((sum: number, p: any) => sum + Number(p.amount || 0), 0);
+            const bmPending = filteredPays
+              .filter((p: any) => ['PENDING', 'PENDING_VERIFICATION', 'PROCESSING', 'INITIATED'].includes((p.status || '').toUpperCase()))
+              .reduce((sum: number, p: any) => sum + Number(p.amount || 0), 0);
+            setMetrics({
+              ...(dashData || {}),
+              totalStudents: bmStudents,
+              totalAdmissions: bmStudents,
+              activeLeads: bmLeads,
+              totalEnquiries: bmLeads,
+              totalCollected: bmCollected,
+              totalCollections: bmCollected,
+              totalPending: bmPending,
             });
           } else {
             setMetrics(dashData);
