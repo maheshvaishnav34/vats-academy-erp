@@ -9,6 +9,7 @@ import { Modal } from '../../components/common/Modal';
 import { formatDate, formatDateTime, getStatusColor } from '../../utils/formatters';
 import { filterMasterByBranch } from '../../utils/branchScope';
 import { useBranchStore } from '../../stores/branchStore';
+import { usersApi } from '../../api/users.api';
 import {
   ArrowLeft,
   Phone,
@@ -108,9 +109,18 @@ export const LeadDetailPage: React.FC = () => {
 
       // Fetch branch staff for counsellor assignment
       if (data.branchId) {
-        branchesApi.getBranchUsers(data.branchId).then((res) => {
-          setBranchStaff(res.items || (Array.isArray(res) ? res : []));
-        }).catch(() => {});
+        branchesApi.getBranchUsers(data.branchId).then(async (res) => {
+          const list = res.items || (Array.isArray(res) ? res : []);
+          if (list.length > 0) {
+            setBranchStaff(list);
+          } else {
+            const uRes = await usersApi.getAll({ branchId: data.branchId, limit: 100 } as any).catch(() => ({ items: [] }));
+            setBranchStaff((uRes.items || []).filter((u: any) => (u.branchId || u.branch?.id) === data.branchId));
+          }
+        }).catch(async () => {
+          const uRes = await usersApi.getAll({ branchId: data.branchId, limit: 100 } as any).catch(() => ({ items: [] }));
+          setBranchStaff((uRes.items || []).filter((u: any) => (u.branchId || u.branch?.id) === data.branchId));
+        });
       }
     } catch (err) {
       toast.error(extractApiError(err));
