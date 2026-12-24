@@ -166,7 +166,7 @@ export const DashboardPage: React.FC = () => {
               totalEnquiries: roleSlug === 'branch_manager' ? liveLeads : (dashData?.totalEnquiries || liveLeads),
               totalCollected: roleSlug === 'branch_manager' ? liveCollected : (dashData?.totalCollected || liveCollected),
               totalCollections: roleSlug === 'branch_manager' ? liveCollected : (dashData?.totalCollections || liveCollected),
-              totalPending: roleSlug === 'branch_manager' ? livePending : (dashData?.totalPending || livePending),
+              totalPending: Math.max(livePending, Number(dashData?.totalPending || 0)),
             });
           } else {
             setMetrics(dashData);
