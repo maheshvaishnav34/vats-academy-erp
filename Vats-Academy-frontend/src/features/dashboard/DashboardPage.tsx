@@ -171,7 +171,8 @@ export const DashboardPage: React.FC = () => {
               totalEnquiries: roleSlug === 'branch_manager' ? liveLeads : (dashData?.totalEnquiries || liveLeads),
               totalCollected: roleSlug === 'branch_manager' ? liveCollected : (dashData?.totalCollected || liveCollected),
               totalCollections: roleSlug === 'branch_manager' ? liveCollected : (dashData?.totalCollections || liveCollected),
-              totalPending: Math.max(livePending, invoicePending, Number(dashData?.totalPending || 0)),
+              totalOutstanding: Math.max(livePending, invoicePending, Number(dashData?.totalOutstanding || dashData?.totalPending || 0)),
+              totalPending: Math.max(livePending, invoicePending, Number(dashData?.totalOutstanding || dashData?.totalPending || 0)),
             });
           } else {
             setMetrics(dashData);
