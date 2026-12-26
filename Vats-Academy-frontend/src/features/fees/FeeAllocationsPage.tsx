@@ -146,8 +146,43 @@ export const FeeAllocationsPage: React.FC = () => {
   const handleOpenLedger = async (studentId: string) => {
     setIsLedgerLoading(true);
     try {
-      const ledger = await feesApi.getStudentLedger(studentId);
-      setLedgerTarget(ledger);
+      const ledger: any = await feesApi.getStudentLedger(studentId);
+      const existingEntries = ledger?.entries || [];
+      if (existingEntries.length === 0) {
+        const alloc = allocations.find((a: any) => a.studentId === studentId || a.student?.id === studentId) as any;
+        const payRes = await feesApi.getPayments({ studentId, limit: 100 } as any).catch(() => ({ items: [] }));
+        const pays = (payRes.items || []).filter((p: any) =>
+          ['SUCCESS', 'SUCCESSFUL', 'CONFIRMED', 'PAID', 'VERIFIED'].includes((p.status || '').toUpperCase()),
+        );
+        const gross = Number(alloc?.totalGrossAmount || alloc?.totalAmount || alloc?.feeStructure?.totalAmount || alloc?.amount || 0);
+        const waiver = Number(alloc?.scholarshipAmount || 0) + Number(alloc?.waiverAmount || 0);
+        const netPayable = Number(alloc?.netPayableAmount || Math.max(0, gross - waiver));
+        const synthEntries: any[] = [];
+        if (netPayable > 0) {
+          synthEntries.push({
+            date: alloc?.createdAt || new Date().toISOString(),
+            description: `Fee Package: ${alloc?.feeStructure?.name || 'Tuition Fee'}`,
+            debit: netPayable,
+            credit: 0,
+          });
+        }
+        pays.forEach((p: any) => {
+          synthEntries.push({
+            date: p.paidAt || p.createdAt,
+            description: `Payment (${p.paymentCode || p.method || 'POS'})`,
+            debit: 0,
+            credit: Number(p.amount || 0),
+          });
+        });
+        const totalPaid = pays.reduce((s: number, p: any) => s + Number(p.amount || 0), 0);
+        setLedgerTarget({
+          ...ledger,
+          entries: synthEntries,
+          netBalance: Math.max(0, netPayable - totalPaid),
+        });
+      } else {
+        setLedgerTarget(ledger);
+      }
     } catch (err) {
       toast.error(extractApiError(err));
       console.error(err);
@@ -190,7 +225,10 @@ export const FeeAllocationsPage: React.FC = () => {
     },
     {
       header: 'Gross Total',
-      cell: (row) => <span className="font-mono text-xs">{formatCurrency(row.totalGrossAmount)}</span>,
+      cell: (row: any) => {
+        const gross = Number(row.totalGrossAmount || row.totalAmount || row.feeStructure?.totalAmount || row.amount || 0);
+        return <span className="font-mono text-xs">{formatCurrency(gross)}</span>;
+      },
     },
     {
       header: 'Waiver / Scholarship',
@@ -202,7 +240,12 @@ export const FeeAllocationsPage: React.FC = () => {
     },
     {
       header: 'Net Payable',
-      cell: (row) => <span className="font-mono font-bold text-xs">{formatCurrency(row.netPayableAmount)}</span>,
+      cell: (row: any) => {
+        const gross = Number(row.totalGrossAmount || row.totalAmount || row.feeStructure?.totalAmount || row.amount || 0);
+        const waiver = Number(row.scholarshipAmount || 0) + Number(row.waiverAmount || 0);
+        const net = Number(row.netPayableAmount || Math.max(0, gross - waiver));
+        return <span className="font-mono font-bold text-xs">{formatCurrency(net)}</span>;
+      },
     },
     {
       header: 'Paid Amount',
@@ -212,9 +255,13 @@ export const FeeAllocationsPage: React.FC = () => {
     },
     {
       header: 'Balance Due',
-      cell: (row) => (
-        <span className="font-mono font-bold text-xs text-rose-600">{formatCurrency(row.balanceAmount)}</span>
-      ),
+      cell: (row: any) => {
+        const gross = Number(row.totalGrossAmount || row.totalAmount || row.feeStructure?.totalAmount || row.amount || 0);
+        const waiver = Number(row.scholarshipAmount || 0) + Number(row.waiverAmount || 0);
+        const net = Number(row.netPayableAmount || Math.max(0, gross - waiver));
+        const bal = row.balanceAmount > 0 ? Number(row.balanceAmount) : Math.max(0, net - Number(row.paidAmount || 0));
+        return <span className="font-mono font-bold text-xs text-rose-600">{formatCurrency(bal)}</span>;
+      },
     },
     {
       header: 'Status',
