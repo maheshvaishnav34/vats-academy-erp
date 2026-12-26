@@ -154,7 +154,8 @@ export const FeeAllocationsPage: React.FC = () => {
         const pays = (payRes.items || []).filter((p: any) =>
           ['SUCCESS', 'SUCCESSFUL', 'CONFIRMED', 'PAID', 'VERIFIED'].includes((p.status || '').toUpperCase()),
         );
-        const gross = Number(alloc?.totalGrossAmount || alloc?.totalAmount || alloc?.feeStructure?.totalAmount || alloc?.amount || 0);
+        const instSum = Array.isArray(alloc?.installments) ? alloc.installments.reduce((s: number, i: any) => s + Number(i.amount || 0), 0) : 0;
+        const gross = Number(alloc?.totalGrossAmount || alloc?.totalAmount || alloc?.feeStructure?.totalAmount || alloc?.amount || instSum || 0);
         const waiver = Number(alloc?.scholarshipAmount || 0) + Number(alloc?.waiverAmount || 0);
         const netPayable = Number(alloc?.netPayableAmount || Math.max(0, gross - waiver));
         const synthEntries: any[] = [];
@@ -226,7 +227,8 @@ export const FeeAllocationsPage: React.FC = () => {
     {
       header: 'Gross Total',
       cell: (row: any) => {
-        const gross = Number(row.totalGrossAmount || row.totalAmount || row.feeStructure?.totalAmount || row.amount || 0);
+        const instSum = Array.isArray(row.installments) ? row.installments.reduce((s: number, i: any) => s + Number(i.amount || 0), 0) : 0;
+        const gross = Number(row.totalGrossAmount || row.totalAmount || row.feeStructure?.totalAmount || row.amount || instSum || 0);
         return <span className="font-mono text-xs">{formatCurrency(gross)}</span>;
       },
     },
@@ -241,7 +243,8 @@ export const FeeAllocationsPage: React.FC = () => {
     {
       header: 'Net Payable',
       cell: (row: any) => {
-        const gross = Number(row.totalGrossAmount || row.totalAmount || row.feeStructure?.totalAmount || row.amount || 0);
+        const instSum = Array.isArray(row.installments) ? row.installments.reduce((s: number, i: any) => s + Number(i.amount || 0), 0) : 0;
+        const gross = Number(row.totalGrossAmount || row.totalAmount || row.feeStructure?.totalAmount || row.amount || instSum || 0);
         const waiver = Number(row.scholarshipAmount || 0) + Number(row.waiverAmount || 0);
         const net = Number(row.netPayableAmount || Math.max(0, gross - waiver));
         return <span className="font-mono font-bold text-xs">{formatCurrency(net)}</span>;
@@ -256,7 +259,8 @@ export const FeeAllocationsPage: React.FC = () => {
     {
       header: 'Balance Due',
       cell: (row: any) => {
-        const gross = Number(row.totalGrossAmount || row.totalAmount || row.feeStructure?.totalAmount || row.amount || 0);
+        const instSum = Array.isArray(row.installments) ? row.installments.reduce((s: number, i: any) => s + Number(i.amount || 0), 0) : 0;
+        const gross = Number(row.totalGrossAmount || row.totalAmount || row.feeStructure?.totalAmount || row.amount || instSum || 0);
         const waiver = Number(row.scholarshipAmount || 0) + Number(row.waiverAmount || 0);
         const net = Number(row.netPayableAmount || Math.max(0, gross - waiver));
         const bal = row.balanceAmount > 0 ? Number(row.balanceAmount) : Math.max(0, net - Number(row.paidAmount || 0));
